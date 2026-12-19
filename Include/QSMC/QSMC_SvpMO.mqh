@@ -1,0 +1,7 @@
+#ifndef QSMC_SVPMO_MQH
+#define QSMC_SVPMO_MQH
+struct QSMC_MOResult {double midnight_open;double distance;datetime midnight_time;bool ready;};
+namespace QSMC_MO {
+bool Get(const MqlRates &r[],int n,QSMC_MOResult &o){o.midnight_open=0;o.distance=0;o.midnight_time=0;o.ready=false;if(n<1)return false;datetime d=r[n-1].time-(r[n-1].time%86400);for(int i=n-1;i>=0;i--)if(r[i].time<d){o.midnight_open=r[i+1].open;o.midnight_time=r[i+1].time;o.ready=true;break;}if(o.ready)o.distance=r[n-1].close-o.midnight_open;return o.ready;}
+}
+#endif

@@ -1,0 +1,2 @@
+#include <QSMC/QSMC_Buffer.mqh>
+void OnStart(){CQSMCIntegrity q;QSMC_BarStamp a[];ArrayResize(a,2);for(int i=0;i<2;i++){a[i].time=100+i*60;a[i].open=1;a[i].high=2;a[i].low=0;a[i].close=1;a[i].tick_volume=1;a[i].volume=1;a[i].spread=0;}bool reset=false;q.Observe(a,2,reset,60);q.Observe(a,2,reset,60);if(!reset)Print("PASS unchanged repeated snapshot does not replay");else Print("FAIL unchanged repeated snapshot requested replay");}

@@ -1,0 +1,3 @@
+#include <QSMC/QSMC_Buffer.mqh>
+void Fill(QSMC_BarStamp &b,datetime t,double c){b.time=t;b.open=c;b.high=c+1;b.low=c-1;b.close=c;b.tick_volume=10;b.volume=10;b.spread=2;}
+void OnStart(){CQSMCIntegrity x;QSMC_BarStamp a[];ArrayResize(a,3);for(int i=0;i<3;i++)Fill(a[i],100+i*60,10+i);bool reset=false;x.Observe(a,3,reset,60);if(reset)Print("FAIL initial");QSMC_BarStamp b[];ArrayResize(b,4);for(int j=0;j<3;j++)b[j]=a[j];Fill(b[3],400,13);x.Observe(b,4,reset,60);if(!reset)Print("FAIL short missing-bar gap");else Print("PASS short missing-bar gap");x.Reset();x.Observe(a,3,reset,60);a[1].close=99;x.Observe(a,3,reset,60);if(!reset)Print("FAIL retained revision");else Print("PASS retained revision");}
