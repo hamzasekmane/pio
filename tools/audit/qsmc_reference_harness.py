@@ -27,9 +27,46 @@ import math
 BULL, NEUTRAL, BEAR = 1, 0, -1
 (SIG_DETECTED, SIG_WATCHING, SIG_APPROACHING, SIG_TOUCHED, SIG_WAITING,
  SIG_CONFIRMED, SIG_INVALIDATED, SIG_EXPIRED, SIG_COMPLETED) = range(9)
+(DETECT_NONE, DETECT_BOS, DETECT_CHOCH, DETECT_MSS, DETECT_EQUAL_LEVEL,
+ DETECT_SWEEP_REJECTION, DETECT_SWEEP_ACCEPTANCE, DETECT_PDH, DETECT_PDL,
+ DETECT_FVG, DETECT_OB) = range(11)
 ZONE_ACTIVE, ZONE_TOUCHED, ZONE_MITIGATED, ZONE_INVALID = 0, 1, 2, 3
 LIQ_ACTIVE, LIQ_SWEPT, LIQ_ACCEPTED, LIQ_INVALIDATED = 0, 1, 2, 3
 MAX_SIGNALS, MAX_ZONES, MAX_LIQ = 128, 256, 256
+
+DETECT_TEXT = {
+    DETECT_NONE: "unknown", DETECT_BOS: "BOS", DETECT_CHOCH: "CHoCH",
+    DETECT_MSS: "MSS", DETECT_EQUAL_LEVEL: "equal level",
+    DETECT_SWEEP_REJECTION: "sweep rejection",
+    DETECT_SWEEP_ACCEPTANCE: "sweep acceptance",
+    DETECT_PDH: "PDH sweep", DETECT_PDL: "PDL sweep",
+    DETECT_FVG: "FVG", DETECT_OB: "order block",
+}
+STATE_TEXT = {
+    SIG_DETECTED: "DETECTED", SIG_WATCHING: "WATCHING",
+    SIG_APPROACHING: "APPROACHING", SIG_TOUCHED: "ZONE_TOUCHED",
+    SIG_WAITING: "WAITING_CONFIRMATION", SIG_CONFIRMED: "CONFIRMED",
+    SIG_INVALIDATED: "INVALIDATED", SIG_EXPIRED: "EXPIRED",
+    SIG_COMPLETED: "COMPLETED",
+}
+
+
+def required_confirmation_text(x):
+    """Port of QSMC_RequiredConfirmationText: the Update rule's confirmation
+    requirement, by signal direction."""
+    return ("close above level and above prior bar high"
+            if x["direction"] == BULL
+            else "close below level and below prior bar low")
+
+
+def explain_signal(x):
+    """Port of QSMC_ExplainSignal: full explanation payload, composed on
+    demand from stored fields (nothing derived is duplicated)."""
+    return (f"#{x['id']} {DETECT_TEXT[x['kind']]} {STATE_TEXT[x['state']]} "
+            f"level={x['level']:.5f} distance={x['distance']:.5f} "
+            f"invalidation={x['invalidation']:.5f} target={x['target']:.5f} "
+            f"detected={x['event_time']} required: "
+            f"{required_confirmation_text(x)}")
 
 
 class Bar:
@@ -58,9 +95,10 @@ class SignalRegistry:
         self.seq = 0
 
     def register(self, direction, event_t, avail_t, level, invalidation,
-                 expiry, target=0.0):
+                 expiry, target=0.0, kind=DETECT_NONE):
         """Port of Register: dedup key (event_time, direction, level,
-        available_time); capacity policy at the end."""
+        available_time); capacity policy at the end; kind is the detection
+        reason (Phase 1.5 explanation payload)."""
         if direction == NEUTRAL:
             return 0
         for x in self.s:
@@ -80,15 +118,22 @@ class SignalRegistry:
             "touch_time": 0, "confirmation_time": 0, "termination_time": 0,
             "last_update_time": avail_t, "level": level,
             "distance": math.inf, "invalidation": invalidation,
-            "target": target, "expiry_time": expiry,
+            "target": target, "expiry_time": expiry, "kind": kind,
+            "watching_time": 0, "approaching_time": 0, "waiting_time": 0,
         })
         return self.seq
 
     @staticmethod
     def _transition(x, state, t):
         x["state"] = state
+        if state == SIG_WATCHING:
+            x["watching_time"] = t
+        if state == SIG_APPROACHING:
+            x["approaching_time"] = t
         if state == SIG_TOUCHED:
             x["touch_time"] = t
+        if state == SIG_WAITING:
+            x["waiting_time"] = t
         if state == SIG_CONFIRMED:
             x["confirmation_time"] = t
         if state in (SIG_INVALIDATED, SIG_EXPIRED, SIG_COMPLETED):
@@ -701,7 +746,8 @@ class Engine:
                                 BEAR, sw["event_time"], sw["available_time"],
                                 mid, inv,
                                 r[i].time + p["period_seconds"]
-                                * p["signal_expiry_bars"], target)
+                                * p["signal_expiry_bars"], target,
+                                DETECT_EQUAL_LEVEL)
                             self.liq_bias = BEAR
                     else:
                         self.prior_low = self.last_low
@@ -720,7 +766,8 @@ class Engine:
                                 BULL, sw["event_time"], sw["available_time"],
                                 mid, inv,
                                 r[i].time + p["period_seconds"]
-                                * p["signal_expiry_bars"], target)
+                                * p["signal_expiry_bars"], target,
+                                DETECT_EQUAL_LEVEL)
                             self.liq_bias = BULL
             # --- structure breaks against the same prior bias
             cross_h = (self.last_high > 0 and i > 0
@@ -743,7 +790,10 @@ class Engine:
                     self.bias, sel["event_time"], sel["available_time"],
                     sel["level"], inv,
                     r[i].time + p["period_seconds"] * p["signal_expiry_bars"],
-                    target)
+                    target,
+                    DETECT_BOS if sel["event"] == EVENT_BOS else
+                    (DETECT_CHOCH if sel["event"] == EVENT_CHOCH
+                     else DETECT_MSS))
                 if cross_h:
                     self.last_high = 0.0
                 if cross_l:
@@ -765,7 +815,9 @@ class Engine:
                     self.signals.register(
                         d, r[i].time, r[i].time, ll["price"], inv,
                         r[i].time + p["period_seconds"]
-                        * p["signal_expiry_bars"], target)
+                        * p["signal_expiry_bars"], target,
+                        (DETECT_SWEEP_REJECTION if sr == SWEEP_REJECTION
+                         else DETECT_SWEEP_ACCEPTANCE))
                     self.liq_bias = d
             # --- PDH/PDL rejection signals
             res = pdh_pdl(r, i + 1)
@@ -780,7 +832,7 @@ class Engine:
                     self.signals.register(
                         BEAR, r[i].time, r[i].time, self.pdh, inv,
                         r[i].time + p["period_seconds"]
-                        * p["signal_expiry_bars"], target)
+                        * p["signal_expiry_bars"], target, DETECT_PDH)
                     self.liq_bias = BEAR
                 if r[i].low < self.pdl and r[i].close > self.pdl:
                     inv = self.pdl - p["equal_tolerance"]
@@ -789,7 +841,7 @@ class Engine:
                     self.signals.register(
                         BULL, r[i].time, r[i].time, self.pdl, inv,
                         r[i].time + p["period_seconds"]
-                        * p["signal_expiry_bars"], target)
+                        * p["signal_expiry_bars"], target, DETECT_PDL)
                     self.liq_bias = BULL
             # --- zones: FVG then OB, then lifecycle updates
             z = detect_fvg(r, i)
@@ -804,7 +856,7 @@ class Engine:
                     z["direction"], z["event_time"], z["available_time"],
                     mid, z["invalidation"],
                     r[i].time + p["period_seconds"] * p["signal_expiry_bars"],
-                    target)
+                    target, DETECT_FVG)
                 self.zone_bias = z["direction"]
             z = detect_ob(r, i, max(3, p["swing_left"]))
             if z is not None and self.zones.add(
@@ -818,7 +870,7 @@ class Engine:
                     z["direction"], z["event_time"], z["available_time"],
                     mid, z["invalidation"],
                     r[i].time + p["period_seconds"] * p["signal_expiry_bars"],
-                    target)
+                    target, DETECT_OB)
                 self.zone_bias = z["direction"]
             self.zones.update(r[i])
             if i > 0:
@@ -1081,7 +1133,9 @@ def engine_snapshot(e):
     for x in e.signals.s:
         s += (f"|{x['id']}:{int(x['state'])}:{x['level']:.8f}:"
               f"{x['event_time']}:{x['available_time']}:{x['touch_time']}:"
-              f"{x['confirmation_time']}:{x['termination_time']}")
+              f"{x['confirmation_time']}:{x['termination_time']}:"
+              f"{x['kind']}:{x['watching_time']}:{x['approaching_time']}:"
+              f"{x['waiting_time']}")
     s += f"|Z{len(e.zones.z)}"
     for z in e.zones.z:
         s += (f"|{z['id']}:{z['kind']}:{int(z['state'])}:"
@@ -1266,6 +1320,120 @@ def scen_decide_htf_readiness():
     return c.rows
 
 
+def synth_reject():
+    """Mini-fixture: synth(88) (equal-top level 2011.0 still active) plus one
+    bar whose high pierces the level while its close stays below - a wick-only
+    reject, the SWEEP_REJECTION detection path."""
+    bars = synth(88)
+    bars.append(Bar(bars[-1].time + 300, 2011.3, 2010.4, 2010.7, 2010.5))
+    return bars
+
+
+def scen_signal_explanation():
+    c = Check()
+    e = Engine()
+    e.process(synth(100), 100, ENGINE_PARAMS)   # before capacity compaction
+    sigs = e.signals.s
+    c.expect("every signal carries a detection reason",
+             len(sigs) > 0 and all(x["kind"] != DETECT_NONE for x in sigs))
+    kinds = {x["kind"] for x in sigs}
+    c.expect("equal level / FVG / OB kinds observed",
+             {DETECT_EQUAL_LEVEL, DETECT_FVG, DETECT_OB} <= kinds)
+    c.expect("CHoCH kind observed", DETECT_CHOCH in kinds)
+    c.expect("sweep acceptance kind observed", DETECT_SWEEP_ACCEPTANCE in kinds)
+    eb = Engine()
+    eb.process(stair(120, True), 120, ENGINE_PARAMS)
+    c.expect("BOS kind observed on the trending staircase",
+             DETECT_BOS in {x["kind"] for x in eb.signals.s})
+    er = Engine()
+    rr = synth_reject()
+    er.process(rr, len(rr), ENGINE_PARAMS)
+    c.expect("sweep rejection kind observed on the wick-pierce fixture",
+             DETECT_SWEEP_REJECTION in {x["kind"] for x in er.signals.s})
+    c.expect("every detection kind has display text",
+             set(DETECT_TEXT) == set(range(11)))
+    c.expect("every lifecycle state has display text",
+             set(STATE_TEXT) == set(range(9)))
+    x = next(s for s in sigs if s["kind"] == DETECT_EQUAL_LEVEL)
+    text = explain_signal(x)
+    c.expect("explanation names kind, state and level",
+             DETECT_TEXT[x["kind"]] in text and STATE_TEXT[x["state"]] in text
+             and "level=" in text and "invalidation=" in text
+             and "target=" in text and "required:" in text)
+    c.expect("required confirmation follows signal direction",
+             required_confirmation_text(x) ==
+             ("close above level and above prior bar high"
+              if x["direction"] == BULL
+              else "close below level and below prior bar low"))
+    return c.rows
+
+
+def scen_signal_timestamps():
+    c = Check()
+    engines = []
+    for build in (lambda: (synth(100), 100),
+                  lambda: (synth(120), 120),
+                  lambda: (synth(400), 400),
+                  lambda: (synth_grind(200), 200),
+                  lambda: (stair(120, True), 120),
+                  lambda: (synth_reject(), 89)):
+        bars, n = build()
+        e = Engine()
+        e.process(bars, n, ENGINE_PARAMS)
+        engines.append(e)
+    sigs = [x for e in engines for x in e.signals.s]
+    ok_order = ok_create = ok_chain = ok_state = True
+    for x in sigs:
+        # every transition strictly after availability (never on the
+        # creation candle) and event <= available
+        for t in (x["watching_time"], x["approaching_time"], x["touch_time"],
+                  x["waiting_time"], x["confirmation_time"]):
+            if t and not (x["available_time"] < t):
+                ok_create = False
+        if not (x["event_time"] <= x["available_time"]):
+            ok_order = False
+        # lifecycle chain: touch < waiting < confirmation <= termination
+        if x["waiting_time"] and not (
+                x["touch_time"] and x["touch_time"] < x["waiting_time"]):
+            ok_chain = False
+        if x["confirmation_time"] and not (
+                x["waiting_time"] < x["confirmation_time"]):
+            ok_chain = False
+        if x["termination_time"] and x["confirmation_time"] and not (
+                x["confirmation_time"] <= x["termination_time"]):
+            ok_chain = False
+        # current state implies its timestamps exist
+        st = x["state"]
+        if st == SIG_WATCHING and not x["watching_time"]:
+            ok_state = False
+        if st == SIG_APPROACHING and not x["approaching_time"]:
+            ok_state = False
+        if st == SIG_TOUCHED and not x["touch_time"]:
+            ok_state = False
+        if st >= SIG_WAITING and st <= SIG_CONFIRMED and not (
+                x["touch_time"] and x["waiting_time"]):
+            ok_state = False
+        if st == SIG_CONFIRMED and not x["confirmation_time"]:
+            ok_state = False
+        if st in (SIG_INVALIDATED, SIG_EXPIRED) and not x["termination_time"]:
+            ok_state = False
+        if st == SIG_COMPLETED and not (
+                x["confirmation_time"] and x["termination_time"]):
+            ok_state = False
+    c.expect("event <= available, all transitions strictly after available",
+             ok_order and ok_create)
+    c.expect("touch < waiting < confirmation <= termination (touch != confirmation)",
+             ok_chain)
+    c.expect("current state implies its transition timestamps",
+             ok_state)
+    c.expect("a confirmed chain exists somewhere in the fixtures",
+             any(x["confirmation_time"] > 0 for x in sigs))
+    c.expect("touch is never a confirmation (states are distinct stages)",
+             all(x["touch_time"] != x["confirmation_time"]
+                 for x in sigs if x["confirmation_time"]))
+    return c.rows
+
+
 SCENARIOS = [
     ("Test_SignalLifecycle (existing MQL5 test)", scen_test_signal_lifecycle),
     ("Test_AuditSignalEdges (existing MQL5 test)", scen_test_signal_edges),
@@ -1282,6 +1450,8 @@ ENGINE_SCENARIOS = [
     ("MTF structure bias (causal per-frame pass)", scen_mtf_structure),
     ("MTF agreement/conflict across D1/H4/H1", scen_mtf_agreement),
     ("Decision higher-TF input + readiness census", scen_decide_htf_readiness),
+    ("Signal explanation payload (spec 7)", scen_signal_explanation),
+    ("Signal transition timestamps / confirm rules", scen_signal_timestamps),
 ]
 
 

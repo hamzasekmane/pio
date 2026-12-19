@@ -25,7 +25,7 @@ string s="S"+IntegerToString((int)e.StructureBias())+"Z"+IntegerToString((int)e.
 s=s+"|N"+IntegerToString(e.SignalCount());
 for(int i=0;i<e.SignalCount();i++){
 QSMC_Signal x=e.SignalAt(i);
-s=s+"|"+(string)x.id+":"+IntegerToString((int)x.state)+":"+DoubleToString(x.level,8)+":"+(string)x.event_time+":"+(string)x.available_time+":"+(string)x.touch_time+":"+(string)x.confirmation_time+":"+(string)x.termination_time;
+s=s+"|"+(string)x.id+":"+IntegerToString((int)x.state)+":"+DoubleToString(x.level,8)+":"+(string)x.event_time+":"+(string)x.available_time+":"+(string)x.touch_time+":"+(string)x.confirmation_time+":"+(string)x.termination_time+":"+IntegerToString((int)x.kind)+":"+(string)x.watching_time+":"+(string)x.approaching_time+":"+(string)x.waiting_time;
 }
 s=s+"|Z"+IntegerToString(e.ZoneCount());
 for(int i=0;i<e.ZoneCount();i++){
