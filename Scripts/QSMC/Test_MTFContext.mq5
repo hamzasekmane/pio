@@ -134,7 +134,14 @@ Expect(buckets==rd.active_total&&rd.active_total>0,
 MqlRates r400[];FillSynth(r400,400);
 CQSMCEngine e3;e3.Process(r400,400,p);
 QSMC_Readiness rd3=e3.Readiness();
-Expect(rd3.active_total==0,"fully expired history -> zero active signals");
+// Phase 1.6: zone expiry reclaims stale slots, so fresh signals keep
+// forming - every active signal at n=400 must sit inside the expiry window.
+datetime last_t=(datetime)(1740960000+399*300);
+bool fresh=true;int act=0;
+for(int i=0;i<e3.SignalCount();i++){QSMC_Signal x=e3.SignalAt(i);
+if(x.state<QSMC_SIGNAL_INVALIDATED){act++;
+if(!(x.available_time+p.period_seconds*p.signal_expiry_bars>last_t))fresh=false;}}
+Expect(fresh&&act>0,"only fresh-window signals active at n=400 (expiry enforced)");
 Expect(rd3.detected+rd3.active_total<=e3.SignalCount(),
 "census never exceeds the registry size");}
 void OnStart(){

@@ -30,7 +30,7 @@ s=s+"|"+(string)x.id+":"+IntegerToString((int)x.state)+":"+DoubleToString(x.leve
 s=s+"|Z"+IntegerToString(e.ZoneCount());
 for(int i=0;i<e.ZoneCount();i++){
 QSMC_Zone z=e.ZoneAt(i);
-s=s+"|"+(string)z.id+":"+IntegerToString((int)z.kind)+":"+IntegerToString((int)z.state)+":"+IntegerToString((int)z.direction)+":"+DoubleToString(z.low,8)+":"+DoubleToString(z.high,8)+":"+(string)z.event_time+":"+(string)z.available_time+":"+(string)z.validation_time;
+s=s+"|"+(string)z.id+":"+IntegerToString((int)z.kind)+":"+IntegerToString((int)z.state)+":"+IntegerToString((int)z.direction)+":"+DoubleToString(z.low,8)+":"+DoubleToString(z.high,8)+":"+(string)z.event_time+":"+(string)z.available_time+":"+(string)z.validation_time+":"+IntegerToString(z.touch_count)+":"+(string)z.first_touch_time+":"+(string)z.mitigated_time+":"+(string)z.invalidated_time+":"+(string)z.expired_time+":"+(string)z.expiry_time;
 }
 s=s+"|L"+IntegerToString(e.LevelCount());
 for(int i=0;i<e.LevelCount();i++){

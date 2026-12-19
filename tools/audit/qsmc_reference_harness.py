@@ -30,7 +30,8 @@ BULL, NEUTRAL, BEAR = 1, 0, -1
 (DETECT_NONE, DETECT_BOS, DETECT_CHOCH, DETECT_MSS, DETECT_EQUAL_LEVEL,
  DETECT_SWEEP_REJECTION, DETECT_SWEEP_ACCEPTANCE, DETECT_PDH, DETECT_PDL,
  DETECT_FVG, DETECT_OB) = range(11)
-ZONE_ACTIVE, ZONE_TOUCHED, ZONE_MITIGATED, ZONE_INVALID = 0, 1, 2, 3
+(ZONE_ACTIVE, ZONE_TOUCHED, ZONE_MITIGATED, ZONE_INVALID,
+ ZONE_EXPIRED) = 0, 1, 2, 3, 4
 LIQ_ACTIVE, LIQ_SWEPT, LIQ_ACCEPTED, LIQ_INVALIDATED = 0, 1, 2, 3
 MAX_SIGNALS, MAX_ZONES, MAX_LIQ = 128, 256, 256
 
@@ -67,6 +68,29 @@ def explain_signal(x):
             f"invalidation={x['invalidation']:.5f} target={x['target']:.5f} "
             f"detected={x['event_time']} required: "
             f"{required_confirmation_text(x)}")
+
+
+ZONE_KIND_TEXT = {1: "order block", 2: "FVG"}
+ZONE_STATE_TEXT = {
+    ZONE_ACTIVE: "ACTIVE", ZONE_TOUCHED: "TOUCHED",
+    ZONE_MITIGATED: "MITIGATED", ZONE_INVALID: "INVALIDATED",
+    ZONE_EXPIRED: "EXPIRED",
+}
+
+
+def explain_zone(z):
+    """Port of QSMC_ExplainZone: kind/state/direction/geometry, touch
+    history and every transition stamp, composed on demand."""
+    return (f"#{z['id']} {ZONE_KIND_TEXT[z['kind']]} "
+            f"{ZONE_STATE_TEXT[z['state']]} "
+            f"{'bullish' if z['direction'] == BULL else 'bearish'} "
+            f"[{z['low']:.5f},{z['high']:.5f}] "
+            f"invalidation={z['invalidation']:.5f} "
+            f"event={z['event_time']} available={z['available_time']} "
+            f"touches={z['touch_count']} first_touch={z['first_touch_time']} "
+            f"mitigated={z['mitigated_time']} "
+            f"invalidated={z['invalidated_time']} "
+            f"expired={z['expired_time']}")
 
 
 class Bar:
@@ -230,7 +254,10 @@ class ZoneBook:
         self.z = []
         self.seq = 0
 
-    def add(self, kind, direction, event_t, avail_t, low, high, invalidation):
+    def add(self, kind, direction, event_t, avail_t, low, high, invalidation,
+            expiry=0):
+        """Port of Add. expiry<=0 = never expires (unit use); the engine
+        passes available + signal_expiry_bars*period."""
         if not self.new:
             # repository order: capacity check before dedup
             if low >= high or len(self.z) >= MAX_ZONES:
@@ -252,10 +279,14 @@ class ZoneBook:
             "direction": direction, "event_time": event_t,
             "available_time": avail_t, "validation_time": avail_t,
             "low": low, "high": high, "invalidation": invalidation,
+            "touch_count": 0, "first_touch_time": 0, "mitigated_time": 0,
+            "invalidated_time": 0, "expired_time": 0, "expiry_time": expiry,
         })
         return True
 
     def update(self, bar):
+        """Port of Update: conservative order (invalidation beats expiry,
+        expiry beats touch); touch history counts every overlap."""
         for z in self.z:
             if z["state"] >= ZONE_MITIGATED:
                 continue
@@ -269,11 +300,22 @@ class ZoneBook:
             if ((z["direction"] == BULL and bar.close < z["invalidation"]) or
                     (z["direction"] == BEAR and bar.close > z["invalidation"])):
                 z["state"] = ZONE_INVALID
+                z["invalidated_time"] = bar.time
+                z["validation_time"] = bar.time
+                continue
+            if z["expiry_time"] > 0 and bar.time >= z["expiry_time"]:
+                z["state"] = ZONE_EXPIRED
+                z["expired_time"] = bar.time
                 z["validation_time"] = bar.time
                 continue
             if bar.low <= z["high"] and bar.high >= z["low"]:
+                z["touch_count"] += 1
+                if z["first_touch_time"] == 0:
+                    z["first_touch_time"] = bar.time
                 z["state"] = (ZONE_TOUCHED if z["state"] == ZONE_ACTIVE
                               else ZONE_MITIGATED)
+                if z["state"] == ZONE_MITIGATED:
+                    z["mitigated_time"] = bar.time
                 z["validation_time"] = bar.time
 
 
@@ -848,7 +890,9 @@ class Engine:
             if z is not None and self.zones.add(
                     z["kind"], z["direction"], z["event_time"],
                     z["available_time"], z["low"], z["high"],
-                    z["invalidation"]):
+                    z["invalidation"],
+                    r[i].time + p["period_seconds"]
+                    * p["signal_expiry_bars"]):
                 mid = (z["low"] + z["high"]) * 0.5
                 target = mid + (1 if z["direction"] == BULL else -1) * max(
                     p["point"], abs(mid - z["invalidation"]) * 2)
@@ -862,7 +906,9 @@ class Engine:
             if z is not None and self.zones.add(
                     z["kind"], z["direction"], z["event_time"],
                     z["available_time"], z["low"], z["high"],
-                    z["invalidation"]):
+                    z["invalidation"],
+                    r[i].time + p["period_seconds"]
+                    * p["signal_expiry_bars"]):
                 mid = (z["low"] + z["high"]) * 0.5
                 target = mid + (1 if z["direction"] == BULL else -1) * max(
                     p["point"], abs(mid - z["invalidation"]) * 2)
@@ -1141,7 +1187,10 @@ def engine_snapshot(e):
         s += (f"|{z['id']}:{z['kind']}:{int(z['state'])}:"
               f"{int(z['direction'])}:{z['low']:.8f}:{z['high']:.8f}:"
               f"{z['event_time']}:{z['available_time']}:"
-              f"{z['validation_time']}")
+              f"{z['validation_time']}:{z['touch_count']}:"
+              f"{z['first_touch_time']}:{z['mitigated_time']}:"
+              f"{z['invalidated_time']}:{z['expired_time']}:"
+              f"{z['expiry_time']}")
     s += f"|L{len(e.liq.a)}"
     for x in e.liq.a:
         s += (f"|{x['id']}:{x['price']:.8f}:{int(x['state'])}:"
@@ -1313,8 +1362,12 @@ def scen_decide_htf_readiness():
     e3 = Engine()
     e3.process(synth(400), 400, ENGINE_PARAMS)
     rd3 = e3.readiness()
-    c.expect("fully expired history -> zero active signals",
-             rd3["active_total"] == 0)
+    last_t = 1740960000 + 399 * 300
+    active3 = [x for x in e3.signals.s if x["state"] < SIG_INVALIDATED]
+    c.expect("only fresh-window signals active at n=400 (expiry enforced)",
+             all(x["available_time"] + 24 * 300 > last_t for x in active3))
+    c.expect("zone expiry keeps capacity for fresh signals (active > 0)",
+             rd3["active_total"] > 0)
     c.expect("census never exceeds the registry size",
              rd3["detected"] + rd3["active_total"] <= len(e3.signals.s))
     return c.rows
@@ -1434,6 +1487,141 @@ def scen_signal_timestamps():
     return c.rows
 
 
+def staged_zone_lifecycle():
+    """Unit-level staged zone: creation bar ignored, first touch, second
+    touch mitigates, expiry fires, invalidation beats expiry."""
+    def bar(t, h, l, c):
+        return Bar(t, h, l, c)
+
+    out = {}
+    zb = ZoneBook(new_logic=True)
+    zb.add(1, BULL, 100, 100, 10, 11, 8, expiry=1000)   # kind = OB
+    z = zb.z[0]
+    zb.update(bar(100, 10.5, 9.9, 10.2))
+    out["creation"] = (z["state"] == ZONE_ACTIVE and z["touch_count"] == 0)
+    zb.update(bar(200, 10.5, 9.9, 10.2))
+    out["touch"] = (z["state"] == ZONE_TOUCHED and z["touch_count"] == 1
+                    and z["first_touch_time"] == 200)
+    zb.update(bar(300, 10.5, 9.9, 10.2))
+    out["mitigate"] = (z["state"] == ZONE_MITIGATED
+                       and z["mitigated_time"] == 300
+                       and z["touch_count"] == 2)
+    zbe = ZoneBook(new_logic=True)
+    zbe.add(2, BULL, 100, 100, 10, 11, 8, expiry=500)
+    zbe.update(bar(600, 10.5, 9.9, 10.2))
+    ze = zbe.z[0]
+    out["expire"] = (ze["state"] == ZONE_EXPIRED
+                     and ze["expired_time"] == 600
+                     and ze["touch_count"] == 0)
+    zbi = ZoneBook(new_logic=True)
+    zbi.add(2, BULL, 100, 100, 10, 11, 8, expiry=500)
+    zbi.update(bar(600, 10.5, 9.9, 7.5))       # close < invalidation
+    zi = zbi.z[0]
+    out["invalidation_beats_expiry"] = (zi["state"] == ZONE_INVALID
+                                        and zi["invalidated_time"] == 600
+                                        and zi["expired_time"] == 0)
+    return out, z
+
+
+def scen_zone_explanation():
+    c = Check()
+    out, staged = staged_zone_lifecycle()
+    c.expect("staged: creation bar never touches its own zone",
+             out["creation"])
+    c.expect("staged: first touch stamps touch history",
+             out["touch"] and staged["first_touch_time"] == 200)
+    c.expect("staged: second touch mitigates with its own stamp",
+             out["mitigate"] and staged["mitigated_time"] == 300)
+    c.expect("staged: expiry is terminal with its own stamp",
+             out["expire"])
+    c.expect("staged: invalidation beats expiry (conservative order)",
+             out["invalidation_beats_expiry"])
+    c.expect("every zone kind has display text", set(ZONE_KIND_TEXT) == {1, 2})
+    c.expect("every zone state has display text",
+             set(ZONE_STATE_TEXT) == set(range(5)))
+    text = explain_zone(staged)
+    c.expect("explanation names kind, state, geometry and stamps",
+             "order block" in text and "MITIGATED" in text
+             and "bullish" in text and "[10.00000,11.00000]" in text
+             and "touches=2" in text and "first_touch=200" in text
+             and "mitigated=300" in text and "invalidated=0" in text)
+    e = Engine()
+    e.process(synth(100), 100, ENGINE_PARAMS)
+    zs = e.zones.z
+    c.expect("engine zones all carry a known kind",
+             len(zs) > 0 and all(z["kind"] in ZONE_KIND_TEXT for z in zs))
+    c.expect("engine explanations render for every zone",
+             all(explain_zone(z) != "" for z in zs))
+    return c.rows
+
+
+def scen_zone_timestamps():
+    c = Check()
+    engines = []
+    for bars, n in ((synth(100), 100), (synth(400), 400),
+                    (synth_grind(200), 200), (stair(120, True), 120)):
+        e = Engine()
+        e.process(bars, n, ENGINE_PARAMS)
+        engines.append(e)
+    zs = [z for e in engines for z in e.zones.z]
+    ok_order = ok_stamps = ok_state = ok_expiry = True
+    has_mitigated = has_expired = has_invalid = has_touched = False
+    for z in zs:
+        if z["first_touch_time"] and not (
+                z["available_time"] < z["first_touch_time"]):
+            ok_order = False
+        if z["mitigated_time"] and not (
+                z["first_touch_time"]
+                and z["first_touch_time"] < z["mitigated_time"]):
+            ok_order = False
+        for t in (z["invalidated_time"], z["expired_time"]):
+            if t and not (z["available_time"] < t):
+                ok_order = False
+        if (z["touch_count"] > 0) != (z["first_touch_time"] > 0):
+            ok_stamps = False
+        st = z["state"]
+        if st == ZONE_ACTIVE and not (z["touch_count"] == 0
+                                      and z["validation_time"]
+                                      == z["available_time"]):
+            ok_state = False
+        if st == ZONE_TOUCHED:
+            has_touched = True
+            if not (z["touch_count"] >= 1 and z["first_touch_time"] > 0
+                    and z["mitigated_time"] == 0
+                    and z["validation_time"] == z["first_touch_time"]):
+                ok_state = False
+        if st == ZONE_MITIGATED:
+            has_mitigated = True
+            if not (z["touch_count"] >= 2
+                    and z["validation_time"] == z["mitigated_time"]):
+                ok_state = False
+        if st == ZONE_INVALID:
+            has_invalid = True
+            if not (z["invalidated_time"] > 0
+                    and z["validation_time"] == z["invalidated_time"]):
+                ok_state = False
+        if st == ZONE_EXPIRED:
+            has_expired = True
+            if not (z["expired_time"] > 0
+                    and z["validation_time"] == z["expired_time"]):
+                ok_state = False
+        # engine wiring: zone expiry mirrors the signal expiry input
+        if not (z["expiry_time"] > 0
+                and z["expiry_time"]
+                == z["available_time"] + 24 * 300):
+            ok_expiry = False
+    c.expect("touch/mitigation/termination stamps ordered after availability",
+             ok_order)
+    c.expect("touch_count and first_touch_time always agree", ok_stamps)
+    c.expect("current state implies its stamps (validation == last stamp)",
+             ok_state)
+    c.expect("engine zone expiry == available + signal_expiry_bars*period",
+             ok_expiry)
+    c.expect("all five zone states observed across fixtures",
+             has_touched and has_mitigated and has_invalid and has_expired)
+    return c.rows
+
+
 SCENARIOS = [
     ("Test_SignalLifecycle (existing MQL5 test)", scen_test_signal_lifecycle),
     ("Test_AuditSignalEdges (existing MQL5 test)", scen_test_signal_edges),
@@ -1452,6 +1640,9 @@ ENGINE_SCENARIOS = [
     ("Decision higher-TF input + readiness census", scen_decide_htf_readiness),
     ("Signal explanation payload (spec 7)", scen_signal_explanation),
     ("Signal transition timestamps / confirm rules", scen_signal_timestamps),
+    ("Zone explanation payload + staged lifecycle (spec 5/7)",
+     scen_zone_explanation),
+    ("Zone transition timestamps + expiry wiring", scen_zone_timestamps),
 ]
 
 
