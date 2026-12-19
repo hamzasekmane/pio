@@ -408,6 +408,14 @@ def server_hour(t):
     return int((t % 86400) // 3600)
 
 
+def bin_index(p, lo, hi, bins):
+    """M-3: shared price-bin geometry (mirror of QSMC_Math::BinIndex)."""
+    if hi <= lo or bins < 2:
+        return 0
+    b = int(math.floor((p - lo) / (hi - lo) * bins))
+    return max(0, min(bins - 1, b))
+
+
 def session_build(r, new_logic):
     """Returns dict with pdh/pdl/prior_day_ready/session levels (asia/
     london/ny + ready flags, mirroring QSMC_Session::Build)."""
@@ -2651,8 +2659,7 @@ def nodes_build(r, n, bins):
     hist = [0.0] * bins
     for i in range(n):
         p = (r[i].high + r[i].low + r[i].close) / 3.0
-        b = int(math.floor((p - lo) / (hi - lo) * bins))
-        b = max(0, min(bins - 1, b))
+        b = bin_index(p, lo, hi, bins)
         hist[b] += r[i].tick_volume
     imax = imin = -1
     vmax, vmin = -1.0, math.inf
@@ -2833,8 +2840,7 @@ def volume_profile_build(r, n, bins, value_fraction):
     v = [0.0] * bins
     for i in range(n):
         p = (r[i].high + r[i].low + r[i].close) / 3.0
-        b = int(math.floor((p - lo) / (hi - lo) * bins))
-        b = max(0, min(bins - 1, b))
+        b = bin_index(p, lo, hi, bins)
         v[b] += r[i].tick_volume
     poc = 0
     for b in range(1, bins):
