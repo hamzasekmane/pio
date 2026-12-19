@@ -30,7 +30,9 @@ MqlRates r[];FillSynth(r,160);int n=160;
 QSMC_EngineParams p;QSMC_DefaultEngineParams(p);
 // engine 1: full pipeline
 CQSMCEngine e1;
-for(int i=0;i<n;i++){if(!e1.Process(r,i,p)){PrintFormat("FAIL process stopped at bar %d",i);return;}}
+// Process takes a CLOSED-BAR COUNT: i+1 so bar 0 is processed on the first
+// call (the old `Process(r,i,p)` started at closed=0 and failed immediately).
+for(int i=0;i<n;i++){if(!e1.Process(r,i+1,p)){PrintFormat("FAIL process stopped at bar %d",i);return;}}
 QSMC_MTFSnapshot mtf;QSMC_MTF::Evaluate(r,n,r,n,r,n,3,3,mtf);
 MqlRates noPeer[];
 QSMC_V170Snapshot v170;
@@ -135,7 +137,7 @@ Expect(StringFind(out,"POC="+DoubleToString(v170.volume_profile.poc,_Digits))>=0
 
 // determinism: a fresh engine on the same bars renders identically
 CQSMCEngine e2;
-for(int i=0;i<n;i++)if(!e2.Process(r,i,p)){Print("FAIL process e2");return;}
+for(int i=0;i<n;i++)if(!e2.Process(r,i+1,p)){Print("FAIL process e2");return;}
 QSMC_DashboardSnapshot d2;
 QSMC_Dashboard::Build(e2,mtf,v170,r,n,14,d2);
 Expect(StringCompare(out,QSMC_Dashboard::Render(d2))==0,"dash_determinism: identical renders");

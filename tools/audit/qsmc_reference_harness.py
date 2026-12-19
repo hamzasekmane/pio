@@ -64,7 +64,10 @@ def explain_signal(x):
     """Port of QSMC_ExplainSignal: full explanation payload, composed on
     demand from stored fields (nothing derived is duplicated)."""
     return (f"#{x['id']} {DETECT_TEXT[x['kind']]} {STATE_TEXT[x['state']]} "
-            f"level={x['level']:.5f} distance={x['distance']:.5f} "
+            # R1: never-updated signals carry distance=inf -> n/a (mirror of
+            # the MQL5 ExplainSignal DBL_MAX guard).
+            f"level={x['level']:.5f} "
+            f"distance={'n/a' if x['distance'] == math.inf else format(x['distance'], '.5f')} "
             f"invalidation={x['invalidation']:.5f} target={x['target']:.5f} "
             f"detected={x['event_time']} required: "
             f"{required_confirmation_text(x)}")
@@ -119,7 +122,8 @@ class SignalRegistry:
         self.seq = 0
 
     def register(self, direction, event_t, avail_t, level, invalidation,
-                 expiry, target=0.0, kind=DETECT_NONE):
+                 expiry, target=0.0, kind=DETECT_NONE,
+                 zone_low=0.0, zone_high=0.0):
         """Port of Register: dedup key (event_time, direction, level,
         available_time); capacity policy at the end; kind is the detection
         reason (Phase 1.5 explanation payload)."""
@@ -144,6 +148,8 @@ class SignalRegistry:
             "distance": math.inf, "invalidation": invalidation,
             "target": target, "expiry_time": expiry, "kind": kind,
             "watching_time": 0, "approaching_time": 0, "waiting_time": 0,
+            # M-5: zone bounds for AOI-born signals (0,0 = level-only).
+            "zone_low": zone_low, "zone_high": zone_high,
         })
         return self.seq
 
@@ -192,8 +198,15 @@ class SignalRegistry:
                     self._transition(x, SIG_COMPLETED, bar.time)
                 continue
             x["distance"] = abs(bar.close - x["level"])
-            band_touch = (bar.low <= x["level"] + touch_distance and
-                          bar.high >= x["level"] - touch_distance)
+            # M-5: zone-born signals (FVG/OB) touch when the bar trades into
+            # the stored zone bounds; level-only signals keep the
+            # level+-touch_distance band. Close condition unchanged.
+            if x["zone_high"] > x["zone_low"]:
+                t_lo, t_hi = x["zone_low"], x["zone_high"]
+            else:
+                t_lo = x["level"] - touch_distance
+                t_hi = x["level"] + touch_distance
+            band_touch = (bar.low <= t_hi and bar.high >= t_lo)
 
             if not self.new:
                 # ---- repository logic (OLD) ----
@@ -284,6 +297,18 @@ class ZoneBook:
             "temporal_strength": 1.0,
         })
         return True
+
+    def decay(self, asof, half_life_seconds):
+        """M-4a port of CQSMCZones::Decay / QSMC_TemporalOB::ApplyDecay:
+        strength = 0.5 ** (age / half_life) from event_time; half-life <= 0
+        is a no-op so zero-init params keep legacy strength == 1.0."""
+        if half_life_seconds <= 0:
+            return
+        for z in self.z:
+            age = asof - z["event_time"]
+            if age < 0:
+                continue
+            z["temporal_strength"] = 0.5 ** (age / half_life_seconds)
 
     def update(self, bar):
         """Port of Update: conservative order (invalidation beats expiry,
@@ -620,6 +645,8 @@ ENGINE_PARAMS = {
     "swing_left": 3, "swing_right": 3, "period_seconds": 300,
     "signal_expiry_bars": 24, "equal_tolerance": 0.10,
     "approach_distance": 0.20, "point": 0.01,
+    # M-4a: AOI temporal-decay half-life in seconds (7 days); <=0 disables.
+    "temporal_half_life_seconds": 7 * 86400,
 }
 
 
@@ -906,9 +933,10 @@ class Engine:
                     self.liq_bias = d
             # --- PDH/PDL rejection signals
             res = pdh_pdl(r, i + 1)
-            if res is None:
-                self.pdh, self.pdl = -math.inf, math.inf
-            else:
+            # M-7: write only on success - a failed scan leaves the previous
+            # PDH/PDL untouched (no +-inf sentinel side-effect; mirrors the
+            # shared QSMC_Session::PriorDay contract).
+            if res is not None:
                 self.pdh, self.pdl = res
                 if r[i].high > self.pdh and r[i].close < self.pdh:
                     inv = self.pdh + p["equal_tolerance"]
@@ -943,7 +971,7 @@ class Engine:
                     z["direction"], z["event_time"], z["available_time"],
                     mid, z["invalidation"],
                     r[i].time + p["period_seconds"] * p["signal_expiry_bars"],
-                    target, DETECT_FVG)
+                    target, DETECT_FVG, z["low"], z["high"])
                 self.zone_bias = z["direction"]
             z = detect_ob(r, i, max(3, p["swing_left"]))
             if z is not None and self.zones.add(
@@ -959,9 +987,13 @@ class Engine:
                     z["direction"], z["event_time"], z["available_time"],
                     mid, z["invalidation"],
                     r[i].time + p["period_seconds"] * p["signal_expiry_bars"],
-                    target, DETECT_OB)
+                    target, DETECT_OB, z["low"], z["high"])
                 self.zone_bias = z["direction"]
             self.zones.update(r[i])
+            # M-4a: temporal decay for this bar (default 7-day half-life).
+            if p.get("temporal_half_life_seconds", 0) > 0:
+                self.zones.decay(r[i].time,
+                                 p["temporal_half_life_seconds"])
             if i > 0:
                 self.signals.update(r[i], r[i - 1],
                                     p["approach_distance"],
@@ -1090,13 +1122,25 @@ def mtf_set_level(r, n, left=3, right=3):
             "asof": r[n - 1].time, "bars": n}
 
 
-def mtf_evaluate(d1, nd1, h4, nh4, h1, nh1, left=3, right=3):
-    """Port of QSMC_MTF::Evaluate: unanimous non-neutral agreement among
-    ready frames; a ready NEUTRAL frame abstains; contradiction -> conflict
-    with NEUTRAL aggregate (a ready frame can veto, never be outvoted)."""
+def mtf_evaluate(d1, nd1, h4, nh4, h1, nh1, left=3, right=3,
+                 m15=None, nm15=0, m5=None, nm5=0):
+    """Port of QSMC_MTF::Evaluate/Evaluate5: unanimous non-neutral agreement
+    among ready frames; a ready NEUTRAL frame abstains; contradiction ->
+    conflict with NEUTRAL aggregate (a ready frame can veto, never be
+    outvoted). F6: optional M15/M5 frames join the same vote - omitted
+    frames are recorded as not-ready, so 6-positional callers get the
+    legacy 3-frame result with extra (not-ready) keys."""
     lv = [mtf_set_level(d1, nd1, left, right),
           mtf_set_level(h4, nh4, left, right),
           mtf_set_level(h1, nh1, left, right)]
+    if m15 is not None and nm15 > 0:
+        lv.append(mtf_set_level(m15, nm15, left, right))
+    else:
+        lv.append({"bias": NEUTRAL, "ready": False, "asof": 0, "bars": 0})
+    if m5 is not None and nm5 > 0:
+        lv.append(mtf_set_level(m5, nm5, left, right))
+    else:
+        lv.append({"bias": NEUTRAL, "ready": False, "asof": 0, "bars": 0})
     bias, conflict, asof = NEUTRAL, False, 0
     votes, v = 0, NEUTRAL
     for l in lv:
@@ -1113,9 +1157,10 @@ def mtf_evaluate(d1, nd1, h4, nh4, h1, nh1, left=3, right=3):
             conflict = True
     if not conflict and votes > 0:
         bias = v
-    return {"d1": lv[0], "h4": lv[1], "h1": lv[2], "bias": bias,
-            "conflict": conflict, "asof": asof,
-            "ready": lv[0]["ready"] or lv[1]["ready"] or lv[2]["ready"]}
+    return {"d1": lv[0], "h4": lv[1], "h1": lv[2], "m15": lv[3], "m5": lv[4],
+            "bias": bias, "conflict": conflict, "asof": asof,
+            "ready": (lv[0]["ready"] or lv[1]["ready"] or lv[2]["ready"]
+                      or lv[3]["ready"] or lv[4]["ready"])}
 
 
 def synth(n=400):
@@ -1426,7 +1471,11 @@ def render_dashboard(d):
           f"H4={BIAS_TEXT[m['h4']['bias']]}"
           f"{'' if m['h4']['ready'] else '(n/a)'} "
           f"H1={BIAS_TEXT[m['h1']['bias']]}"
-          f"{'' if m['h1']['ready'] else '(n/a)'} -> "
+          f"{'' if m['h1']['ready'] else '(n/a)'} "
+          f"M15={BIAS_TEXT[m['m15']['bias']]}"
+          f"{'' if m['m15']['ready'] else '(n/a)'} "
+          f"M5={BIAS_TEXT[m['m5']['bias']]}"
+          f"{'' if m['m5']['ready'] else '(n/a)'} -> "
           f"{BIAS_TEXT[m['bias']]} conflict="
           f"{'yes' if m['conflict'] else 'no'}\n")
     r = d["readiness"]
@@ -2102,6 +2151,174 @@ def scen_dashboard():
 # registered after the definition (the SCENARIOS lists are built at import)
 ENGINE_SCENARIOS.append(
     ("Dashboard: 12 information groups (Phase 2)", scen_dashboard))
+
+
+def scenario_run(steps, exps, params=None):
+    """Spec-6 scenario engine (M-2): replay an ordered list of closed bars
+    through a fresh engine and check declarative expectations at their own
+    step index. Every read is index-bounded (the engine's PDH scan and
+    window reads only see bars[0..step]), so no expectation can be
+    influenced by a future bar - no-lookahead by construction.
+    steps: list of Bar, oldest first. exps: dicts with 'step' + 'label'
+    and any of min_active / max_active / decision / last_event (-1 or
+    absent = unchecked). Returns {"total","passed","failed","first_failure"}.
+    """
+    p = dict(ENGINE_PARAMS if params is None else params)
+    res = {"total": len(exps), "passed": 0, "failed": 0, "first_failure": ""}
+    if not steps or not exps:
+        return res
+    e = Engine()
+    touched = set()
+    for s, bar in enumerate(steps):
+        # closed = s+1: process steps[0..s] inclusive. The loop bound inside
+        # process() is the only read limit, so steps[s+1..] are never touched
+        # (no-lookahead) - identical to the MQL5 Run()'s Process(r, s+1, p).
+        e.process(steps, s + 1, p)
+        for ex in exps:
+            if ex["step"] != s:
+                continue
+            touched.add(id(ex))
+            ok, why = True, ""
+            rd = e.readiness()
+            if ex.get("min_active", -1) >= 0 and \
+                    rd["active_total"] < ex["min_active"]:
+                ok, why = False, (
+                    f"active={rd['active_total']}<{ex['min_active']}")
+            if ok and ex.get("max_active", -1) >= 0 and \
+                    rd["active_total"] > ex["max_active"]:
+                ok, why = False, (
+                    f"active={rd['active_total']}>{ex['max_active']}")
+            if ok and ex.get("decision", -1) >= 0:
+                d = e.decide()
+                if d["output"] != ex["decision"]:
+                    ok, why = False, (
+                        f"decision={d['output']}!={ex['decision']}")
+            if ok and ex.get("last_event", -1) >= 0 and \
+                    e.last_structure_event != ex["last_event"]:
+                ok, why = False, f"event={e.last_structure_event}"
+            res["passed" if ok else "failed"] += 1
+            if not ok and res["first_failure"] == "":
+                res["first_failure"] = f"{ex['label']} ({why})"
+    # Mistyped/out-of-range steps never evaluate: report them as failed so
+    # a scenario cannot silently pass (mirrors the MQL5 Run() touched[]).
+    for ex in exps:
+        if id(ex) not in touched:
+            res["failed"] += 1
+            if res["first_failure"] == "":
+                res["first_failure"] = f"{ex['label']} (step out of range)"
+    return res
+
+
+def scen_scenario_engine():
+    """Spec-6 scenario engine (M-2, Phase 3): declarative bar-list replay
+    with per-step expectations - the Python half of Test_Scenario.mq5."""
+    rows = []
+
+    def expect(label, cond, detail=""):
+        rows.append((label, bool(cond)))
+        if not cond:
+            print(f"    [scenario-fail] {label}: {detail}")
+
+    r = synth(130)
+    exps = [
+        {"step": 4, "label": "quiet_open", "min_active": 0,
+         "max_active": 0, "decision": 0},
+        {"step": 15, "label": "early_signals_watch", "min_active": 4,
+         "max_active": 12, "decision": 1},
+        {"step": 60, "label": "mid_lifecycle", "min_active": 8,
+         "max_active": 14, "decision": 1},
+        {"step": 94, "label": "choch_buy", "min_active": 8,
+         "decision": 2, "last_event": EVENT_CHOCH},
+        {"step": 129, "label": "end_state", "min_active": 20,
+         "decision": 2, "last_event": EVENT_CHOCH},
+    ]
+    res = scenario_run(r, exps)
+    expect("scenario_lifecycle_5of5",
+           res["passed"] == 5 and res["failed"] == 0,
+           res["first_failure"])
+    # No-lookahead: the exact step-119 state must also hold when only
+    # steps[0..119] are supplied - future bars cannot change the past.
+    tight = [{"step": 119, "label": "trunc_exact_119", "min_active": 23,
+              "max_active": 23, "decision": 2, "last_event": EVENT_CHOCH}]
+    rf = scenario_run(r, tight)
+    rt = scenario_run(r[:120], tight)
+    expect("scenario_tight_full", rf["failed"] == 0, rf["first_failure"])
+    expect("scenario_truncation_no_lookahead", rt["failed"] == 0,
+           rt["first_failure"])
+    # A mistyped step must fail, never silently pass.
+    bogus = [{"step": 999, "label": "out_of_range", "min_active": 0,
+              "max_active": 0, "decision": 0}]
+    rb = scenario_run(r, bogus)
+    expect("scenario_out_of_range_fails", rb["failed"] == 1, str(rb))
+    return rows
+
+
+def scen_pipeline_integration():
+    """Integration (audit 9.2): the indicator-shell contract over a full
+    synth(160) - per-new-bar processing, MTF + dashboard build/render, two
+    independent passes. Asserts render determinism, non-decreasing as-of,
+    and causal signal timestamps (nothing beyond the current bar)."""
+    rows = []
+
+    def expect(label, cond, detail=""):
+        rows.append((label, bool(cond)))
+        if not cond:
+            print(f"    [integration-fail] {label}: {detail}")
+
+    r = synth(160)
+    n = len(r)
+
+    def shell():
+        e = Engine()
+        renders, causal_ok, mono_ok = [], True, True
+        last_asof = 0
+        for i in range(n):
+            e.process(r, i + 1, ENGINE_PARAMS)
+            for s in e.signals.s:
+                if (s["event_time"] > r[i].time
+                        or s["available_time"] > r[i].time
+                        or s["last_update_time"] > r[i].time):
+                    causal_ok = False
+            mtf = mtf_evaluate(r, i + 1, r, i + 1, r, i + 1)
+            if mtf["asof"] < last_asof:
+                mono_ok = False
+            last_asof = mtf["asof"]
+            regime, ratio = regime_detect(r, i + 1)
+            sess = session_build(r[:i + 1], True)
+            v170 = {"regime": regime, "regime_ratio": ratio,
+                    "sessions": sess,
+                    "volume_profile": {"poc": 2100.0,
+                                       "value_area_high": 2150.0,
+                                       "value_area_low": 2050.0,
+                                       "valid": True}}
+            d = build_dashboard(e, mtf, v170, r, i + 1)
+            renders.append(render_dashboard(d) if d else "")
+        return renders, causal_ok, mono_ok
+
+    r1, c1, m1 = shell()
+    r2, c2, m2 = shell()
+    expect("integration_causal_timestamps", c1 and c2,
+           "signal time beyond current bar")
+    expect("integration_asof_monotonic", m1 and m2, "as-of went backwards")
+    expect("integration_render_determinism", r1 == r2 and len(r1) == n,
+           "renders differ between passes")
+    # Early bars legitimately build nothing (MTF/V170 not ready yet); every
+    # render is either empty or a full dashboard (header line + group 1),
+    # and the final bar renders.
+    expect("integration_render_nonempty",
+           all(s == "" or "\n1. DECISION:" in s for s in r1)
+           and "\n1. DECISION:" in r1[-1],
+           "final bar did not render a dashboard")
+    return rows
+
+
+# Phase 3 registrations (after the definitions above)
+ENGINE_SCENARIOS.append(
+    ("Scenario engine: spec-6 no-lookahead replay (Phase 3)",
+     scen_scenario_engine))
+ENGINE_SCENARIOS.append(
+    ("Integration: indicator-shell pipeline over synth(160) (Phase 3)",
+     scen_pipeline_integration))
 
 
 def main():
