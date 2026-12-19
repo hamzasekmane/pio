@@ -4,7 +4,7 @@
 
 ---
 
-## 1. Status matrix (Phases 0–10)
+## 1. Status matrix (Phases 0–11)
 
 | Phase | Deliverable | Status |
 |---|---|---|
@@ -19,18 +19,19 @@
 | 8 | Mutation campaign (9/9 value-path mutations caught), V170 coverage inventory (26/26), retroactive Phase 3 report | ✅ done — `docs/QSMC_v1.70_Phase8_Report.md` |
 | 9 | **L-2 + L-4 implemented** (user order); Phase 2 table **approved** (user verdict); `DayStart` centralization; `Integrity` port | ✅ done — `docs/QSMC_v1.70_Phase9_Report.md` |
 | 10 | Audit closure matrix (24 findings), M-3 closed (`BinIndex`), README (M-6 docs half) | ✅ done — `docs/QSMC_v1.70_Audit_Closure.md` + `docs/QSMC_v1.70_Phase10_Report.md` |
+| 11 | Mutation campaign #2 (9/9 value-path mutations caught), mirror field-order fix, L-4 midday fixture | ✅ done — `docs/QSMC_v1.70_Phase11_Report.md` |
 
 ## 2. Automated evidence (already green — rerun anytime)
 
 ```
 python3 tools/audit/qsmc_reference_harness.py
-    → exit 0 — OLD 18/19 · NEW 37/0 · ENGINE 178/0
+    → exit 0 — OLD 18/19 · NEW 37/0 · ENGINE 179/0
 python3 tools/audit/mql5_static_check.py
-    → 70 files · 228 defs · 1063 call sites · 0 fails
+    → 70 files · 228 defs · 1067 call sites · 0 fails
 bracket balance (regex-stripped)
     → 70 files · 0 problems
-mutation campaign (Phase 8 method; 11 single-anchor injections)
-    → 9 CAUGHT on value paths · 2 documented-equivalent survivors
+mutation campaigns (Phase 8 method; 11 injections each in Phases 8 & 11)
+    → 9 + 9 CAUGHT on value paths · 4 documented-equivalent survivors
 V170 coverage inventory (Phase 8)
     → 20 includes · 26/26 port functions present in the harness
 ```
