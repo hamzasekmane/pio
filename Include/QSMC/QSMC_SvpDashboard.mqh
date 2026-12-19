@@ -172,7 +172,7 @@ string s="QSMC DASHBOARD asof="+(string)o.asof+" price="+DoubleToString(o.price,
 s=s+"1. DECISION: "+OutputText(o.decision_output)+" score="+IntegerToString(o.decision_score)+" htf="+BiasText((QSMC_Bias)o.higher_tf)+" | "+o.decision_reason+"\n";
 s=s+"2. MARKET BIAS: structure="+BiasText((QSMC_Bias)o.structure_bias)+" liquidity="+BiasText((QSMC_Bias)o.liquidity_bias)+" zones="+BiasText((QSMC_Bias)o.zone_bias)+" higher_tf="+BiasText((QSMC_Bias)o.higher_tf)+"\n";
 s=s+"3. SETUP QUALITY: score="+IntegerToString(o.decision_score)+" = structure"+IntegerToString(o.contrib_structure)+" + liquidity"+IntegerToString(o.contrib_liquidity)+" + zones"+IntegerToString(o.contrib_zone)+" + htf"+IntegerToString(o.contrib_htf)+"\n";
-s=s+"4. MTF CONTEXT: D1="+BiasText(o.mtf.d1.bias)+(o.mtf.d1.ready?"":"(n/a)")+" H4="+BiasText(o.mtf.h4.bias)+(o.mtf.h4.ready?"":"(n/a)")+" H1="+BiasText(o.mtf.h1.bias)+(o.mtf.h1.ready?"":"(n/a)")+" -> "+BiasText(o.mtf.bias)+" conflict="+(o.mtf.conflict?"yes":"no")+"\n";
+s=s+"4. MTF CONTEXT: D1="+BiasText(o.mtf.d1.bias)+(o.mtf.d1.ready?"":"(n/a)")+" H4="+BiasText(o.mtf.h4.bias)+(o.mtf.h4.ready?"":"(n/a)")+" H1="+BiasText(o.mtf.h1.bias)+(o.mtf.h1.ready?"":"(n/a)")+" M15="+BiasText(o.mtf.m15.bias)+(o.mtf.m15.ready?"":"(n/a)")+" M5="+BiasText(o.mtf.m5.bias)+(o.mtf.m5.ready?"":"(n/a)")+" -> "+BiasText(o.mtf.bias)+" conflict="+(o.mtf.conflict?"yes":"no")+"\n";
 s=s+"5. ENTRY READINESS: detected="+IntegerToString(o.readiness.detected)
 +" watching="+IntegerToString(o.readiness.watching)
 +" approaching="+IntegerToString(o.readiness.approaching)

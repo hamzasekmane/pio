@@ -1,6 +1,6 @@
 #ifndef QSMC_TYPES_MQH
 #define QSMC_TYPES_MQH
-#define QSMC_VERSION "1.70-phase2"
+#define QSMC_VERSION "1.70-phase3"
 #define QSMC_MAX_ZONES 256
 #define QSMC_MAX_SIGNALS 128
 #define QSMC_MAX_LIQUIDITY 256
@@ -21,6 +21,10 @@ struct QSMC_Swing {datetime event_time;datetime available_time;double price;bool
 struct QSMC_Structure {QSMC_Bias bias;QSMC_StructureEvent event;datetime event_time;datetime available_time;double level;};
 struct QSMC_LiquidityLevel {ulong id;double price;datetime event_time;datetime available_time;datetime transition_time;int touches;bool is_high;QSMC_LiquidityState state;};
 struct QSMC_Zone {ulong id;QSMC_ZoneKind kind;QSMC_ZoneState state;QSMC_Bias direction;datetime event_time;datetime available_time;datetime validation_time;double low;double high;double invalidation;double temporal_strength;int touch_count;datetime first_touch_time;datetime mitigated_time;datetime invalidated_time;datetime expired_time;datetime expiry_time;};
-struct QSMC_Signal {ulong id;QSMC_SignalState state;QSMC_Bias direction;datetime event_time;datetime available_time;datetime touch_time;datetime confirmation_time;datetime termination_time;datetime last_update_time;double level;double distance;double invalidation;double target;datetime expiry_time;QSMC_DetectionKind kind;datetime watching_time;datetime approaching_time;datetime waiting_time;};
+struct QSMC_Signal {ulong id;QSMC_SignalState state;QSMC_Bias direction;datetime event_time;datetime available_time;datetime touch_time;datetime confirmation_time;datetime termination_time;datetime last_update_time;double level;double distance;double invalidation;double target;datetime expiry_time;QSMC_DetectionKind kind;datetime watching_time;datetime approaching_time;datetime waiting_time;
+// M-5: zone bounds when the signal was born from an AOI (FVG/OB). Both zero
+// = level-only signal (structure/liquidity/PDH/PDL/equal-level), which keeps
+// the level+-touch_distance band. Touch for zone signals uses the bounds.
+double zone_low,zone_high;};
 struct QSMC_BarStamp {datetime time;double open;double high;double low;double close;long tick_volume;long volume;int spread;};
 #endif

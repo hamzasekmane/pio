@@ -1,6 +1,7 @@
 #ifndef QSMC_SVPZONES_MQH
 #define QSMC_SVPZONES_MQH
 #include "QSMC_Types.mqh"
+#include "QSMC_SvpTemporalOB.mqh"
 // Explanation payload for zones (spec 5/7): kind, state, touch history and
 // transition stamps, composed on demand from stored fields.
 string QSMC_ZoneKindText(QSMC_ZoneKind k){
@@ -35,6 +36,10 @@ class CQSMCZones {private:QSMC_Zone z[];int count;ulong seq;
 // Reclaim capacity from terminal (mitigated/invalid/expired) zones only; surviving ids stay stable and seq stays monotonic.
 void CompactTerminal(){int w=0;for(int i=0;i<count;i++)if(z[i].state<QSMC_ZONE_MITIGATED){if(w!=i)z[w]=z[i];w++;}count=w;}
 public:CQSMCZones(){count=0;seq=0;ArrayResize(z,QSMC_MAX_ZONES);}int Count(){return count;}void Clear(){count=0;seq=0;}QSMC_Zone Get(int i){return z[i];}
+// M-4a: apply the temporal-decay weight to every live zone for this bar
+// (half_life_seconds<=0 is a no-op, so zero-init params keep legacy
+// strength==1.0 behaviour).
+void Decay(const datetime asof,const double half_life_seconds){if(half_life_seconds<=0)return;for(int i=0;i<count;i++)QSMC_TemporalOB::ApplyDecay(z[i],asof,half_life_seconds);}
 // expiry<=0 means the zone never expires (direct/unit use); the engine passes
 // available + signal_expiry_bars*period, mirroring signal expiry semantics.
 bool Add(QSMC_ZoneKind kind,QSMC_Bias dir,datetime event_t,datetime available_t,double low,double high,double invalid,datetime expiry=0){if(low>=high)return false;for(int i=0;i<count;i++)if(z[i].kind==kind&&z[i].event_time==event_t&&z[i].direction==dir)return true;if(count>=QSMC_MAX_ZONES){CompactTerminal();if(count>=QSMC_MAX_ZONES)return false;}QSMC_Zone a;a.id=++seq;a.kind=kind;a.state=QSMC_ZONE_ACTIVE;a.direction=dir;a.event_time=event_t;a.available_time=available_t;a.validation_time=available_t;a.low=low;a.high=high;a.invalidation=invalid;a.temporal_strength=1.0;a.touch_count=0;a.first_touch_time=0;a.mitigated_time=0;a.invalidated_time=0;a.expired_time=0;a.expiry_time=expiry;z[count++]=a;return true;}

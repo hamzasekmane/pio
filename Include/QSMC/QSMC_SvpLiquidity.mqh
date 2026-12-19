@@ -1,8 +1,13 @@
 #ifndef QSMC_SVPLIQUIDITY_MQH
 #define QSMC_SVPLIQUIDITY_MQH
 #include "QSMC_Types.mqh"
+#include "QSMC_SvpSession.mqh"
 namespace QSMC_Liquidity {
-bool PDH_PDL(const MqlRates &r[],int n,double &pdh,double &pdl){if(n<2)return false;datetime day=r[n-1].time-(r[n-1].time%86400);pdh=-DBL_MAX;pdl=DBL_MAX;for(int i=n-2;i>=0;i--)if(r[i].time<day){datetime d=r[i].time-(r[i].time%86400);for(int j=i;j>=0;j--){if(r[j].time-(r[j].time%86400)!=d)break;pdh=MathMax(pdh,r[j].high);pdl=MathMin(pdl,r[j].low);}return true;}return false;}
+// M-3/M-7: delegates to the shared QSMC_Session::PriorDay scan. The old
+// inline copy wrote +-DBL_MAX into the out-params BEFORE deciding the scan
+// had failed (audit M-7); the shared scan only writes on success, so a
+// failed lookup leaves the engine's previous PDH/PDL untouched.
+bool PDH_PDL(const MqlRates &r[],int n,double &pdh,double &pdl){return QSMC_Session::PriorDay(r,n,pdh,pdl);}
 QSMC_SweepResult ClassifySweep(const MqlRates &bar,double level,bool high_side){if(high_side){if(bar.high<=level)return QSMC_SWEEP_NONE;return bar.close<level?QSMC_SWEEP_REJECTION:QSMC_SWEEP_ACCEPTANCE;}if(bar.low>=level)return QSMC_SWEEP_NONE;return bar.close>level?QSMC_SWEEP_REJECTION:QSMC_SWEEP_ACCEPTANCE;}
 bool EqualLevel(double a,double b,double tolerance){return MathAbs(a-b)<=tolerance;}
 }
