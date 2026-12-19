@@ -3088,6 +3088,16 @@ def scen_v170_subsystems():
            and nd2["hvn"] == nd2["poc"]
            and abs(nd2["lvn"] - 101.5) < 1e-12
            and nd2["hvn"] != nd2["lvn"], str(nd2))
+    # Phase 11: clamp edge - a flat top bar whose typical price == hi maps to
+    # bin `bins` BEFORE clamping; without the clamp this indexes out of range
+    # (Python: IndexError; MQL5: silent out-of-bounds write).
+    # typs 100 (tv10) / 103 (tv30), lo=99 hi=103 bins=4 -> bin1 vs bin 4->3.
+    cl_bars = [B(100, 101, 99, 100, tv=10),
+               B(103, 103, 103, 103, tv=30)]
+    nd3 = nodes_build(cl_bars, 2, 4)
+    expect("nodes_clamp_at_high",
+           nd3["ok"] and nd3["poc_bin"] == 3
+           and abs(nd3["poc"] - 102.5) < 1e-12, str(nd3))
 
     # ---- MO ----------------------------------------------------------------
     single_day = [Bar(1740960000 + i * 300, 101, 99, 100, 100)
@@ -3394,6 +3404,7 @@ def scen_l4_server_day():
 
     D = 1740960000  # server midnight in the server clock
     bars = [
+        Bar(D + 36000, 113, 98, 101, 100, tick_volume=10),        # day1 10:00
         Bar(D + 85800, 112, 99, 100, 100, tick_volume=10),        # day1 23:50
         Bar(D + 86400 + 600, 115, 101, 104, 102, tick_volume=10),  # day2 00:10
         Bar(D + 86400 + 19680, 106, 103, 105, 104, tick_volume=10),  # 05:28
@@ -3401,10 +3412,13 @@ def scen_l4_server_day():
     ]
     expect("helper_day_start", day_start(D + 86400 + 600) == D + 86400)
     expect("helper_server_hour", server_hour(D + 86400 + 19980) == 5)
-    # prior-day scan splits exactly at server midnight: day1 only
+    # prior-day scan splits exactly at server midnight. pdh=113 requires the
+    # 10:00 and 23:50 bars of the SAME server day to group - a 12h boundary
+    # (mutation) or a UTC-aligned boundary (+5:30, split at %86400==19800)
+    # splits them and yields 112 / misgrouped sentinels instead.
     s = session_build(bars, True)
     expect("pdh_pdl_server_boundary",
-           s["prior_day_ready"] and s["pdh"] == 112.0 and s["pdl"] == 99.0,
+           s["prior_day_ready"] and s["pdh"] == 113.0 and s["pdl"] == 98.0,
            str(s))
     # session windows over day2 hours 0/5/5: asia only; day1 bar excluded
     expect("session_asia_only",
@@ -3412,13 +3426,13 @@ def scen_l4_server_day():
            and s["asia_low"] == 101.0 and not s["london_ready"]
            and not s["ny_ready"], str(s))
     # MO: first bar at/after server midnight
-    m = mo_get(bars, 4)
+    m = mo_get(bars, 5)
     expect("mo_server_midnight",
            m["ready"] and m["midnight_time"] == D + 86400 + 600
            and m["midnight_open"] == 102.0 and m["distance"] == 4.0, str(m))
     # context anchored at server day start: day1 bar excluded from avwap.
     # typs day2: 320/3, 314/3, 317/3 -> sum*10/30 = 317/3
-    c = context_evaluate(bars, 4, day_start(bars[-1].time), 7, 10)
+    c = context_evaluate(bars, 5, day_start(bars[-1].time), 7, 10)
     expect("context_avwap_excludes_yesterday",
            c["ok"] and c["server_hour"] == 5 and not c["kill_zone"]
            and abs(c["avwap"] - 317.0 / 3.0) < 1e-12, str(c))

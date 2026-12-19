@@ -122,11 +122,16 @@ Expect(!QSMC_Nodes::Build(nb,3,1,nd),"nodes_guard");
 // typs 100/100/101, lo=99 hi=103 bins=4 -> bin1=20, bin2=10 ->
 // poc = hvn = 100.5, lvn = 101.5
 MqlRates db2[3];
-Bar_(db2[0],101,99,100,100,10);Bar_(db2[1],101,99,100,100,10);
-Bar_(db2[2],103,100,100,100,10);
+Bar_(db2[0],100,101,99,100,10);Bar_(db2[1],100,101,99,100,10);
+Bar_(db2[2],100,103,100,100,10);
 Expect(QSMC_Nodes::Build(db2,3,4,nd)&&nd.poc_bin==1
 &&MathAbs(nd.poc-100.5)<1e-12&&nd.hvn==nd.poc
 &&MathAbs(nd.lvn-101.5)<1e-12&&nd.hvn!=nd.lvn,"nodes_hvn_lvn_diverge");
+// Phase 11: clamp edge - flat top bar typ == hi maps to bin `bins` pre-clamp
+MqlRates cb[2];
+Bar_(cb[0],100,101,99,100,10);Bar_(cb[1],103,103,103,103,30);
+Expect(QSMC_Nodes::Build(cb,2,4,nd)&&nd.poc_bin==3
+&&MathAbs(nd.poc-102.5)<1e-12,"nodes_clamp_at_high");
 
 // ---- MO: single day -> not ready; day2 first open 999 -> ready
 MqlRates sd[5];
