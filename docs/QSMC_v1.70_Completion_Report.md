@@ -59,6 +59,13 @@ Dashboard 12-group structure, decision windows, alerts-on-new-bar, and all Phase
 
 - **L-2** — ~60 lines of dead code in V170/spec-only paths (audit finding; cleanup deferred as non-behavioural).
 - **L-4** — similar binning formulas duplicated across Auction/Regime/Delta (refactor deferred; risk > benefit).
+
+> **Label correction (Phase 9):** the L-2/L-4 labels above were reused here
+> for different content than the Phase 0 audit's definitions (L-2 =
+> `CQSMCIntegrity` non-overlap detection gap; L-4 = `time % 86400` day-boundary
+> assumption). The Phase 0 definitions govern; both were implemented in
+> Phase 9 (`docs/QSMC_v1.70_Phase9_Report.md`). The dead-code/binning items
+> remain what §2.3 describes.
 - **MQL5 compilation/tests: BLOCKED** — no MetaEditor/`metaeditor64` in this environment (checked three times across phases; not re-searched). Every MQL5 file in this repo (27 tests + indicator) is **static-checked only**; no MQL5 test is claimed as passed.
 
 ---

@@ -4,7 +4,7 @@
 
 ---
 
-## 1. Status matrix (Phases 0–8)
+## 1. Status matrix (Phases 0–9)
 
 | Phase | Deliverable | Status |
 |---|---|---|
@@ -17,16 +17,17 @@
 | 6 | 14 pure-logic V170 subsystems ported + 45 checks | ✅ done — `docs/QSMC_v1.70_Phase6_Report.md` |
 | 7 | V170 composite `Evaluate` end-to-end + this runbook | ✅ done — `docs/QSMC_v1.70_Phase7_Report.md` |
 | 8 | Mutation campaign (9/9 value-path mutations caught), V170 coverage inventory (26/26), retroactive Phase 3 report | ✅ done — `docs/QSMC_v1.70_Phase8_Report.md` |
+| 9 | **L-2 + L-4 implemented** (user order); Phase 2 table **approved** (user verdict); `DayStart` centralization; `Integrity` port | ✅ done — `docs/QSMC_v1.70_Phase9_Report.md` |
 
 ## 2. Automated evidence (already green — rerun anytime)
 
 ```
 python3 tools/audit/qsmc_reference_harness.py
-    → exit 0 — OLD 18/19 · NEW 37/0 · ENGINE 163/0
+    → exit 0 — OLD 18/19 · NEW 37/0 · ENGINE 178/0
 python3 tools/audit/mql5_static_check.py
-    → 69 files · 224 defs · 1020 call sites · 0 fails
+    → 70 files · 227 defs · 1061 call sites · 0 fails
 bracket balance (regex-stripped)
-    → 69 files · 0 problems
+    → 70 files · 0 problems
 mutation campaign (Phase 8 method; 11 single-anchor injections)
     → 9 CAUGHT on value paths · 2 documented-equivalent survivors
 V170 coverage inventory (Phase 8)
@@ -36,7 +37,7 @@ V170 coverage inventory (Phase 8)
 These checks are the machine-checked half of "done". Any nonzero
 exit or nonzero `fails` invalidates the claim until re-fixed.
 
-## 3. MetaEditor session runbook (31 scripts, in this order)
+## 3. MetaEditor session runbook (32 scripts, in this order)
 
 MQL5 execution is the only remaining evidence class. When a toolchain is
 available: compile each script in MetaEditor (0 errors, 0 warnings),
@@ -56,6 +57,7 @@ its `complete` marker; one FAIL stops the session for triage.**
 7. `Test_PriorDay` — M-7 prior-day scan (Phase 5 fixture: bar 13)
 8. `Test_SMT` — spec-8 divergence (`+86400` peer shift, Phase 5)
 9. `Test_ATR` · `Test_MTFContext` — math + MTF aggregation
+10. `Test_DayBoundary` — L-4 server-day boundary under fractional offset (Phase 9)
 
 **Group C — zones & signals**
 10. `Test_Zones_Lifecycle` · `Test_Zones_TemporalOB` — zone states/decay
@@ -64,7 +66,7 @@ its `complete` marker; one FAIL stops the session for triage.**
 13. `Test_DuplicateBar` — dedup key behaviour
 
 **Group D — integrity & audit (heaviest; run last before V170)**
-14. `Test_IntegrityCases` · `Test_IntegrityRolling96`
+14. `Test_IntegrityCases` (incl. +3 L-2 non-overlap cases, Phase 9) · `Test_IntegrityRolling96`
 15. `Test_Replay_Integrity` — replay determinism vs integrity rules
 16. `Test_AuditIntegrity` · `Test_AuditLiquidity` · `Test_AuditSignalEdges`
 17. `Test_CapacityEviction` · `Test_AdvancedSelfTest`
@@ -79,9 +81,9 @@ expected values).
 
 ## 4. Exit criteria for "done"
 
-1. **All 31 scripts print PASS-only logs** in one MetaEditor session (Groups A→E, in order).
+1. **All 32 scripts print PASS-only logs** in one MetaEditor session (Groups A→E, in order).
 2. The three automated commands in §2 stay green on the same commit.
-3. **User verdict recorded on the Phase 2 12-group derivation table** (Render-only rework; no product change without your approval).
+3. ✅ **User verdict recorded (2026-12-19): Phase 2 12-group derivation table APPROVED as-is** (Render-only rework) — see `Phase2_Report.md` addendum.
 4. Explicit acknowledgment of the preserved quirks in §5 (or a decision ticket to change them — spec change, not a bug fix).
 
 ## 5. Preserved quirks (faithful ports — do not silently "fix")
@@ -92,9 +94,10 @@ expected values).
 - **V170 composite kill-zone** uses the *last bar's* hour; the anchor only scopes the VWAP.
 - **`smcx return_atr`** is a *single-bar* close-to-close return (÷ ATR), and `range_percentile` = share of prior ranges **≤ current** (all-equal → 1.0).
 - **PDH level == liquidity level** dedups by first writer (Phase 5 finding) — both languages identical by design.
+- **L-2 residual:** a fully grid-aligned forward history replacement remains observationally equivalent to legitimate advancement (Phase 9); all other non-overlap classes are detected.
 
-## 6. Pending user decisions (block "final" sign-off, not the runbook)
+## 6. Pending user decisions (resolved 2026-12-19)
 
-1. **Phase 2 12-group derivation table** — awaiting your approval (derive from engine, Render-only rework).
-2. **L-2 / L-4** — recorded legacy recommendations from Phase 1; implement or defer by your call.
-3. MetaEditor availability — standing BLOCKED; no re-search attempted.
+1. **Phase 2 12-group derivation table** — ✅ **APPROVED as-is** (user verdict; addendum in `Phase2_Report.md`). Render-only rework stands.
+2. **L-2 / L-4** — ✅ **IMPLEMENTED** in Phase 9 (`Phase9_Report.md`): `DayStart` centralization + `CQSMCIntegrity` non-overlap branch, both languages, executed evidence.
+3. MetaEditor availability — user decision: **WAIT** for toolchain; runbook §3 (32 scripts) is ready. Standing: no re-search.

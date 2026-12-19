@@ -231,3 +231,11 @@ Pick one (in order of my recommendation):
 3. **Dashboard follow-ups** (only if you amend §1): chart-object
    visualization (R4), core `ExplainSignal` DBL_MAX fix (R1), or a
    corrected group list.
+
+---
+
+## Addendum — user verdict (2026-12-19)
+
+**Approved as-is** (option "أعتمده كما هو"): the 12-group derivation table
+stands, Render-only rework, no product change. This closes the pending item
+carried through Phases 4–8 (`Definition of Done` §4.3 / §6.1).
