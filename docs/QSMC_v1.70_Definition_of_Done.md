@@ -103,4 +103,4 @@ expected values).
 1. **Phase 2 12-group derivation table** — ✅ **APPROVED as-is** (user verdict; addendum in `Phase2_Report.md`). Render-only rework stands.
 2. **L-2 / L-4** — ✅ **IMPLEMENTED** in Phase 9 (`Phase9_Report.md`): `DayStart` centralization + `CQSMCIntegrity` non-overlap branch, both languages, executed evidence.
 3. MetaEditor availability — user decision: **WAIT** for toolchain; runbook §3 (32 scripts) is ready. Standing: no re-search.
-4. **L-3 input default calibration** (Phase 10, new advisory) — `ApproachDistancePoints=20` may be miscalibrated for XAUUSD at 2/3-digit pricing; trading-parameter domain decision, not touched.
+4. **L-3 input default calibration** — ✅ **DECIDED (2026-12-19): keep `ApproachDistancePoints=20` as-is**; remains a documented advisory (README), no behavior change.

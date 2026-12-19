@@ -50,8 +50,8 @@ toolchain.
 ## Open advisories (deliberately not touched)
 
 - **L-3** — `ApproachDistancePoints=20` default may be miscalibrated for
-  XAUUSD at 2/3-digit pricing (Phase 0). Trading-parameter decision: needs
-  a domain call, not a code fix.
+  XAUUSD at 2/3-digit pricing (Phase 0). **Decision (2026-12-19): keep the
+  default as-is** — recorded as a standing advisory; no behavior change.
 - **H-3 measurement** — the per-tick copy is gated (skip when no new closed
   bar), but before/after timing must be measured inside MetaTrader
   (toolchain-blocked).

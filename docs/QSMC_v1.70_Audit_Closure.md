@@ -45,7 +45,7 @@ Status legend: **FIXED** (change landed + evidence) · **FIXED-GATE**
 |---|---|---|---|
 | L-1 | `ArraySetAsSeries` called after `CopyRates` | **FIXED** | Phase 0 (moved before copy) |
 | L-2 | `CQSMCIntegrity` cannot detect history replacement when windows don't overlap | **FIXED** (Phase 9) | Grid-continuity + unseen-window gap heuristic, both languages; executed `scen_integrity_l2` 9/9; residual: fully grid-aligned forward replacement is observationally equivalent (documented in `QSMC_Buffer.mqh`) |
-| L-3 | `ApproachDistancePoints=20` default likely miscalibrated for XAUUSD (2/3-digit) | **OPEN** | Trading-parameter advisory — needs a domain decision (README "Open advisories"); not a code defect |
+| L-3 | `ApproachDistancePoints=20` default likely miscalibrated for XAUUSD (2/3-digit) | **CLOSED (decision: keep)** | User verdict 2026-12-19: keep the default as-is; standing advisory in README, no behavior change |
 | L-4 | Day boundary `time % 86400` assumes whole-hour server offset | **FIXED** (Phase 9) | `QSMC_Math::DayStart` contract + all 7 sites centralized; executed `scen_l4_server_day` 6/6 (fractional-offset fixture); `Test_DayBoundary.mq5` |
 | L-5 | V170 fixed 128-bar tail truncates sessions/PDH/AVWAP on low TFs | **FIXED** | Indicator "L-5: adaptive V170 tail — 128 bars OR ~2 chart days" |
 
@@ -64,8 +64,9 @@ Status legend: **FIXED** (change landed + evidence) · **FIXED-GATE**
 
 ## Summary
 
-- **24 findings tracked: 22 FIXED (2 with documented residuals/blocked
-  measurement), 1 OPEN advisory (L-3), 0 regressions** (harness exit 0,
+- **24 findings tracked: 23 FIXED or closed-by-decision (incl. H-3
+  FIXED-GATE with toolchain-blocked measurement and L-3 closed by user
+  verdict 2026-12-19), 0 open, 0 regressions** (harness exit 0,
   statics 0 fails on the same commit).
 - Remaining work outside this matrix: the **32-script MetaEditor session**
-  (BLOCKED, user chose "wait") and the **L-3 domain decision**.
+  (BLOCKED, user chose "wait").

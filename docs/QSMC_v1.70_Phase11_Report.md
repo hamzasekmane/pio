@@ -81,3 +81,13 @@ Commits: `test(phase11)` (fixture/mirror corrections) + `docs(phase11)` (this re
 
 1. **L-3 input default calibration** — asked this phase (README "Open advisories").
 2. MetaEditor session — **wait** for toolchain (unchanged).
+
+---
+
+## Addendum — L-3 verdict (2026-12-19)
+
+**Keep `ApproachDistancePoints=20` as-is** (user decision, option "keep").
+Recorded in README advisories, DoD §6.4, and the audit closure matrix
+(L-3 → CLOSED, decision: keep). No code change. With this verdict **every
+tracked decision is closed**; the only remaining item is the blocked
+32-script MetaEditor session (user decision: wait for toolchain).
