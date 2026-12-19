@@ -97,13 +97,16 @@ def explain_zone(z):
 
 
 class Bar:
-    __slots__ = ("time", "high", "low", "close", "open")
+    __slots__ = ("time", "high", "low", "close", "open", "tick_volume")
 
-    def __init__(self, time, high, low, close, open_=None):
+    def __init__(self, time, high, low, close, open_=None, tick_volume=1):
         self.time, self.high, self.low, self.close = time, high, low, close
         # open defaults to close: only the OB detector reads it; legacy
         # scenarios never construct a body.
         self.open = close if open_ is None else open_
+        # Phase 6: V170 subsystems (delta/nodes/profile/time-cycles/ctx) read
+        # tick volume; default 1 matches the MQL5 tests (volume=1).
+        self.tick_volume = tick_volume
 
 
 class Check:
@@ -2490,6 +2493,632 @@ ENGINE_SCENARIOS.append(
 ENGINE_SCENARIOS.append(
     ("Prior day: M-7 no-sentinel + PDH sweep signal (Phase 5)",
      scen_prior_day_m7))
+
+
+# ---- V170 subsystem ports (Phase 6) ---------------------------------------
+# Faithful ports of the pure-logic subsystems called by QSMC_V170::Evaluate.
+# Every "ok" flag mirrors the MQL5 bool return; out-struct zeros are kept on
+# the false path exactly like the MQL5 out-params.
+
+AUCTION_UNKNOWN, AUCTION_BALANCE, AUCTION_IMBALANCE_UP, \
+    AUCTION_IMBALANCE_DOWN = 0, 1, 2, 3
+(WYCKOFF_UNKNOWN, WYCKOFF_A, WYCKOFF_B, WYCKOFF_C, WYCKOFF_D,
+ WYCKOFF_E) = range(6)
+
+
+def auction_classify(r, n, window, max_balance_atr):
+    """Port of QSMC_Auction::Classify -> {"ok", "state", "range_atr"}."""
+    out = {"ok": True, "state": AUCTION_UNKNOWN, "range_atr": 0.0}
+    if window < 2 or n <= window:
+        out["ok"] = False
+        return out
+    s = n - window
+    hi, lo, tr = -math.inf, math.inf, 0.0
+    for i in range(s, n):
+        pc = r[i - 1].close if i > 0 else r[i].open
+        tr += true_range(r[i].high, r[i].low, pc)
+        if i < n - 1:
+            hi = max(hi, r[i].high)
+            lo = min(lo, r[i].low)
+    mean = tr / window
+    if mean <= 0 or hi <= lo:
+        out["ok"] = False
+        return out
+    out["range_atr"] = (hi - lo) / mean
+    last = r[n - 1].close
+    if last > hi and out["range_atr"] > max_balance_atr:
+        out["state"] = AUCTION_IMBALANCE_UP
+    elif last < lo and out["range_atr"] > max_balance_atr:
+        out["state"] = AUCTION_IMBALANCE_DOWN
+    elif out["range_atr"] <= max_balance_atr:
+        out["state"] = AUCTION_BALANCE
+    return out
+
+
+def wyckoff_detect(r, n, window, tolerance):
+    """Port of QSMC_Wyckoff::Detect -> dict with phase/bias/range_position."""
+    out = {"ok": False, "phase": WYCKOFF_UNKNOWN, "accumulation_bias": False,
+           "distribution_bias": False, "range_position": 0.0}
+    if window < 4 or n <= window:
+        return out
+    s = n - window
+    hi, lo = -math.inf, math.inf
+    for i in range(s, n - 1):
+        hi = max(hi, r[i].high)
+        lo = min(lo, r[i].low)
+    span = hi - lo
+    if span <= 0:
+        return out
+    last = r[n - 1]
+    out["range_position"] = (last.close - lo) / span
+    spring = last.low < lo - tolerance and last.close > lo
+    upthrust = last.high > hi + tolerance and last.close < hi
+    up = last.close > hi
+    down = last.close < lo
+    if spring:
+        out["phase"], out["accumulation_bias"] = WYCKOFF_C, True
+    elif upthrust:
+        out["phase"], out["distribution_bias"] = WYCKOFF_C, True
+    elif up:
+        out["phase"], out["accumulation_bias"] = WYCKOFF_D, True
+    elif down:
+        out["phase"], out["distribution_bias"] = WYCKOFF_D, True
+    elif out["range_position"] > 0.75:
+        out["phase"], out["distribution_bias"] = WYCKOFF_B, True
+    elif out["range_position"] < 0.25:
+        out["phase"], out["accumulation_bias"] = WYCKOFF_B, True
+    else:
+        out["phase"] = WYCKOFF_A
+    out["ok"] = True
+    return out
+
+
+def delta_estimate(r, start, count):
+    """Port of QSMC_Delta::Estimate (tick-volume proxy). Note: the MQL5
+    original adds every bar's delta to BOTH estimated_delta and
+    cumulative_delta - faithfully mirrored here."""
+    out = {"ok": False, "estimated_delta": 0.0, "cumulative_delta": 0.0,
+           "absorption_score": 0.0, "bars": 0}
+    n = len(r)
+    if count < 1 or start < 0 or start + count > n:
+        return out
+    absorbed = 0.0
+    total = 0.0
+    for i in range(start, start + count):
+        rng = r[i].high - r[i].low
+        if rng <= 0:
+            continue
+        signed_fraction = 2.0 * (r[i].close - r[i].low) / rng - 1.0
+        d = signed_fraction * r[i].tick_volume
+        out["estimated_delta"] += d
+        out["cumulative_delta"] += d
+        total += r[i].tick_volume
+        if abs(r[i].close - r[i].open) <= rng * 0.2:
+            absorbed += r[i].tick_volume
+    out["absorption_score"] = absorbed / total if total > 0 else 0.0
+    out["bars"] = count
+    out["ok"] = True
+    return out
+
+
+def time_cycles_build(r, n):
+    """Port of QSMC_TimeCycles::Build: 24 broker-server hour buckets."""
+    buckets = [{"hour": h, "samples": 0, "mean_range": 0.0,
+                "mean_tick_volume": 0.0} for h in range(24)]
+    for i in range(n):
+        h = int((r[i].time % 86400) // 3600)
+        b = buckets[h]
+        b["samples"] += 1
+        b["mean_range"] += r[i].high - r[i].low
+        b["mean_tick_volume"] += r[i].tick_volume
+    for b in buckets:
+        if b["samples"] > 0:
+            b["mean_range"] /= b["samples"]
+            b["mean_tick_volume"] /= b["samples"]
+    return buckets
+
+
+def time_cycles_get(buckets, hour):
+    """Port of QSMC_TimeCycles::Get: None when out of range or empty."""
+    if hour < 0 or hour >= len(buckets):
+        return None
+    b = buckets[hour]
+    return dict(b) if b["samples"] > 0 else None
+
+
+def nodes_build(r, n, bins):
+    """Port of QSMC_Nodes::Build: tick-volume profile, HVN == POC (as in
+    the MQL5 original), LVN = min non-empty bin."""
+    out = {"ok": False, "poc": 0.0, "hvn": 0.0, "lvn": 0.0, "poc_bin": -1}
+    if n < 1 or bins < 2:
+        return out
+    lo = min(r[i].low for i in range(n))
+    hi = max(r[i].high for i in range(n))
+    if hi <= lo:
+        return out
+    hist = [0.0] * bins
+    for i in range(n):
+        p = (r[i].high + r[i].low + r[i].close) / 3.0
+        b = int(math.floor((p - lo) / (hi - lo) * bins))
+        b = max(0, min(bins - 1, b))
+        hist[b] += r[i].tick_volume
+    imax = imin = -1
+    vmax, vmin = -1.0, math.inf
+    for b in range(bins):
+        if hist[b] > 0:
+            if hist[b] > vmax:
+                vmax, imax = hist[b], b
+            if hist[b] < vmin:
+                vmin, imin = hist[b], b
+    if imax < 0:
+        return out
+    out["poc_bin"] = imax
+    out["poc"] = lo + (imax + 0.5) * (hi - lo) / bins
+    out["hvn"] = out["poc"]
+    out["lvn"] = lo + (imin + 0.5) * (hi - lo) / bins
+    out["ok"] = True
+    return out
+
+
+def mo_get(r, n):
+    """Port of QSMC_MO::Get: first open of the current server day."""
+    out = {"ok": False, "midnight_open": 0.0, "distance": 0.0,
+           "midnight_time": 0, "ready": False}
+    if n < 1:
+        return out
+    d = r[n - 1].time - (r[n - 1].time % 86400)
+    for i in range(n - 1, -1, -1):
+        if r[i].time < d:
+            out["midnight_open"] = r[i + 1].open
+            out["midnight_time"] = r[i + 1].time
+            out["ready"] = True
+            break
+    if out["ready"]:
+        out["distance"] = r[n - 1].close - out["midnight_open"]
+    out["ok"] = out["ready"]
+    return out
+
+
+def in_window(h, start, end):
+    """Port of QSMC_Context::InWindow (overnight ranges supported)."""
+    if start == end:
+        return True
+    if start < end:
+        return start <= h < end
+    return h >= start or h < end
+
+
+def context_evaluate(r, n, anchor, start_hour, end_hour):
+    """Port of QSMC_Context::Evaluate: kill-zone flag + anchored VWAP."""
+    out = {"ok": False, "kill_zone": False, "server_hour": 0,
+           "avwap": 0.0, "avwap_ready": False}
+    if n < 1:
+        return out
+    out["server_hour"] = int((r[n - 1].time % 86400) // 3600)
+    out["kill_zone"] = in_window(out["server_hour"], start_hour, end_hour)
+    pv = v = 0.0
+    for i in range(n):
+        if r[i].time >= anchor:
+            typ = (r[i].high + r[i].low + r[i].close) / 3.0
+            pv += typ * r[i].tick_volume
+            v += r[i].tick_volume
+    if v > 0:
+        out["avwap"] = pv / v
+        out["avwap_ready"] = True
+    out["ok"] = True
+    return out
+
+
+def smcx_extract(r, n, atr):
+    """Port of QSMC_SmcX::Extract: causal latest-bar features."""
+    out = {"ok": False, "return_atr": 0.0, "close_location": 0.0,
+           "range_percentile": 0.0, "body_ratio": 0.0}
+    if n < 2 or atr <= 0:
+        return out
+    i = n - 1
+    out["return_atr"] = (r[i].close - r[i - 1].close) / atr
+    rng = r[i].high - r[i].low
+    if rng > 0:
+        out["close_location"] = (r[i].close - r[i].low) / rng
+        out["body_ratio"] = abs(r[i].close - r[i].open) / rng
+    count = min(50, n - 1)
+    below = 0
+    for j in range(count):
+        k = n - count + j - 1
+        if (r[k].high - r[k].low) <= rng:
+            below += 1
+    out["range_percentile"] = below / count
+    out["ok"] = True
+    return out
+
+
+def confluence_evaluate(biases, weights):
+    """Port of QSMC_ConfluenceMatrix::Evaluate: weight-normalized vote."""
+    out = {"ok": False, "score": 0.0, "aligned": 0, "available": 0,
+           "bias": NEUTRAL}
+    if len(weights) < len(biases) or len(biases) < 1:
+        return out
+    s = den = 0.0
+    for b, w in zip(biases, weights):
+        if w <= 0 or b == NEUTRAL:
+            continue
+        s += b * w
+        den += w
+        out["available"] += 1
+    if den <= 0:
+        return out
+    out["score"] = s / den
+    out["bias"] = (BULL if out["score"] > 0
+                   else (BEAR if out["score"] < 0 else NEUTRAL))
+    out["aligned"] = sum(1 for b in biases if b == out["bias"])
+    out["ok"] = True
+    return out
+
+
+def narrative_build(bias, structure, liquidity_sweep, near_zone, expanding):
+    """Port of QSMC_Narrative::Build (exact string composition)."""
+    s = ("Bullish context" if bias == BULL
+         else ("Bearish context" if bias == BEAR else "Neutral context"))
+    if structure == EVENT_BOS:
+        s += "; structure BOS"
+    elif structure == EVENT_CHOCH:
+        s += "; structure CHoCH"
+    elif structure == EVENT_MSS:
+        s += "; structure MSS"
+    if liquidity_sweep:
+        s += "; liquidity event"
+    if near_zone:
+        s += "; price near active zone"
+    s += "; expansion regime" if expanding else "; no confirmed expansion"
+    return s
+
+
+def fund_evaluate(current, previous, now, max_age_seconds):
+    """Port of QSMC_Fund::Evaluate (caller-supplied observations only)."""
+    out = {"ok": False, "stale": False, "normalized_cot": 0.0,
+           "oi_change": 0.0}
+    if not current["cot_available"] and not current["oi_available"]:
+        return out
+    out["stale"] = (max_age_seconds > 0
+                    and now - current["asof"] > max_age_seconds)
+    if out["stale"]:
+        return out
+    if current["cot_available"]:
+        out["normalized_cot"] = max(-1.0, min(1.0, current["cot_net"]))
+    if (current["oi_available"] and previous["oi_available"]
+            and previous["open_interest"] != 0):
+        out["oi_change"] = (current["open_interest"]
+                            / previous["open_interest"] - 1)
+    out["ok"] = True
+    return out
+
+
+def strong_score(displacement_atr, retests, fresh):
+    """Port of QSMC_Strong::Score (bounded transparent heuristic)."""
+    d = max(0.0, min(3.0, displacement_atr)) / 3.0
+    rt = 1.0 / (1.0 + max(0, retests))
+    return max(0.0, min(1.0, (0.75 * d + 0.25 * rt)
+                        * (1.0 if fresh else 0.8)))
+
+
+def strong_is_strong(score, threshold):
+    return score >= threshold
+
+
+def volume_profile_build(r, n, bins, value_fraction):
+    """Port of QSMC_VolumeProfileEngine::Build: POC + value-area expansion."""
+    out = {"ok": False, "poc": 0.0, "value_area_high": 0.0,
+           "value_area_low": 0.0, "total_volume": 0.0, "bins": 0}
+    if n < 1 or bins < 2 or value_fraction <= 0 or value_fraction > 1:
+        return out
+    lo, hi, tv = math.inf, -math.inf, 0.0
+    for i in range(n):
+        lo = min(lo, r[i].low)
+        hi = max(hi, r[i].high)
+        tv += r[i].tick_volume
+    if hi <= lo or tv <= 0:
+        return out
+    v = [0.0] * bins
+    for i in range(n):
+        p = (r[i].high + r[i].low + r[i].close) / 3.0
+        b = int(math.floor((p - lo) / (hi - lo) * bins))
+        b = max(0, min(bins - 1, b))
+        v[b] += r[i].tick_volume
+    poc = 0
+    for b in range(1, bins):
+        if v[b] > v[poc]:
+            poc = b
+    target = tv * value_fraction
+    covered = v[poc]
+    left = right = poc
+    while covered < target and (left > 0 or right < bins - 1):
+        lv = v[left - 1] if left > 0 else -1.0
+        rv = v[right + 1] if right < bins - 1 else -1.0
+        if rv > lv:
+            right += 1
+            covered += max(0.0, rv)
+        else:
+            left -= 1
+            covered += max(0.0, lv)
+    step = (hi - lo) / bins
+    out["poc"] = lo + (poc + 0.5) * step
+    out["value_area_low"] = lo + left * step
+    out["value_area_high"] = lo + (right + 1) * step
+    out["total_volume"] = tv
+    out["bins"] = bins
+    out["ok"] = True
+    return out
+
+
+def tree_decide(structure_bias, zone_bias, liquidity_bias, regime_expanding):
+    """Port of QSMC_Tree::Decide -> (bias, score)."""
+    score = (int(structure_bias) * 2 + int(zone_bias)
+             + int(liquidity_bias))
+    if regime_expanding:
+        score += 1 if score > 0 else (-1 if score < 0 else 0)
+    if score >= 2:
+        return BULL, score
+    if score <= -2:
+        return BEAR, score
+    return NEUTRAL, score
+
+
+def scen_v170_subsystems():
+    """Phase 6: executed coverage of the pure-logic V170 subsystems - every
+    expectation hand-computed from the MQL5 source formulas. MQL5 twin:
+    Test_V170Subsystems.mq5."""
+    rows = []
+
+    def expect(label, cond, detail=""):
+        rows.append((label, bool(cond)))
+        if not cond:
+            print(f"    [v170-fail] {label}: {detail}")
+
+    def B(o, h, l, c, tv=1):
+        return Bar(0, h, l, c, o, tv)  # time filled per-case below
+
+    # ---- Auction ----------------------------------------------------------
+    # monotone-up series: window bars 2..5, TR=2.5 each (prev close inside
+    # range), hi/lo from bars 2..4 = 105/100.5 -> range_atr = 4.5/2.5 = 1.8
+    up = []
+    for i, (o, h, l, c) in enumerate([(100, 101, 99, 100), (100, 102, 99.5, 101),
+                                      (101, 103, 100.5, 102), (102, 104, 101.5, 103),
+                                      (103, 105, 102.5, 104), (104, 106, 103.5, 105)]):
+        up.append(B(o, h, l, c))
+    a = auction_classify(up, 6, 4, 1.5)
+    expect("auction_unknown_over_range", a["state"] == AUCTION_UNKNOWN
+           and abs(a["range_atr"] - 1.8) < 1e-12, str(a))
+    a = auction_classify(up, 6, 4, 2.0)
+    expect("auction_balance_within_max", a["state"] == AUCTION_BALANCE
+           and abs(a["range_atr"] - 1.8) < 1e-12, str(a))
+    up2 = list(up)
+    up2[5] = B(104, 107, 103.5, 106)
+    a = auction_classify(up2, 6, 4, 1.5)
+    # TR5 = 3.5 -> mean = 11/4 = 2.75; range = 4.5/2.75; close 106 > hi 105
+    expect("auction_imbalance_up", a["state"] == AUCTION_IMBALANCE_UP
+           and abs(a["range_atr"] - 4.5 / 2.75) < 1e-12, str(a))
+    down = []
+    for o, h, l, c in [(100, 101, 99, 100), (100, 101, 98.5, 99),
+                       (99, 100, 97.5, 98), (98, 99, 96.5, 97),
+                       (97, 98, 95.5, 96), (96, 97, 94.5, 95)]:
+        down.append(B(o, h, l, c))
+    a = auction_classify(down, 6, 4, 1.5)
+    expect("auction_imbalance_down", a["state"] == AUCTION_IMBALANCE_DOWN
+           and abs(a["range_atr"] - 1.8) < 1e-12, str(a))
+    a = auction_classify(up, 4, 4, 1.5)
+    expect("auction_guard_n_le_window", not a["ok"]
+           and a["range_atr"] == 0.0, str(a))
+
+    # ---- Wyckoff (window=6 over bars 1..5: hi=110 (bar3), lo=100) --------
+    wk_base = [(100, 101, 99, 100.5), (100.5, 102, 100, 101),
+               (101, 103, 100.5, 102), (102, 110, 101.5, 103),
+               (103, 104, 102.5, 103.5), (103.5, 105, 103, 104)]
+
+    def wk(last):
+        bars = [B(o, h, l, c) for o, h, l, c in wk_base] + [last]
+        return wyckoff_detect(bars, 7, 6, 0.5)
+
+    w = wk(B(104.5, 104.5, 99.4, 100.4))  # low < 100-0.5, close > 100
+    expect("wyckoff_spring_C_accum",
+           w["ok"] and w["phase"] == WYCKOFF_C and w["accumulation_bias"]
+           and abs(w["range_position"] - 0.04) < 1e-12, str(w))
+    w = wk(B(104, 110.6, 104, 109.6))     # high > 110+0.5, close < 110
+    expect("wyckoff_upthrust_C_dist",
+           w["ok"] and w["phase"] == WYCKOFF_C and w["distribution_bias"],
+           str(w))
+    w = wk(B(110, 112, 110, 111))         # close > hi
+    expect("wyckoff_up_D_accum",
+           w["ok"] and w["phase"] == WYCKOFF_D and w["accumulation_bias"]
+           and abs(w["range_position"] - 1.1) < 1e-12, str(w))
+    w = wk(B(98, 100, 98, 99))            # close < lo
+    expect("wyckoff_down_D_dist",
+           w["ok"] and w["phase"] == WYCKOFF_D and w["distribution_bias"],
+           str(w))
+    w = wk(B(107, 109, 107, 108))         # rp = 0.8 > 0.75, no breakout
+    expect("wyckoff_high_range_B_dist",
+           w["ok"] and w["phase"] == WYCKOFF_B and w["distribution_bias"]
+           and abs(w["range_position"] - 0.8) < 1e-12, str(w))
+    w = wk(B(100, 102, 100, 101))         # rp = 0.1 < 0.25
+    expect("wyckoff_low_range_B_accum",
+           w["ok"] and w["phase"] == WYCKOFF_B and w["accumulation_bias"],
+           str(w))
+    w = wk(B(103, 105, 103, 104))         # rp = 0.4 -> A
+    expect("wyckoff_mid_range_A",
+           w["ok"] and w["phase"] == WYCKOFF_A, str(w))
+    expect("wyckoff_guard", not wyckoff_detect(
+        [B(1, 1, 1, 1)] * 6, 6, 6, 0.5)["ok"])
+
+    # ---- Delta ------------------------------------------------------------
+    d_bars = [B(101, 102, 100, 101, tv=100),   # sf=0, absorbed
+              B(102, 104, 100, 104, tv=50),    # sf=+1
+              B(102, 103, 101, 101, tv=80)]    # sf=-1
+    d = delta_estimate(d_bars, 0, 3)
+    expect("delta_exact_values",
+           d["ok"] and d["estimated_delta"] == -30
+           and d["cumulative_delta"] == -30
+           and abs(d["absorption_score"] - 100 / 230) < 1e-12
+           and d["bars"] == 3, str(d))
+    d_bars.append(B(101.5, 101.5, 101.5, 101.5, tv=7))  # zero range: skipped
+    d = delta_estimate(d_bars, 0, 4)
+    # MQL5 continues BEFORE total +=, so the zero-range bar contributes
+    # nothing at all: score stays 100/230 (only the bar count changes).
+    expect("delta_zero_range_bar_skipped",
+           d["ok"] and d["estimated_delta"] == -30
+           and abs(d["absorption_score"] - 100 / 230) < 1e-12
+           and d["bars"] == 4, str(d))
+    expect("delta_guard_bounds",
+           not delta_estimate(d_bars, 2, 3)["ok"])
+
+    # ---- TimeCycles -------------------------------------------------------
+    tc = [Bar(1740960000 + 3600, 102, 98, 100, 100, 10),
+          Bar(1740960000 + 3900, 101, 99, 100, 100, 30),
+          Bar(1740960000 + 5 * 3600, 104, 98, 102, 100, 50)]
+    buckets = time_cycles_build(tc, 3)
+    b1, b5, b2 = buckets[1], buckets[5], buckets[2]
+    expect("timecycles_hour_means",
+           b1["samples"] == 2 and b1["mean_range"] == 3.0
+           and b1["mean_tick_volume"] == 20.0
+           and b5["samples"] == 1 and b5["mean_range"] == 6.0
+           and b5["mean_tick_volume"] == 50.0, str(b1))
+    expect("timecycles_empty_hour",
+           b2["samples"] == 0 and time_cycles_get(buckets, 2) is None
+           and time_cycles_get(buckets, 1) is not None
+           and time_cycles_get(buckets, 24) is None)
+
+    # ---- Nodes ------------------------------------------------------------
+    n_bars = [B(100, 101, 99, 100, tv=10),
+              B(100, 102, 98, 100, tv=10),
+              B(100, 103, 97, 100, tv=10)]
+    # typical price 100 in all bars; lo=97 hi=103 bins=4 -> bin 2,
+    # poc = 97 + 2.5*1.5 = 100.75; only bin 2 non-empty -> hvn == lvn == poc
+    nd = nodes_build(n_bars, 3, 4)
+    expect("nodes_single_bin_exact",
+           nd["ok"] and nd["poc_bin"] == 2
+           and abs(nd["poc"] - 100.75) < 1e-12
+           and nd["hvn"] == nd["poc"] and nd["lvn"] == nd["poc"], str(nd))
+    expect("nodes_guard", not nodes_build(n_bars, 3, 1)["ok"])
+
+    # ---- MO ----------------------------------------------------------------
+    single_day = [Bar(1740960000 + i * 300, 101, 99, 100, 100)
+                  for i in range(5)]
+    m = mo_get(single_day, 5)
+    expect("mo_not_ready_single_day", not m["ok"] and not m["ready"],
+           str(m))
+    two_day = single_day + [
+        Bar(1740960000 + 86400, 1001, 998, 1000, 999),
+        Bar(1740960000 + 86400 + 300, 1003, 1001, 1002, 1000)]
+    m = mo_get(two_day, 7)
+    expect("mo_midnight_open_two_day",
+           m["ok"] and m["midnight_open"] == 999.0
+           and m["midnight_time"] == 1740960000 + 86400
+           and m["distance"] == 3.0, str(m))
+
+    # ---- Context ----------------------------------------------------------
+    cx = [Bar(1740960000 + 2 * 3600, 101, 99, 100, 100, 10),
+          Bar(1740960000 + 3 * 3600, 103, 101, 102, 100, 30)]
+    c = context_evaluate(cx, 2, cx[0].time, 2, 4)
+    # avwap = (100*10 + 102*30) / 40 = 101.5; last hour 3 in [2,4)
+    expect("context_avwap_and_killzone",
+           c["ok"] and c["kill_zone"] and c["server_hour"] == 3
+           and c["avwap_ready"] and abs(c["avwap"] - 101.5) < 1e-12,
+           str(c))
+    c = context_evaluate(cx, 2, cx[0].time, 5, 12)
+    expect("context_outside_window",
+           c["ok"] and not c["kill_zone"], str(c))
+    expect("context_guard", not context_evaluate(cx, 0, 0, 2, 4)["ok"])
+
+    # ---- SmcX --------------------------------------------------------------
+    sx = [B(100, 103, 100, 101), B(102, 106, 101, 101), B(101, 104, 100, 103)]
+    # n=3 atr=2: return=(103-101)/2=1; last range 4 -> loc=0.75 body=0.5;
+    # prior ranges [3,5], current 4 -> percentile 1/2 = 0.5
+    f = smcx_extract(sx, 3, 2.0)
+    expect("smcx_features_exact",
+           f["ok"] and f["return_atr"] == 1.0
+           and f["close_location"] == 0.75 and f["body_ratio"] == 0.5
+           and f["range_percentile"] == 0.5, str(f))
+    expect("smcx_guard", not smcx_extract(sx, 3, 0.0)["ok"])
+
+    # ---- Confluence --------------------------------------------------------
+    cf = confluence_evaluate([BULL, BEAR, NEUTRAL], [2, 1, 4])
+    # score = (1*2 + -1*1)/3 = 1/3 -> BULL, available 2, aligned 1
+    expect("confluence_weighted_vote",
+           cf["ok"] and abs(cf["score"] - 1 / 3) < 1e-12
+           and cf["bias"] == BULL and cf["available"] == 2
+           and cf["aligned"] == 1, str(cf))
+    cf = confluence_evaluate([BULL, BEAR], [1, 1])
+    expect("confluence_tie_neutral",
+           cf["ok"] and cf["score"] == 0.0 and cf["bias"] == NEUTRAL
+           and cf["aligned"] == 0, str(cf))
+    expect("confluence_all_neutral_guard",
+           not confluence_evaluate([NEUTRAL], [1])["ok"])
+
+    # ---- Narrative ---------------------------------------------------------
+    expect("narrative_full_bull",
+           narrative_build(BULL, EVENT_BOS, True, False, True)
+           == "Bullish context; structure BOS; liquidity event"
+              "; expansion regime")
+    expect("narrative_neutral_near_zone",
+           narrative_build(NEUTRAL, EVENT_NONE, False, True, False)
+           == "Neutral context; price near active zone"
+              "; no confirmed expansion")
+
+    # ---- Fund ----------------------------------------------------------------
+    fresh = {"asof": 1000, "cot_net": 5.0, "open_interest": 110.0,
+             "cot_available": True, "oi_available": True}
+    prev = {"asof": 900, "cot_net": 0.0, "open_interest": 100.0,
+            "cot_available": True, "oi_available": True}
+    fu = fund_evaluate(fresh, prev, 1100, 500)
+    expect("fund_fresh_clamp_and_oi",
+           fu["ok"] and fu["normalized_cot"] == 1.0
+           and abs(fu["oi_change"] - 0.1) < 1e-12 and not fu["stale"],
+           str(fu))
+    fu = fund_evaluate(fresh, prev, 9999, 500)
+    expect("fund_stale_rejected", not fu["ok"] and fu["stale"], str(fu))
+    none_f = {"asof": 0, "cot_net": 0.0, "open_interest": 0.0,
+              "cot_available": False, "oi_available": False}
+    expect("fund_no_data_guard", not fund_evaluate(none_f, prev, 1, 0)["ok"])
+
+    # ---- Strong --------------------------------------------------------------
+    expect("strong_clamped_full",
+           abs(strong_score(3.0, 0, True) - 1.0) < 1e-12
+           and abs(strong_score(6.0, 0, True) - 1.0) < 1e-12)
+    expect("strong_retest_penalty",
+           abs(strong_score(0.0, 1, True) - 0.125) < 1e-12
+           and abs(strong_score(0.0, 1, False) - 0.1) < 1e-12)
+    expect("strong_threshold",
+           not strong_is_strong(0.125, 0.5)
+           and strong_is_strong(1.0, 0.5))
+
+    # ---- VolumeProfile ---------------------------------------------------------
+    vp = volume_profile_build(n_bars, 3, 4, 0.7)
+    # total=30, all mass in bin 2, target 21 <= covered 30 -> no expansion:
+    # poc = 100.75, VAL = 97+2*1.5 = 100.0, VAH = 97+3*1.5 = 101.5
+    expect("volume_profile_exact_value_area",
+           vp["ok"] and abs(vp["poc"] - 100.75) < 1e-12
+           and abs(vp["value_area_low"] - 100.0) < 1e-12
+           and abs(vp["value_area_high"] - 101.5) < 1e-12
+           and vp["total_volume"] == 30.0, str(vp))
+    expect("volume_profile_guard",
+           not volume_profile_build(n_bars, 3, 4, 1.5)["ok"])
+
+    # ---- Tree ------------------------------------------------------------------
+    expect("tree_bull_strong",
+           tree_decide(BULL, BULL, NEUTRAL, True) == (BULL, 4))
+    expect("tree_bull_threshold",
+           tree_decide(BULL, NEUTRAL, NEUTRAL, False) == (BULL, 2)
+           and tree_decide(BULL, NEUTRAL, NEUTRAL, True) == (BULL, 3))
+    expect("tree_neutral_tie",
+           tree_decide(BULL, BEAR, BEAR, False) == (NEUTRAL, 0)
+           and tree_decide(NEUTRAL, BEAR, NEUTRAL, False) == (NEUTRAL, -1))
+    expect("tree_bear",
+           tree_decide(BEAR, BEAR, NEUTRAL, False) == (BEAR, -3))
+    return rows
+
+
+# Phase 6 registration
+ENGINE_SCENARIOS.append(
+    ("V170 subsystems: auction/wyckoff/delta/nodes/profile/tree (Phase 6)",
+     scen_v170_subsystems))
 
 
 def main():
