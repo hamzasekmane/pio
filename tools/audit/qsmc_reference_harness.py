@@ -829,23 +829,33 @@ class Engine:
             did = True
         return did
 
-    def decide(self):
-        """Port of CQSMCEngine::Decide (QSMC_Decision::Assemble +-3)."""
+    def decide(self, higher_tf=NEUTRAL):
+        """Port of CQSMCEngine::Decide (QSMC_Decision::Assemble +-3, with the
+        higher-timeframe bias feeding the fourth slot)."""
         score = (int(self.bias) * 2 + int(self.liq_bias)
-                 + int(self.zone_bias))
+                 + int(self.zone_bias) + int(higher_tf))
         verdict = 1 if score >= 3 else (-1 if score <= -3 else 0)
         if verdict > 0:
             extra = ("+liquidity" if self.liq_bias == BULL else "") \
-                + ("+zones" if self.zone_bias == BULL else "")
+                + ("+zones" if self.zone_bias == BULL else "") \
+                + ("+htf" if higher_tf == BULL else "")
             return {"output": 2, "bias": BULL, "score": score,
                     "reason": f"bullish confluence (structure{extra}) "
                               f"score {score}"}
         if verdict < 0:
             extra = ("+liquidity" if self.liq_bias == BEAR else "") \
-                + ("+zones" if self.zone_bias == BEAR else "")
+                + ("+zones" if self.zone_bias == BEAR else "") \
+                + ("+htf" if higher_tf == BEAR else "")
             return {"output": 3, "bias": BEAR, "score": score,
                     "reason": f"bearish confluence (structure{extra}) "
                               f"score {score}"}
+        if (higher_tf != NEUTRAL and self.bias != NEUTRAL
+                and higher_tf != self.bias):
+            local = "bullish" if self.bias == BULL else "bearish"
+            htf = "bullish" if higher_tf == BULL else "bearish"
+            return {"output": 1, "bias": NEUTRAL, "score": score,
+                    "reason": "waiting for higher-timeframe agreement: "
+                              f"local {local} vs higher-timeframe {htf}"}
         if self.last_high > 0:
             return {"output": 1, "bias": NEUTRAL, "score": score,
                     "reason": "waiting for close above swing high "
@@ -863,6 +873,108 @@ class Engine:
         return {"output": 0, "bias": NEUTRAL, "score": score,
                 "reason": "no pending structure, no active signals, "
                           f"confluence score {score}"}
+
+    def readiness(self):
+        """Port of CQSMCEngine::Readiness (lifecycle census, no scoring)."""
+        counts = {"detected": 0, "watching": 0, "approaching": 0,
+                  "zone_touched": 0, "awaiting_confirmation": 0,
+                  "confirmed_active": 0, "active_total": 0}
+        for s in self.signals.s:
+            st = s["state"]
+            if st == SIG_DETECTED:
+                counts["detected"] += 1
+            elif st == SIG_WATCHING:
+                counts["watching"] += 1
+            elif st == SIG_APPROACHING:
+                counts["approaching"] += 1
+            elif st == SIG_TOUCHED:
+                counts["zone_touched"] += 1
+            elif st == SIG_WAITING:
+                counts["awaiting_confirmation"] += 1
+            elif st == SIG_CONFIRMED:
+                counts["confirmed_active"] += 1
+            if st < SIG_INVALIDATED:
+                counts["active_total"] += 1
+        return counts
+
+
+# ---------------------------------------------------------------------------
+# Multi-timeframe structure (port of QSMC_SvpMTF.mqh).
+# ---------------------------------------------------------------------------
+
+def structure_bias(r, n, left=3, right=3):
+    """Port of QSMC_MTF::StructureBias: causal structure-only pass over the
+    closed bars r[0..n-1]. Returns None when n is too few to confirm a swing
+    (frame not ready), NEUTRAL for a ready frame with no structural opinion.
+    The loop only ever reads bars <= i < n, so appending future bars cannot
+    change a past result."""
+    if n < left + right + 1:
+        return None
+    last_high, last_low = 0.0, 0.0
+    high_event, low_event = 0, 0
+    bias = NEUTRAL
+    for i in range(n):
+        pivot = i - right
+        if pivot >= left:
+            sw = confirm_swing(r, pivot, left, right)
+            if sw is not None:
+                if sw["is_high"]:
+                    last_high = sw["price"]
+                    high_event = sw["event_time"]
+                else:
+                    last_low = sw["price"]
+                    low_event = sw["event_time"]
+        cross_h = (last_high > 0 and i > 0 and r[i - 1].close <= last_high
+                   and r[i].close > last_high)
+        cross_l = (last_low > 0 and i > 0 and r[i - 1].close >= last_low
+                   and r[i].close < last_low)
+        if cross_h or cross_l:
+            ev = evaluate_breaks(
+                r[i], last_high if cross_h else 0.0, high_event,
+                last_low if cross_l else 0.0, low_event, bias)
+            if ev["selected"]["event"] != EVENT_NONE:
+                bias = ev["selected"]["bias"]
+                if cross_h:
+                    last_high = 0.0
+                if cross_l:
+                    last_low = 0.0
+    return bias
+
+
+def mtf_set_level(r, n, left=3, right=3):
+    if n < 1:
+        return {"bias": NEUTRAL, "ready": False, "asof": 0, "bars": 0}
+    b = structure_bias(r, n, left, right)
+    return {"bias": NEUTRAL if b is None else b, "ready": b is not None,
+            "asof": r[n - 1].time, "bars": n}
+
+
+def mtf_evaluate(d1, nd1, h4, nh4, h1, nh1, left=3, right=3):
+    """Port of QSMC_MTF::Evaluate: unanimous non-neutral agreement among
+    ready frames; a ready NEUTRAL frame abstains; contradiction -> conflict
+    with NEUTRAL aggregate (a ready frame can veto, never be outvoted)."""
+    lv = [mtf_set_level(d1, nd1, left, right),
+          mtf_set_level(h4, nh4, left, right),
+          mtf_set_level(h1, nh1, left, right)]
+    bias, conflict, asof = NEUTRAL, False, 0
+    votes, v = 0, NEUTRAL
+    for l in lv:
+        if not l["ready"]:
+            continue
+        if l["asof"] > asof:
+            asof = l["asof"]
+        if l["bias"] == NEUTRAL:
+            continue
+        votes += 1
+        if v == NEUTRAL:
+            v = l["bias"]
+        elif v != l["bias"]:
+            conflict = True
+    if not conflict and votes > 0:
+        bias = v
+    return {"d1": lv[0], "h4": lv[1], "h1": lv[2], "bias": bias,
+            "conflict": conflict, "asof": asof,
+            "ready": lv[0]["ready"] or lv[1]["ready"] or lv[2]["ready"]}
 
 
 def synth(n=400):
@@ -903,6 +1015,60 @@ def synth(n=400):
         else:
             h = o + 0.15
             l = c - 0.20
+        bars.append(Bar(t0 + i * 300, h, l, c, o))
+        price = c
+    return bars
+
+
+def stair(n=120, bull=True, t0=1743552000):
+    """Trending staircase for MTF structure tests: 8-bar impulse followed by
+    a 3-bar pullback, impulse +-1.0, pullback +-0.6, 1-hour bars. ConfirmSwing
+    validates the impulse top/bottom (strict padding, body-direction like
+    synth), and closes cross the confirmed level a few impulse bars later, so
+    the causal structure pass must resolve to BULL (bull=True) / BEAR."""
+    bars = []
+    price = 2000.0
+    for i in range(n):
+        pullback = (i % 11) >= 8
+        if bull:
+            step = -0.6 if pullback else 1.0
+        else:
+            step = 0.6 if pullback else -1.0
+        o = price
+        c = price + step
+        if c >= o:
+            h = c + 0.20
+            l = o - 0.15
+        else:
+            h = o + 0.15
+            l = c - 0.20
+        bars.append(Bar(t0 + i * 3600, h, l, c, o))
+        price = c
+    return bars
+
+
+def synth_grind(n=200):
+    """Conflict fixture: synth's sawtooth [0,88) (bear FVGs -> zone bias
+    BEAR) followed by a slow +0.20/bar grind toward the equal-top level.
+    The approach parks at top-0.25 (its high stays below the level, so no
+    reject sweep can fire) and then jumps in one bar to top+0.0005 inside
+    the acceptance window -> the crossing bar is an acceptance (liquidity
+    BULL) and a simultaneous structure BOS (structure BULL) while zone bias
+    stays BEAR: confluence score 2, inconclusive, so a contrary
+    higher-timeframe decision input is observable."""
+    bars = synth(88)
+    price = bars[-1].close
+    t0 = bars[0].time
+    top = max(b.high for b in bars[:88])
+    for i in range(88, n):
+        o = price
+        c = price + 0.20
+        if price < top - 0.25 <= c:
+            c = top - 0.25          # park: high = top-0.05, safely below
+        elif top - 0.25 <= price < top + 0.0005:
+            c = top + 0.0005        # single jump into the acceptance window
+        h = c + 0.20
+        l = o - 0.15
         bars.append(Bar(t0 + i * 300, h, l, c, o))
         price = c
     return bars
@@ -1018,6 +1184,88 @@ def scen_engine_decision():
     return c.rows
 
 
+def scen_mtf_structure():
+    c = Check()
+    bull = stair(120, True)
+    c.expect("bull staircase resolves BULL",
+             structure_bias(bull, 120) == BULL)
+    bear = stair(120, False)
+    c.expect("bear staircase resolves BEAR",
+             structure_bias(bear, 120) == BEAR)
+    flat = synth(88)
+    c.expect("ranging sawtooth has no structural opinion (NEUTRAL)",
+             structure_bias(flat, 88) == NEUTRAL)
+    c.expect("too few bars -> not ready (None)",
+             structure_bias(synth(5), 5) is None)
+    # causality: a wild future bar beyond n must not change the past result.
+    wild = bull + [Bar(bull[-1].time + 3600, 9999.0, 1.0, 2.0, 5000.0)]
+    c.expect("appending a future bar cannot change the closed-bar result",
+             structure_bias(wild, 120) == structure_bias(bull, 120))
+    return c.rows
+
+
+def scen_mtf_agreement():
+    c = Check()
+    bull, bear = stair(120, True), stair(120, False)
+    flat, tiny = synth(88), synth(5)
+    r = mtf_evaluate(bull, 120, bull, 120, bull, 120)
+    c.expect("all frames BULL -> unanimous BULL, no conflict",
+             r["bias"] == BULL and not r["conflict"])
+    r = mtf_evaluate(bull, 120, bear, 120, bear, 120)
+    c.expect("D1 BULL vs H4/H1 BEAR -> conflict collapses to NEUTRAL",
+             r["bias"] == NEUTRAL and r["conflict"])
+    r = mtf_evaluate(flat, 88, bull, 120, bull, 120)
+    c.expect("NEUTRAL D1 abstains -> H4/H1 BULL",
+             r["bias"] == BULL and not r["conflict"])
+    r = mtf_evaluate(tiny, 5, bull, 120, bull, 120)
+    c.expect("not-ready D1 excluded -> BULL",
+             r["bias"] == BULL and r["d1"]["ready"] is False)
+    r = mtf_evaluate(flat, 88, flat, 88, flat, 88)
+    c.expect("all frames abstain -> NEUTRAL without conflict",
+             r["bias"] == NEUTRAL and not r["conflict"])
+    r = mtf_evaluate(tiny, 5, tiny, 5, tiny, 5)
+    c.expect("nothing ready -> NEUTRAL and evaluate reports not ready",
+             r["bias"] == NEUTRAL and not r["ready"])
+    return c.rows
+
+
+def scen_decide_htf_readiness():
+    c = Check()
+    r = synth_grind(200)
+    e = Engine()
+    e.process(r, 200, ENGINE_PARAMS)
+    c.expect("grind fixture: inconclusive local confluence (BULL,BEAR,BULL)",
+             int(e.bias) == BULL and int(e.liq_bias) == BULL
+             and int(e.zone_bias) == BEAR)
+    d0 = e.decide(NEUTRAL)
+    c.expect("no higher-TF input -> level wait WATCH",
+             d0["output"] == 1 and d0["reason"].startswith("waiting for close"))
+    dB = e.decide(BULL)
+    c.expect("aligned higher-TF -> BUY BIAS with +htf evidence",
+             dB["output"] == 2 and "+htf" in dB["reason"])
+    dBr = e.decide(BEAR)
+    c.expect("contrary higher-TF -> agreement WATCH (never a bare level wait)",
+             dBr["output"] == 1
+             and "waiting for higher-timeframe agreement" in dBr["reason"]
+             and "local bullish vs higher-timeframe bearish" in dBr["reason"])
+    e2 = Engine()
+    e2.process(synth(160), 160, ENGINE_PARAMS)
+    rd2 = e2.readiness()
+    buckets2 = (rd2["detected"] + rd2["watching"] + rd2["approaching"]
+                + rd2["zone_touched"] + rd2["awaiting_confirmation"]
+                + rd2["confirmed_active"])
+    c.expect("readiness buckets partition the active signals (n=160)",
+             buckets2 == rd2["active_total"] and rd2["active_total"] > 0)
+    e3 = Engine()
+    e3.process(synth(400), 400, ENGINE_PARAMS)
+    rd3 = e3.readiness()
+    c.expect("fully expired history -> zero active signals",
+             rd3["active_total"] == 0)
+    c.expect("census never exceeds the registry size",
+             rd3["detected"] + rd3["active_total"] <= len(e3.signals.s))
+    return c.rows
+
+
 SCENARIOS = [
     ("Test_SignalLifecycle (existing MQL5 test)", scen_test_signal_lifecycle),
     ("Test_AuditSignalEdges (existing MQL5 test)", scen_test_signal_edges),
@@ -1031,6 +1279,9 @@ ENGINE_SCENARIOS = [
     ("Engine replay determinism (batch vs chunked vs reset)", scen_engine_replay),
     ("Engine no-lookahead across every bar", scen_engine_no_lookahead),
     ("Engine decision outputs (NO_CLEAR/WATCH/BUY)", scen_engine_decision),
+    ("MTF structure bias (causal per-frame pass)", scen_mtf_structure),
+    ("MTF agreement/conflict across D1/H4/H1", scen_mtf_agreement),
+    ("Decision higher-TF input + readiness census", scen_decide_htf_readiness),
 ]
 
 
