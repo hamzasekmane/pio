@@ -3,6 +3,11 @@
 **Date:** 2026-12-19 · **Branch:** `arena/1748f7ba-pio` · **Base:** `d57ac83` (Phase 2)
 **Mode:** user-ordered single uninterrupted pass — "complete the whole system, then collect it and locate the errors."
 
+> **Current-state numbers moved on** (Phases 3–8 completed since this pass):
+> authoritative live state is `docs/QSMC_v1.70_Definition_of_Done.md`
+> (harness ENGINE 163/0, statics 1020 calls/0 fails, 31-script runbook).
+> The figures below are the historical record of this pass as executed.
+
 ---
 
 ## 1. Architecture & scope of this pass

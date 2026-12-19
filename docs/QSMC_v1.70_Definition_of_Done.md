@@ -4,7 +4,7 @@
 
 ---
 
-## 1. Status matrix (Phases 0–7)
+## 1. Status matrix (Phases 0–8)
 
 | Phase | Deliverable | Status |
 |---|---|---|
@@ -16,19 +16,24 @@
 | 5 | Spec-8 SMT + M-7 prior-day executed coverage | ✅ done — `docs/QSMC_v1.70_Phase5_Report.md` |
 | 6 | 14 pure-logic V170 subsystems ported + 45 checks | ✅ done — `docs/QSMC_v1.70_Phase6_Report.md` |
 | 7 | V170 composite `Evaluate` end-to-end + this runbook | ✅ done — `docs/QSMC_v1.70_Phase7_Report.md` |
+| 8 | Mutation campaign (9/9 value-path mutations caught), V170 coverage inventory (26/26), retroactive Phase 3 report | ✅ done — `docs/QSMC_v1.70_Phase8_Report.md` |
 
 ## 2. Automated evidence (already green — rerun anytime)
 
 ```
 python3 tools/audit/qsmc_reference_harness.py
-    → exit 0 — OLD 18/19 · NEW 37/0 · ENGINE 162/0
+    → exit 0 — OLD 18/19 · NEW 37/0 · ENGINE 163/0
 python3 tools/audit/mql5_static_check.py
-    → 69 files · 224 defs · 1015 call sites · 0 fails
+    → 69 files · 224 defs · 1020 call sites · 0 fails
 bracket balance (regex-stripped)
     → 69 files · 0 problems
+mutation campaign (Phase 8 method; 11 single-anchor injections)
+    → 9 CAUGHT on value paths · 2 documented-equivalent survivors
+V170 coverage inventory (Phase 8)
+    → 20 includes · 26/26 port functions present in the harness
 ```
 
-These three commands are the machine-checked half of "done". Any nonzero
+These checks are the machine-checked half of "done". Any nonzero
 exit or nonzero `fails` invalidates the claim until re-fixed.
 
 ## 3. MetaEditor session runbook (31 scripts, in this order)
