@@ -4,7 +4,7 @@
 
 ---
 
-## 1. Status matrix (Phases 0–9)
+## 1. Status matrix (Phases 0–10)
 
 | Phase | Deliverable | Status |
 |---|---|---|
@@ -18,6 +18,7 @@
 | 7 | V170 composite `Evaluate` end-to-end + this runbook | ✅ done — `docs/QSMC_v1.70_Phase7_Report.md` |
 | 8 | Mutation campaign (9/9 value-path mutations caught), V170 coverage inventory (26/26), retroactive Phase 3 report | ✅ done — `docs/QSMC_v1.70_Phase8_Report.md` |
 | 9 | **L-2 + L-4 implemented** (user order); Phase 2 table **approved** (user verdict); `DayStart` centralization; `Integrity` port | ✅ done — `docs/QSMC_v1.70_Phase9_Report.md` |
+| 10 | Audit closure matrix (24 findings), M-3 closed (`BinIndex`), README (M-6 docs half) | ✅ done — `docs/QSMC_v1.70_Audit_Closure.md` + `docs/QSMC_v1.70_Phase10_Report.md` |
 
 ## 2. Automated evidence (already green — rerun anytime)
 
@@ -25,7 +26,7 @@
 python3 tools/audit/qsmc_reference_harness.py
     → exit 0 — OLD 18/19 · NEW 37/0 · ENGINE 178/0
 python3 tools/audit/mql5_static_check.py
-    → 70 files · 227 defs · 1061 call sites · 0 fails
+    → 70 files · 228 defs · 1063 call sites · 0 fails
 bracket balance (regex-stripped)
     → 70 files · 0 problems
 mutation campaign (Phase 8 method; 11 single-anchor injections)
@@ -101,3 +102,4 @@ expected values).
 1. **Phase 2 12-group derivation table** — ✅ **APPROVED as-is** (user verdict; addendum in `Phase2_Report.md`). Render-only rework stands.
 2. **L-2 / L-4** — ✅ **IMPLEMENTED** in Phase 9 (`Phase9_Report.md`): `DayStart` centralization + `CQSMCIntegrity` non-overlap branch, both languages, executed evidence.
 3. MetaEditor availability — user decision: **WAIT** for toolchain; runbook §3 (32 scripts) is ready. Standing: no re-search.
+4. **L-3 input default calibration** (Phase 10, new advisory) — `ApproachDistancePoints=20` may be miscalibrated for XAUUSD at 2/3-digit pricing; trading-parameter domain decision, not touched.
