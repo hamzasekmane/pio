@@ -743,6 +743,38 @@ def pdh_pdl(r, n):
     return None
 
 
+def smt_compare(primary, peer, lookback):
+    """Port of QSMC_SMT::Compare (spec 8): time-align by exact bar
+    timestamps; divergence = close-to-close returns with opposite signs.
+    primary/peer are Bar lists, oldest first. Returns the result dict with
+    available=False on every guard failure (mirrors the MQL5 false path)."""
+    res = {"available": False, "bullish_divergence": False,
+           "bearish_divergence": False, "event_time": 0,
+           "primary_change": 0.0, "peer_change": 0.0}
+    np_, nq = len(primary), len(peer)
+    if lookback < 1 or np_ <= lookback or nq < 2:
+        return res
+    p = np_ - 1
+    t = primary[p].time
+    q = -1
+    for j in range(nq - 1, -1, -1):
+        if peer[j].time == t:
+            q = j
+            break
+    if q < lookback or primary[p - lookback].close == 0 \
+            or peer[q - lookback].close == 0:
+        return res
+    res["primary_change"] = primary[p].close / primary[p - lookback].close - 1
+    res["peer_change"] = peer[q].close / peer[q - lookback].close - 1
+    res["event_time"] = t
+    res["available"] = True
+    res["bullish_divergence"] = (res["primary_change"] < 0
+                                 and res["peer_change"] > 0)
+    res["bearish_divergence"] = (res["primary_change"] > 0
+                                 and res["peer_change"] < 0)
+    return res
+
+
 def detect_fvg(r, i):
     """Port of QSMC_Zones::DetectFVG."""
     if i < 2 or i >= len(r):
@@ -2319,6 +2351,145 @@ ENGINE_SCENARIOS.append(
 ENGINE_SCENARIOS.append(
     ("Integration: indicator-shell pipeline over synth(160) (Phase 3)",
      scen_pipeline_integration))
+
+
+def scen_smt_divergence():
+    """Spec-8 SMT peer divergence (Phase 5): executed mirror of
+    QSMC_SMT::Compare - time-aligned close-to-close returns with opposite
+    signs, plus every unavailability guard. MQL5 twin: Test_SMT.mq5."""
+    rows = []
+
+    def expect(label, cond, detail=""):
+        rows.append((label, bool(cond)))
+        if not cond:
+            print(f"    [smt-fail] {label}: {detail}")
+
+    t0 = 1740960000
+
+    def from_closes(closes, t_off=0):
+        out = []
+        for i, c in enumerate(closes):
+            o = closes[i - 1] if i else c
+            out.append(Bar(t0 + t_off + i * 300, max(o, c) + 0.1,
+                           min(o, c) - 0.1, c, o))
+        return out
+
+    prim_fall = [100, 102, 104, 106, 108, 110, 108, 106, 104, 102, 100]
+    peer_rise = [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110]
+    P, B = from_closes(prim_fall), from_closes(peer_rise)
+
+    s = smt_compare(P, B, 5)
+    expect("smt_available_aligned", s["available"], str(s))
+    expect("smt_bullish_divergence",
+           s["bullish_divergence"] and not s["bearish_divergence"],
+           str(s))
+    expect("smt_primary_change_exact",
+           abs(s["primary_change"] - (100 / 110 - 1)) < 1e-12,
+           str(s["primary_change"]))
+    expect("smt_peer_change_exact",
+           abs(s["peer_change"] - (110 / 105 - 1)) < 1e-12,
+           str(s["peer_change"]))
+    expect("smt_event_time_primary_last",
+           s["event_time"] == P[-1].time, str(s["event_time"]))
+
+    s2 = smt_compare(B, P, 5)  # roles swapped
+    expect("smt_bearish_divergence",
+           s2["available"] and s2["bearish_divergence"]
+           and not s2["bullish_divergence"], str(s2))
+
+    expect("smt_unavailable_no_peer", not smt_compare(P, [], 5)["available"])
+    # shift a full day: a +300 shift would still overlap the window and
+    # legitimately align at another index (that is not a mismatch).
+    shifted = from_closes(peer_rise, t_off=86400)
+    expect("smt_unavailable_time_mismatch",
+           not smt_compare(P, shifted, 5)["available"])
+    expect("smt_unavailable_short_peer",
+           not smt_compare(P, B[:4], 5)["available"])
+    expect("smt_unavailable_short_primary",
+           not smt_compare(P[:5], B, 5)["available"])
+    zeroed = from_closes([100, 102, 104, 106, 108, 0,
+                          108, 106, 104, 102, 100])
+    expect("smt_unavailable_zero_anchor",
+           not smt_compare(zeroed, B, 5)["available"])
+    return rows
+
+
+def scen_prior_day_m7():
+    """M-7/R2 executed (Phase 5): the prior-day scan writes out-params only
+    on success - the engine keeps 0.0 (no sentinels) until a full prior
+    calendar day exists, then picks up the oracle day-1 range and a PDH
+    sweep registers DETECT_PDH. Session::Build keeps its documented
+    sentinel+flag contract. MQL5 twin: Test_PriorDay.mq5."""
+    rows = []
+
+    def expect(label, cond, detail=""):
+        rows.append((label, bool(cond)))
+        if not cond:
+            print(f"    [priorday-fail] {label}: {detail}")
+
+    t0 = 1740960000
+    day1 = []
+    for i in range(30):
+        c = 100.0 + (0.2 if i % 2 == 0 else -0.2)
+        h, l = c + 0.3, c - 0.3
+        if i == 10:
+            h = 102.0
+        if i == 13:
+            # second bar at the max: strict pivot window cannot confirm a
+            # swing at 102, so the PDH is NOT already a liquidity level and
+            # the sweep registers a real DETECT_PDH (no dedup collision).
+            h = 102.0
+        if i == 11:
+            l = 98.2
+        day1.append(Bar(t0 + i * 300, h, l, c, c - 0.1))
+    # independent oracle (plain max/min over day-1 bars)
+    oracle_hi = max(b.high for b in day1)
+    oracle_lo = min(b.low for b in day1)
+
+    p = dict(ENGINE_PARAMS)
+    e = Engine()
+    e.process(day1, 30, p)
+    expect("m7_phaseA_engine_keeps_zero",
+           e.pdh == 0.0 and e.pdl == 0.0, f"{e.pdh}/{e.pdl}")
+    expect("m7_phaseA_no_pdh_signals",
+           not any(x["kind"] in (DETECT_PDH, DETECT_PDL)
+                   for x in e.signals.s))
+    s1 = session_build(day1, True)
+    expect("m7_session_flag_false_no_prior_day",
+           s1["prior_day_ready"] is False and math.isinf(s1["pdh"]),
+           str(s1["prior_day_ready"]))
+
+    # day 2: quiet bars (no touch of the day-1 range) + one PDH sweep
+    all_bars = list(day1)
+    t2 = t0 + 86400
+    for i in range(5):
+        c = 100.5 + 0.1 * i
+        all_bars.append(Bar(t2 + i * 300, c + 0.4, c - 0.4, c, c - 0.1))
+    # sweep: high 103 > pdh 102, close 101 < 102 -> rejection, BEAR
+    all_bars.append(Bar(t2 + 5 * 300, 103.0, 99.5, 101.0, 100.9))
+    e.process(all_bars, len(all_bars), p)
+    expect("m7_phaseB_engine_pdh_oracle",
+           e.pdh == oracle_hi and e.pdl == oracle_lo,
+           f"{e.pdh}/{e.pdl} vs {oracle_hi}/{oracle_lo}")
+    pdh_sigs = [x for x in e.signals.s if x["kind"] == DETECT_PDH]
+    expect("m7_phaseB_pdh_sweep_signal",
+           len(pdh_sigs) == 1 and pdh_sigs[0]["direction"] == BEAR
+           and e.liq_bias == BEAR,
+           f"n={len(pdh_sigs)} liq={e.liq_bias}")
+    s2 = session_build(all_bars, True)
+    expect("m7_session_ready_with_oracle",
+           s2["prior_day_ready"] is True and s2["pdh"] == oracle_hi,
+           f"{s2['prior_day_ready']}/{s2['pdh']}")
+    return rows
+
+
+# Phase 5 registrations
+ENGINE_SCENARIOS.append(
+    ("SMT peer divergence: spec-8 Compare guards (Phase 5)",
+     scen_smt_divergence))
+ENGINE_SCENARIOS.append(
+    ("Prior day: M-7 no-sentinel + PDH sweep signal (Phase 5)",
+     scen_prior_day_m7))
 
 
 def main():
