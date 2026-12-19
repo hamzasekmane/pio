@@ -10,6 +10,10 @@
 // already converted to price units (input points * _Point) by the caller.
 struct QSMC_EngineParams {int swing_left;int swing_right;int period_seconds;int signal_expiry_bars;double equal_tolerance;double approach_distance;double point;};
 void QSMC_DefaultEngineParams(QSMC_EngineParams &p){p.swing_left=3;p.swing_right=3;p.period_seconds=300;p.signal_expiry_bars=24;p.equal_tolerance=0.10;p.approach_distance=0.20;p.point=0.01;}
+// Entry-readiness / confirmation counts (spec 4/7 keep bias, setup quality,
+// entry readiness and confirmation separate - this is the raw lifecycle
+// census, no thresholds, no scoring).
+struct QSMC_Readiness {int detected;int watching;int approaching;int zone_touched;int awaiting_confirmation;int confirmed_active;int active_total;};
 // Deterministic closed-bar pipeline (Phase 1.3 extraction). Owns all mutable
 // analysis state so identical input bars always produce identical states,
 // whether bars arrive in one batch or incrementally (replay-safe).
@@ -49,6 +53,23 @@ int LevelCount(){return m_liquidity.Count();}
 QSMC_Signal SignalAt(int i){return m_signals.Get(i);}
 QSMC_Zone ZoneAt(int i){return m_zones.Get(i);}
 QSMC_LiquidityLevel LevelAt(int i){return m_liquidity.Get(i);}
+// Lifecycle census: how far every signal has progressed (spec 4/7 separation
+// of entry readiness and confirmation from bias).
+QSMC_Readiness Readiness(){
+QSMC_Readiness r;
+r.detected=0;r.watching=0;r.approaching=0;r.zone_touched=0;r.awaiting_confirmation=0;r.confirmed_active=0;r.active_total=0;
+for(int i=0;i<m_signals.Count();i++){
+QSMC_SignalState st=m_signals.Get(i).state;
+if(st==QSMC_SIGNAL_DETECTED)r.detected++;
+else if(st==QSMC_SIGNAL_WATCHING)r.watching++;
+else if(st==QSMC_SIGNAL_APPROACHING)r.approaching++;
+else if(st==QSMC_SIGNAL_ZONE_TOUCHED)r.zone_touched++;
+else if(st==QSMC_SIGNAL_WAITING_CONFIRMATION)r.awaiting_confirmation++;
+else if(st==QSMC_SIGNAL_CONFIRMED)r.confirmed_active++;
+if(st<QSMC_SIGNAL_INVALIDATED)r.active_total++;
+}
+return r;
+}
 // Process confirmed closed bars r[0..closed-1] (index 0 oldest, closed-1 the
 // newest closed bar). r must contain the full loaded history because PDH/PDL
 // scans backward from each bar. Returns true if at least one bar was processed.
@@ -79,25 +100,35 @@ did=true;
 return did;
 }
 // Decision (spec 7). Uses the pre-existing Assemble +-3 confluence threshold
-// (no new arbitrary thresholds). WATCH always names the exact pending event;
-// bias outputs never imply an entry - bias != setup != entry readiness.
-QSMC_DecisionState Decide(){
+// (no new arbitrary thresholds); higher_tf feeds Assemble's fourth slot
+// (NEUTRAL when no multi-timeframe context is available). WATCH always names
+// the exact pending event; bias outputs never imply an entry - bias != setup
+// != entry readiness. The tally governs: a contrary higher-timeframe only
+// forces WATCH when the confluence itself is inconclusive.
+QSMC_DecisionState Decide(const QSMC_Bias higher_tf=QSMC_BIAS_NEUTRAL){
 QSMC_DecisionState d;
 d.output=QSMC_DECISION_NO_CLEAR_SETUP;
 d.bias=QSMC_BIAS_NEUTRAL;
 d.score=0;
 d.reason="";
-int verdict=QSMC_Decision::Assemble(m_bias,m_liq_bias,m_zone_bias,QSMC_BIAS_NEUTRAL,d.score);
+int verdict=QSMC_Decision::Assemble(m_bias,m_liq_bias,m_zone_bias,higher_tf,d.score);
 if(verdict>0){
 d.output=QSMC_DECISION_BUY_BIAS;
 d.bias=QSMC_BIAS_BULL;
-d.reason="bullish confluence (structure"+(m_liq_bias==QSMC_BIAS_BULL?"+liquidity":"")+(m_zone_bias==QSMC_BIAS_BULL?"+zones":"")+") score "+IntegerToString(d.score);
+d.reason="bullish confluence (structure"+(m_liq_bias==QSMC_BIAS_BULL?"+liquidity":"")+(m_zone_bias==QSMC_BIAS_BULL?"+zones":"")+(higher_tf==QSMC_BIAS_BULL?"+htf":"")+") score "+IntegerToString(d.score);
 return d;
 }
 if(verdict<0){
 d.output=QSMC_DECISION_SELL_BIAS;
 d.bias=QSMC_BIAS_BEAR;
-d.reason="bearish confluence (structure"+(m_liq_bias==QSMC_BIAS_BEAR?"+liquidity":"")+(m_zone_bias==QSMC_BIAS_BEAR?"+zones":"")+") score "+IntegerToString(d.score);
+d.reason="bearish confluence (structure"+(m_liq_bias==QSMC_BIAS_BEAR?"+liquidity":"")+(m_zone_bias==QSMC_BIAS_BEAR?"+zones":"")+(higher_tf==QSMC_BIAS_BEAR?"+htf":"")+") score "+IntegerToString(d.score);
+return d;
+}
+// Local structure contradicts the higher timeframe and the tally is not
+// conclusive: wait for agreement instead of reporting a bare level wait.
+if(higher_tf!=QSMC_BIAS_NEUTRAL&&m_bias!=QSMC_BIAS_NEUTRAL&&higher_tf!=m_bias){
+d.output=QSMC_DECISION_WATCH;
+d.reason="waiting for higher-timeframe agreement: local "+(m_bias==QSMC_BIAS_BULL?"bullish":"bearish")+" vs higher-timeframe "+(higher_tf==QSMC_BIAS_BULL?"bullish":"bearish");
 return d;
 }
 // Insufficient confluence: explain exactly what the engine is waiting for.
