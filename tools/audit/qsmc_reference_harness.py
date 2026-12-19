@@ -2863,6 +2863,66 @@ def tree_decide(structure_bias, zone_bias, liquidity_bias, regime_expanding):
     return NEUTRAL, score
 
 
+def decision_assemble(structure, liquidity, zones, higher_tf):
+    """Port of QSMC_Decision::Assemble -> (result, score): strong independent
+    confluence => +1/-1 else 0; score = 2*structure + liquidity + zones + htf."""
+    score = int(structure) * 2 + int(liquidity) + int(zones) + int(higher_tf)
+    if score >= 3:
+        return 1, score
+    if score <= -3:
+        return -1, score
+    return 0, score
+
+
+def v170_evaluate(r, peer, atr_period, structure_bias, zone_bias,
+                  liquidity_bias):
+    """Port of QSMC_V170::Evaluate - the composite wiring itself. Returns the
+    snapshot dict; {"valid": False} on any guard failure (MQL5 false path)."""
+    n = len(r)
+    peer_n = len(peer)
+    o = {"valid": False}
+    if n < max(atr_period + 2, 20):
+        return o
+    atr = atr_sma(r, n - atr_period, atr_period)
+    if atr is None:
+        return o
+    # MQL5 Build hours (0,8,8,13,13,21) are session_build's hardcoded
+    # defaults; new_logic=True is MQL5's sentinel behavior on no-prior-day.
+    o["sessions"] = session_build(r, True)
+    o["regime"], o["regime_ratio"] = regime_detect(r, n, 8, 32, 0.65, 1.35)
+    _a = auction_classify(r, n, 20, 2.0)
+    o["auction"], o["auction_range_atr"] = _a["state"], _a["range_atr"]
+    o["wyckoff"] = wyckoff_detect(r, n, 40, atr * 0.1)
+    o["delta"] = delta_estimate(r, n - 20, 20)
+    if peer_n > 0:
+        o["smt"] = smt_compare(r, peer, 5)
+    else:
+        o["smt"] = {"available": False, "bullish_divergence": False,
+                    "bearish_divergence": False, "event_time": 0,
+                    "primary_change": 0.0, "peer_change": 0.0}
+    o["hours"] = time_cycles_build(r, n)
+    o["nodes"] = nodes_build(r, n, 32)
+    o["volume_profile"] = volume_profile_build(r, n, 32, 0.70)
+    # MQL5: Assemble(structure, liquidity, zones, NEUTRAL) - liquidity before
+    # zones, unlike the confluence array below.
+    o["decision"], _ = decision_assemble(structure_bias, liquidity_bias,
+                                         zone_bias, NEUTRAL)
+    o["midnight"] = mo_get(r, n)
+    day_start = r[-1].time - (r[-1].time % 86400)
+    o["context"] = context_evaluate(r, n, day_start, 7, 10)
+    o["features"] = smcx_extract(r, n, atr)
+    # MQL5 confluence: b=[structure, zone, liquidity], w=[2,1,1].
+    o["confluence"] = confluence_evaluate([structure_bias, zone_bias,
+                                           liquidity_bias], [2.0, 1.0, 1.0])
+    o["tree_bias"], _ = tree_decide(structure_bias, zone_bias, liquidity_bias,
+                                    o["regime"] == 3)
+    o["strength"] = strong_score(abs(o["features"]["return_atr"]), 0, True)
+    o["narrative"] = narrative_build(o["confluence"]["bias"], EVENT_NONE,
+                                     False, False, o["regime"] == 3)
+    o["valid"] = True
+    return o
+
+
 def scen_v170_subsystems():
     """Phase 6: executed coverage of the pure-logic V170 subsystems - every
     expectation hand-computed from the MQL5 source formulas. MQL5 twin:
@@ -3119,6 +3179,128 @@ def scen_v170_subsystems():
 ENGINE_SCENARIOS.append(
     ("V170 subsystems: auction/wyckoff/delta/nodes/profile/tree (Phase 6)",
      scen_v170_subsystems))
+
+
+def scen_v170_composite():
+    """Phase 7: QSMC_V170::Evaluate composite wiring, end to end. A 20-step
+    staircase (one day, hours 8-9) makes every subsystem value hand-computable
+    from the source formulas; MQL5 twin: Test_V170Evaluate.mq5."""
+    rows = []
+
+    def expect(label, cond, detail=""):
+        rows.append((label, bool(cond)))
+        if not cond:
+            print(f"    [v170c-fail] {label}: {detail}")
+
+    t0 = 1740960000  # midnight-aligned day
+    bars = [Bar(t0 + 8 * 3600 + i * 300, 101 + i, 99 + i, 100.5 + i,
+                100 + i, tick_volume=10) for i in range(20)]
+
+    # Guard: n=19 < max(atr_period+2, 20) -> {"valid": False}
+    o = v170_evaluate(bars[:19], [], 14, BULL, BULL, NEUTRAL)
+    expect("guard_n_19_invalid", o == {"valid": False}, str(o))
+
+    o = v170_evaluate(bars, [], 14, BULL, BULL, NEUTRAL)
+    expect("valid_snapshot", o["valid"] is True)
+    # sessions: no prior day -> sentinels + flag; hours 8-9 -> london only
+    s = o["sessions"]
+    expect("sessions_no_prior_day_sentinels",
+           s["prior_day_ready"] is False and s["pdh"] == -math.inf
+           and s["pdl"] == math.inf, str(s))
+    expect("sessions_london_only_high_low",
+           s["london_ready"] and s["london_high"] == 120.0
+           and s["london_low"] == 99.0 and not s["asia_ready"]
+           and not s["ny_ready"], str(s))
+    # regime: n=20 <= baseline 32 -> UNKNOWN, ratio 0
+    expect("regime_unknown_small_n",
+           o["regime"] == 0 and o["regime_ratio"] == 0.0,
+           str((o["regime"], o["regime_ratio"])))
+    # auction: n == window -> guard -> UNKNOWN, range_atr 0
+    expect("auction_guard_n_eq_window",
+           o["auction"] == 0 and o["auction_range_atr"] == 0.0,
+           str((o["auction"], o["auction_range_atr"])))
+    # wyckoff: window 40 > n -> guard -> UNKNOWN
+    expect("wyckoff_guard_window_40",
+           o["wyckoff"]["phase"] == 0 and o["wyckoff"]["range_position"] == 0.0,
+           str(o["wyckoff"]))
+    # delta: sf = 2*(c-l)/rng - 1 = 0.5 -> +5/bar -> 100; body 0.5 >
+    # rng*0.2 = 0.4 -> nothing qualifies as absorbed -> score 0
+    d = o["delta"]
+    expect("delta_staircase_values",
+           d["ok"] and d["estimated_delta"] == 100.0
+           and d["cumulative_delta"] == 100.0
+           and d["absorption_score"] == 0.0 and d["bars"] == 20, str(d))
+    # smt: no peer -> zeroed fields (MQL5 else-branch)
+    sm = o["smt"]
+    expect("smt_no_peer_zeroed",
+           not sm["available"] and not sm["bullish_divergence"]
+           and not sm["bearish_divergence"] and sm["event_time"] == 0
+           and sm["primary_change"] == 0.0, str(sm))
+    # hours: bars 0-11 -> hour 8, bars 12-19 -> hour 9; range 2, tv 10
+    h8, h9 = o["hours"][8], o["hours"][9]
+    expect("hours_two_buckets",
+           h8["samples"] == 12 and h8["mean_range"] == 2.0
+           and h8["mean_tick_volume"] == 10.0 and h9["samples"] == 8
+           and h9["mean_range"] == 2.0 and h9["mean_tick_volume"] == 10.0,
+           str((h8, h9)))
+    # nodes: lo=99 hi=120; typ(i)=(300.5+3i)/3; bin0 = floor(1.778)=1 ->
+    # poc = 99 + 1.5*21/32 = 99.984375; all masses 10 -> first max AND
+    # first min are bin 1 -> hvn == lvn == poc
+    nd = o["nodes"]
+    expect("nodes_poc_hvn_lvn",
+           nd["poc_bin"] == 1 and abs(nd["poc"] - 99.984375) < 1e-12
+           and nd["hvn"] == nd["poc"] and nd["lvn"] == nd["poc"], str(nd))
+    vp = o["volume_profile"]
+    expect("profile_valid_same_poc",
+           vp["ok"] and abs(vp["poc"] - 99.984375) < 1e-12, str(vp))
+    # decision: Assemble(structure=BULL, liquidity=NEUTRAL, zones=BULL,
+    # htf=NEUTRAL) -> 2*1+0+1+0 = 3 -> +1
+    expect("decision_assembled", o["decision"] == 1, str(o["decision"]))
+    # midnight: one day only -> not ready
+    expect("midnight_not_ready_single_day",
+           not o["midnight"]["ready"], str(o["midnight"]))
+    # context: last bar hour 9 in [7,10); avwap anchored at day start over
+    # typical prices = sum(typ*10)/200 = 329/3
+    cx = o["context"]
+    expect("context_killzone_hour9_avwap",
+           cx["kill_zone"] and cx["server_hour"] == 9
+           and abs(cx["avwap"] - 329.0 / 3.0) < 1e-12, str(cx))
+    # features: return is SINGLE-BAR (c19-c18)/2 = 0.5; (119.5-118)/2 = 0.75;
+    # body 0.5/2 = 0.25; percentile = share of prior ranges <= current
+    # (all equal -> 1.0)
+    f = o["features"]
+    expect("features_staircase_values",
+           abs(f["return_atr"] - 0.5) < 1e-12
+           and abs(f["close_location"] - 0.75) < 1e-12
+           and abs(f["body_ratio"] - 0.25) < 1e-12
+           and f["range_percentile"] == 1.0, str(f))
+    # confluence: NEUTRAL skipped in the denominator -> (2+1)/(2+1) = 1.0
+    cf = o["confluence"]
+    expect("confluence_full_bull",
+           cf["ok"] and cf["score"] == 1.0 and cf["bias"] == BULL
+           and cf["available"] == 2 and cf["aligned"] == 2, str(cf))
+    # tree: 2+1+0 = 3, not expanding -> BULL
+    expect("tree_bull_score_3",
+           o["tree_bias"] == BULL, str(o["tree_bias"]))
+    # strength: d = 0.5/3 -> 0.75*(1/6) + 0.25*1 = 0.375
+    expect("strength_partial_0375", abs(o["strength"] - 0.375) < 1e-12,
+           str(o["strength"]))
+    expect("narrative_exact",
+           o["narrative"] == "Bullish context; no confirmed expansion",
+           str(o["narrative"]))
+    # With an identical peer: SMT available, no divergence, equal changes
+    o2 = v170_evaluate(bars, list(bars), 14, BULL, BULL, NEUTRAL)
+    sm2 = o2["smt"]
+    expect("smt_peer_identical_no_divergence",
+           sm2["available"] and not sm2["bullish_divergence"]
+           and not sm2["bearish_divergence"]
+           and sm2["primary_change"] == sm2["peer_change"], str(sm2))
+    return rows
+
+
+# Phase 7 registration
+ENGINE_SCENARIOS.append(
+    ("V170 composite evaluate end-to-end (Phase 7)", scen_v170_composite))
 
 
 def main():
