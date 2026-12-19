@@ -1,13 +1,65 @@
 #ifndef QSMC_SIGNALREGISTRY_MQH
 #define QSMC_SIGNALREGISTRY_MQH
 #include "QSMC_Types.mqh"
+// Explanation payload (spec 7): detection reason, required confirmation and
+// lifecycle state as text, composed on demand from stored fields - nothing
+// derived is duplicated into the signal itself.
+string QSMC_DetectionKindText(QSMC_DetectionKind k){
+switch(k){
+case QSMC_DETECT_BOS:return "BOS";
+case QSMC_DETECT_CHOCH:return "CHoCH";
+case QSMC_DETECT_MSS:return "MSS";
+case QSMC_DETECT_EQUAL_LEVEL:return "equal level";
+case QSMC_DETECT_SWEEP_REJECTION:return "sweep rejection";
+case QSMC_DETECT_SWEEP_ACCEPTANCE:return "sweep acceptance";
+case QSMC_DETECT_PDH:return "PDH sweep";
+case QSMC_DETECT_PDL:return "PDL sweep";
+case QSMC_DETECT_FVG:return "FVG";
+case QSMC_DETECT_OB:return "order block";
+}
+return "unknown";}
+string QSMC_SignalStateText(QSMC_SignalState st){
+switch(st){
+case QSMC_SIGNAL_DETECTED:return "DETECTED";
+case QSMC_SIGNAL_WATCHING:return "WATCHING";
+case QSMC_SIGNAL_APPROACHING:return "APPROACHING";
+case QSMC_SIGNAL_ZONE_TOUCHED:return "ZONE_TOUCHED";
+case QSMC_SIGNAL_WAITING_CONFIRMATION:return "WAITING_CONFIRMATION";
+case QSMC_SIGNAL_CONFIRMED:return "CONFIRMED";
+case QSMC_SIGNAL_INVALIDATED:return "INVALIDATED";
+case QSMC_SIGNAL_EXPIRED:return "EXPIRED";
+case QSMC_SIGNAL_COMPLETED:return "COMPLETED";
+}
+return "UNKNOWN";}
+// The confirmation this signal requires: a close beyond the level in the
+// signal direction AND beyond the prior bar's extreme (mirrors the Update
+// rule; a wick-only pierce is a touch, never a confirmation).
+string QSMC_RequiredConfirmationText(const QSMC_Signal &x){
+return x.direction==QSMC_BIAS_BULL
+?"close above level and above prior bar high"
+:"close below level and below prior bar low";}
+string QSMC_ExplainSignal(const QSMC_Signal &x){
+return "#"+IntegerToString((int)x.id)+" "+QSMC_DetectionKindText(x.kind)
++" "+QSMC_SignalStateText(x.state)
++" level="+DoubleToString(x.level,_Digits)
++" distance="+DoubleToString(x.distance,_Digits)
++" invalidation="+DoubleToString(x.invalidation,_Digits)
++" target="+DoubleToString(x.target,_Digits)
++" detected="+(string)x.event_time
++" required: "+QSMC_RequiredConfirmationText(x);}
 class CQSMCSignalRegistry {private:QSMC_Signal s[];int count;ulong seq;
-void Transition(QSMC_Signal &x,QSMC_SignalState st,datetime t){x.state=st;if(st==QSMC_SIGNAL_ZONE_TOUCHED)x.touch_time=t;if(st==QSMC_SIGNAL_CONFIRMED)x.confirmation_time=t;if(st==QSMC_SIGNAL_INVALIDATED||st==QSMC_SIGNAL_EXPIRED||st==QSMC_SIGNAL_COMPLETED)x.termination_time=t;}
+void Transition(QSMC_Signal &x,QSMC_SignalState st,datetime t){x.state=st;
+if(st==QSMC_SIGNAL_WATCHING)x.watching_time=t;
+if(st==QSMC_SIGNAL_APPROACHING)x.approaching_time=t;
+if(st==QSMC_SIGNAL_ZONE_TOUCHED)x.touch_time=t;
+if(st==QSMC_SIGNAL_WAITING_CONFIRMATION)x.waiting_time=t;
+if(st==QSMC_SIGNAL_CONFIRMED)x.confirmation_time=t;
+if(st==QSMC_SIGNAL_INVALIDATED||st==QSMC_SIGNAL_EXPIRED||st==QSMC_SIGNAL_COMPLETED)x.termination_time=t;}
 // Reclaim capacity from terminal entries only. Surviving ids are untouched and seq stays monotonic, so identities remain unique and replay-stable.
 void CompactTerminal(){int w=0;for(int i=0;i<count;i++)if(s[i].state<QSMC_SIGNAL_INVALIDATED){if(w!=i)s[w]=s[i];w++;}count=w;}
-public:CQSMCSignalRegistry(){count=0;seq=0;ArrayResize(s,QSMC_MAX_SIGNALS);}int Count(){return count;}void Clear(){count=0;seq=0;}QSMC_Signal Get(int i){if(i>=0&&i<count)return s[i];QSMC_Signal x;x.id=0;x.state=QSMC_SIGNAL_INVALIDATED;x.direction=QSMC_BIAS_NEUTRAL;x.event_time=0;x.available_time=0;x.touch_time=0;x.confirmation_time=0;x.termination_time=0;x.last_update_time=0;x.level=0;x.distance=0;x.invalidation=0;x.target=0;x.expiry_time=0;return x;}
+public:CQSMCSignalRegistry(){count=0;seq=0;ArrayResize(s,QSMC_MAX_SIGNALS);}int Count(){return count;}void Clear(){count=0;seq=0;}QSMC_Signal Get(int i){if(i>=0&&i<count)return s[i];QSMC_Signal x;x.id=0;x.state=QSMC_SIGNAL_INVALIDATED;x.direction=QSMC_BIAS_NEUTRAL;x.event_time=0;x.available_time=0;x.touch_time=0;x.confirmation_time=0;x.termination_time=0;x.last_update_time=0;x.level=0;x.distance=0;x.invalidation=0;x.target=0;x.expiry_time=0;x.kind=QSMC_DETECT_NONE;x.watching_time=0;x.approaching_time=0;x.waiting_time=0;return x;}
 // Stable within deterministic replay: identical event time, direction, level and available time returns existing identity.
-ulong Register(QSMC_Bias dir,datetime event_t,datetime available_t,double level,double invalidation,datetime expiry,double target=0){if(dir==QSMC_BIAS_NEUTRAL)return 0;for(int i=0;i<count;i++)if(s[i].event_time==event_t&&s[i].direction==dir&&s[i].level==level&&s[i].available_time==available_t)return s[i].id;if(count>=QSMC_MAX_SIGNALS){CompactTerminal();if(count>=QSMC_MAX_SIGNALS)return 0;}QSMC_Signal x;x.id=++seq;x.state=QSMC_SIGNAL_DETECTED;x.direction=dir;x.event_time=event_t;x.available_time=available_t;x.touch_time=0;x.confirmation_time=0;x.termination_time=0;x.last_update_time=available_t;x.level=level;x.distance=DBL_MAX;x.invalidation=invalidation;x.expiry_time=expiry;x.target=target;s[count++]=x;return x.id;}
+ulong Register(QSMC_Bias dir,datetime event_t,datetime available_t,double level,double invalidation,datetime expiry,double target=0,QSMC_DetectionKind kind=QSMC_DETECT_NONE){if(dir==QSMC_BIAS_NEUTRAL)return 0;for(int i=0;i<count;i++)if(s[i].event_time==event_t&&s[i].direction==dir&&s[i].level==level&&s[i].available_time==available_t)return s[i].id;if(count>=QSMC_MAX_SIGNALS){CompactTerminal();if(count>=QSMC_MAX_SIGNALS)return 0;}QSMC_Signal x;x.id=++seq;x.state=QSMC_SIGNAL_DETECTED;x.direction=dir;x.event_time=event_t;x.available_time=available_t;x.touch_time=0;x.confirmation_time=0;x.termination_time=0;x.last_update_time=available_t;x.level=level;x.distance=DBL_MAX;x.invalidation=invalidation;x.expiry_time=expiry;x.target=target;x.kind=kind;x.watching_time=0;x.approaching_time=0;x.waiting_time=0;s[count++]=x;return x.id;}
 // Transition rules (at most one transition per update; never on the creation candle because bar.time<=available_time is guarded):
 // touch = bar trades into level±touch_distance AND closes at/beyond the level in the signal direction (a wick-only pierce is an approach, not a touch).
 // DETECTED/WATCHING: touch wins; otherwise within approach distance -> APPROACHING, else WATCHING. APPROACHING->ZONE_TOUCHED on touch.
