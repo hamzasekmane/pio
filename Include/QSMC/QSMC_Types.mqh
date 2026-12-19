@@ -1,6 +1,6 @@
 #ifndef QSMC_TYPES_MQH
 #define QSMC_TYPES_MQH
-#define QSMC_VERSION "1.70-phase1.2"
+#define QSMC_VERSION "1.70-phase1.3"
 #define QSMC_MAX_ZONES 256
 #define QSMC_MAX_SIGNALS 128
 #define QSMC_MAX_LIQUIDITY 256
