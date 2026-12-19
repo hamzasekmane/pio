@@ -3057,6 +3057,20 @@ def scen_v170_subsystems():
            and abs(nd["poc"] - 100.75) < 1e-12
            and nd["hvn"] == nd["poc"] and nd["lvn"] == nd["poc"], str(nd))
     expect("nodes_guard", not nodes_build(n_bars, 3, 1)["ok"])
+    # Phase 8 hardening: distinct bin masses so hvn != lvn is observable
+    # (the single-bin fixture above cannot detect an hvn/lvn mix-up).
+    # typs 100/100/101 with lo=99 hi=103 bins=4 -> bin1 mass 20, bin2 10 ->
+    # poc = hvn = 99+1.5 = 100.5, lvn = 99+2.5 = 101.5
+    d_bars = [B(100, 101, 99, 100, tv=10),
+              B(100, 101, 99, 100, tv=10),
+              B(100, 103, 100, 100, tv=10)]
+    nd2 = nodes_build(d_bars, 3, 4)
+    expect("nodes_hvn_lvn_diverge",
+           nd2["ok"] and nd2["poc_bin"] == 1
+           and abs(nd2["poc"] - 100.5) < 1e-12
+           and nd2["hvn"] == nd2["poc"]
+           and abs(nd2["lvn"] - 101.5) < 1e-12
+           and nd2["hvn"] != nd2["lvn"], str(nd2))
 
     # ---- MO ----------------------------------------------------------------
     single_day = [Bar(1740960000 + i * 300, 101, 99, 100, 100)
