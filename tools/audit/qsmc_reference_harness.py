@@ -33,10 +33,13 @@ MAX_SIGNALS, MAX_ZONES, MAX_LIQ = 128, 256, 256
 
 
 class Bar:
-    __slots__ = ("time", "high", "low", "close")
+    __slots__ = ("time", "high", "low", "close", "open")
 
-    def __init__(self, time, high, low, close):
+    def __init__(self, time, high, low, close, open_=None):
         self.time, self.high, self.low, self.close = time, high, low, close
+        # open defaults to close: only the OB detector reads it; legacy
+        # scenarios never construct a body.
+        self.open = close if open_ is None else open_
 
 
 class Check:
@@ -202,8 +205,8 @@ class ZoneBook:
         self.z.append({
             "id": self.seq, "kind": kind, "state": ZONE_ACTIVE,
             "direction": direction, "event_time": event_t,
-            "available_time": avail_t, "low": low, "high": high,
-            "invalidation": invalidation,
+            "available_time": avail_t, "validation_time": avail_t,
+            "low": low, "high": high, "invalidation": invalidation,
         })
         return True
 
@@ -221,10 +224,12 @@ class ZoneBook:
             if ((z["direction"] == BULL and bar.close < z["invalidation"]) or
                     (z["direction"] == BEAR and bar.close > z["invalidation"])):
                 z["state"] = ZONE_INVALID
+                z["validation_time"] = bar.time
                 continue
             if bar.low <= z["high"] and bar.high >= z["low"]:
                 z["state"] = (ZONE_TOUCHED if z["state"] == ZONE_ACTIVE
                               else ZONE_MITIGATED)
+                z["validation_time"] = bar.time
 
 
 # ---- CQSMCLiquidityBook::Add port ------------------------------------------
@@ -249,12 +254,29 @@ class LiquidityBook:
         self.a.append({
             "id": self.seq, "price": price, "is_high": high_side,
             "state": LIQ_ACTIVE, "touches": 1,
+            "event_time": event_time, "available_time": available_time,
+            "transition_time": available_time,
         })
         return self.seq
 
     def invalidate(self, index, when):
         if 0 <= index < len(self.a) and self.a[index]["state"] == LIQ_ACTIVE:
             self.a[index]["state"] = LIQ_INVALIDATED
+
+    def process(self, index, bar):
+        """Port of CQSMCLiquidityBook::Process. Returns 0 (none),
+        1 (rejection) or 2 (acceptance); one transition per level."""
+        if index < 0 or index >= len(self.a):
+            return 0
+        x = self.a[index]
+        if x["state"] != LIQ_ACTIVE or bar.time < x["available_time"]:
+            return 0
+        ev = classify_sweep(bar, x["price"], x["is_high"])
+        if ev == 0:
+            return 0
+        x["state"] = LIQ_SWEPT if ev == 1 else LIQ_ACCEPTED
+        x["transition_time"] = bar.time
+        return ev
 
 
 # ---- QSMC_Session::Build port ----------------------------------------------
@@ -491,6 +513,511 @@ def scen_session(new):
     return c.rows
 
 
+# ============================================================================
+# CQSMCEngine port (Include/QSMC/QSMC_SvpEngine.mqh) + helpers
+# ============================================================================
+EVENT_NONE, EVENT_BOS, EVENT_CHOCH, EVENT_MSS = 0, 1, 2, 3
+SWEEP_NONE, SWEEP_REJECTION, SWEEP_ACCEPTANCE = 0, 1, 2
+
+ENGINE_PARAMS = {
+    "swing_left": 3, "swing_right": 3, "period_seconds": 300,
+    "signal_expiry_bars": 24, "equal_tolerance": 0.10,
+    "approach_distance": 0.20, "point": 0.01,
+}
+
+
+def classify_sweep(bar, level, high_side):
+    """Port of QSMC_Liquidity::ClassifySweep."""
+    if high_side:
+        if bar.high <= level:
+            return SWEEP_NONE
+        return SWEEP_REJECTION if bar.close < level else SWEEP_ACCEPTANCE
+    if bar.low >= level:
+        return SWEEP_NONE
+    return SWEEP_REJECTION if bar.close > level else SWEEP_ACCEPTANCE
+
+
+def confirm_swing(r, i, left, right):
+    """Port of QSMC_Core::ConfirmSwing."""
+    n = len(r)
+    if i < left or right < 0 or i + right >= n:
+        return None
+    hi = lo = True
+    for k in range(i - left, i + right + 1):
+        if k == i:
+            continue
+        if r[k].high >= r[i].high:
+            hi = False
+        if r[k].low <= r[i].low:
+            lo = False
+    if not hi and not lo:
+        return None
+    return {"event_time": r[i].time, "available_time": r[i + right].time,
+            "price": r[i].high if hi else r[i].low, "is_high": hi}
+
+
+def break_at(bar, level, high_side, prior, event_time):
+    """Port of QSMC_Core::BreakAt (no level>0 guard, matching MQL5)."""
+    s = {"bias": prior, "event": EVENT_NONE, "event_time": event_time,
+         "available_time": bar.time, "level": level}
+    cond = bar.close > level if high_side else bar.close < level
+    if cond:
+        s["bias"] = BULL if high_side else BEAR
+        if prior == NEUTRAL:
+            s["event"] = EVENT_CHOCH
+        elif prior == s["bias"]:
+            s["event"] = EVENT_BOS
+        else:
+            s["event"] = EVENT_MSS
+    return s
+
+
+def evaluate_breaks(bar, high_level, high_ev, low_level, low_ev, prior):
+    """Port of QSMC_Core::EvaluateBreaks."""
+    broke_high = high_level > 0 and bar.high > high_level
+    broke_low = low_level > 0 and bar.low < low_level
+    he = break_at(bar, high_level, True, prior, high_ev)
+    le = break_at(bar, low_level, False, prior, low_ev)
+    selected = {"event": EVENT_NONE, "bias": prior, "event_time": bar.time,
+                "available_time": bar.time, "level": 0.0}
+    if broke_high and not broke_low:
+        selected = he
+    elif broke_low and not broke_high:
+        selected = le
+    return {"broke_high": broke_high, "broke_low": broke_low,
+            "selected": selected}
+
+
+def pdh_pdl(r, n):
+    """Port of QSMC_Liquidity::PDH_PDL. Returns (pdh, pdl) or None."""
+    if n < 2:
+        return None
+    day = r[n - 1].time - (r[n - 1].time % 86400)
+    pdh, pdl = -math.inf, math.inf
+    for i in range(n - 2, -1, -1):
+        if r[i].time < day:
+            d = r[i].time - (r[i].time % 86400)
+            j = i
+            while j >= 0 and r[j].time - (r[j].time % 86400) == d:
+                pdh = max(pdh, r[j].high)
+                pdl = min(pdl, r[j].low)
+                j -= 1
+            return (pdh, pdl)
+    return None
+
+
+def detect_fvg(r, i):
+    """Port of QSMC_Zones::DetectFVG."""
+    if i < 2 or i >= len(r):
+        return None
+    bull = r[i].low > r[i - 2].high
+    bear = r[i].high < r[i - 2].low
+    if not bull and not bear:
+        return None
+    return {
+        "kind": 2, "direction": BULL if bull else BEAR,
+        "low": r[i - 2].high if bull else r[i].high,
+        "high": r[i].low if bull else r[i - 2].low,
+        "event_time": r[i - 2].time, "available_time": r[i].time,
+        "invalidation": r[i - 2].low if bull else r[i - 2].high,
+    }
+
+
+def detect_ob(r, i, lookback):
+    """Port of QSMC_Zones::DetectOB."""
+    if i < lookback + 1 or i >= len(r):
+        return None
+    hh = max(x.high for x in r[i - lookback:i])
+    ll = min(x.low for x in r[i - lookback:i])
+    bull = r[i].close > hh
+    bear = r[i].close < ll
+    if not bull and not bear:
+        return None
+    for k in range(i - 1, i - lookback - 1, -1):
+        opposite = (r[k].close < r[k].open) if bull else (r[k].close > r[k].open)
+        if opposite:
+            return {
+                "kind": 1, "direction": BULL if bull else BEAR,
+                "low": r[k].low, "high": r[k].high,
+                "event_time": r[k].time, "available_time": r[i].time,
+                "invalidation": r[k].low if bull else r[k].high,
+            }
+    return None
+
+
+class Engine:
+    """Port of CQSMCEngine (NEW logic throughout)."""
+
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.zones = ZoneBook(True)
+        self.signals = SignalRegistry(True)
+        self.liq = LiquidityBook(True)
+        self.last_processed = 0
+        self.bias = NEUTRAL
+        self.zone_bias = NEUTRAL
+        self.liq_bias = NEUTRAL
+        self.last_high = 0.0
+        self.last_low = 0.0
+        self.prior_high = 0.0
+        self.prior_low = 0.0
+        self.pdh = 0.0
+        self.pdl = 0.0
+        self.high_event = 0
+        self.low_event = 0
+
+    def process(self, r, closed, p):
+        if closed < 1:
+            return False
+        first = 0
+        if self.last_processed > 0:
+            while first < closed and r[first].time <= self.last_processed:
+                first += 1
+        did = False
+        for i in range(first, closed):
+            if r[i].time <= self.last_processed:
+                continue
+            # --- swing confirmation -> liquidity levels + equal-levels signal
+            pivot = i - p["swing_right"]
+            if pivot >= p["swing_left"]:
+                sw = confirm_swing(r, pivot, p["swing_left"], p["swing_right"])
+                if sw is not None:
+                    if sw["is_high"]:
+                        self.prior_high = self.last_high
+                        self.last_high = sw["price"]
+                        self.high_event = sw["event_time"]
+                        self.liq.add(sw["price"], True, sw["event_time"],
+                                     sw["available_time"], p["equal_tolerance"])
+                        if (self.prior_high > 0 and
+                                abs(sw["price"] - self.prior_high)
+                                <= p["equal_tolerance"]):
+                            mid = (sw["price"] + self.prior_high) * 0.5
+                            inv = sw["price"] + p["equal_tolerance"]
+                            target = mid - max(
+                                p["point"], abs(mid - inv) * 2)
+                            self.signals.register(
+                                BEAR, sw["event_time"], sw["available_time"],
+                                mid, inv,
+                                r[i].time + p["period_seconds"]
+                                * p["signal_expiry_bars"], target)
+                            self.liq_bias = BEAR
+                    else:
+                        self.prior_low = self.last_low
+                        self.last_low = sw["price"]
+                        self.low_event = sw["event_time"]
+                        self.liq.add(sw["price"], False, sw["event_time"],
+                                     sw["available_time"], p["equal_tolerance"])
+                        if (self.prior_low > 0 and
+                                abs(sw["price"] - self.prior_low)
+                                <= p["equal_tolerance"]):
+                            mid = (sw["price"] + self.prior_low) * 0.5
+                            inv = sw["price"] - p["equal_tolerance"]
+                            target = mid + max(
+                                p["point"], abs(mid - inv) * 2)
+                            self.signals.register(
+                                BULL, sw["event_time"], sw["available_time"],
+                                mid, inv,
+                                r[i].time + p["period_seconds"]
+                                * p["signal_expiry_bars"], target)
+                            self.liq_bias = BULL
+            # --- structure breaks against the same prior bias
+            cross_h = (self.last_high > 0 and i > 0
+                       and r[i - 1].close <= self.last_high
+                       and r[i].close > self.last_high)
+            cross_l = (self.last_low > 0 and i > 0
+                       and r[i - 1].close >= self.last_low
+                       and r[i].close < self.last_low)
+            ev = evaluate_breaks(
+                r[i], self.last_high if cross_h else 0.0, self.high_event,
+                self.last_low if cross_l else 0.0, self.low_event, self.bias)
+            sel = ev["selected"]
+            if sel["event"] != EVENT_NONE:
+                self.bias = sel["bias"]
+                inv = self.last_low if self.bias == BULL else self.last_high
+                target = sel["level"] + (
+                    1 if self.bias == BULL else -1) * max(
+                        p["point"], abs(sel["level"] - inv) * 2)
+                self.signals.register(
+                    self.bias, sel["event_time"], sel["available_time"],
+                    sel["level"], inv,
+                    r[i].time + p["period_seconds"] * p["signal_expiry_bars"],
+                    target)
+                if cross_h:
+                    self.last_high = 0.0
+                if cross_l:
+                    self.last_low = 0.0
+            # --- liquidity sweep transitions (one per level)
+            for li in range(len(self.liq.a)):
+                sr = self.liq.process(li, r[i])
+                if sr:
+                    ll = self.liq.a[li]
+                    if ll["is_high"]:
+                        d = BEAR if sr == SWEEP_REJECTION else BULL
+                    else:
+                        d = BULL if sr == SWEEP_REJECTION else BEAR
+                    inv = ll["price"] + (
+                        -p["equal_tolerance"] if d == BULL
+                        else p["equal_tolerance"])
+                    target = ll["price"] + (1 if d == BULL else -1) * max(
+                        p["point"], abs(ll["price"] - inv) * 2)
+                    self.signals.register(
+                        d, r[i].time, r[i].time, ll["price"], inv,
+                        r[i].time + p["period_seconds"]
+                        * p["signal_expiry_bars"], target)
+                    self.liq_bias = d
+            # --- PDH/PDL rejection signals
+            res = pdh_pdl(r, i + 1)
+            if res is None:
+                self.pdh, self.pdl = -math.inf, math.inf
+            else:
+                self.pdh, self.pdl = res
+                if r[i].high > self.pdh and r[i].close < self.pdh:
+                    inv = self.pdh + p["equal_tolerance"]
+                    target = self.pdh - max(
+                        p["point"], abs(self.pdh - inv) * 2)
+                    self.signals.register(
+                        BEAR, r[i].time, r[i].time, self.pdh, inv,
+                        r[i].time + p["period_seconds"]
+                        * p["signal_expiry_bars"], target)
+                    self.liq_bias = BEAR
+                if r[i].low < self.pdl and r[i].close > self.pdl:
+                    inv = self.pdl - p["equal_tolerance"]
+                    target = self.pdl + max(
+                        p["point"], abs(self.pdl - inv) * 2)
+                    self.signals.register(
+                        BULL, r[i].time, r[i].time, self.pdl, inv,
+                        r[i].time + p["period_seconds"]
+                        * p["signal_expiry_bars"], target)
+                    self.liq_bias = BULL
+            # --- zones: FVG then OB, then lifecycle updates
+            z = detect_fvg(r, i)
+            if z is not None and self.zones.add(
+                    z["kind"], z["direction"], z["event_time"],
+                    z["available_time"], z["low"], z["high"],
+                    z["invalidation"]):
+                mid = (z["low"] + z["high"]) * 0.5
+                target = mid + (1 if z["direction"] == BULL else -1) * max(
+                    p["point"], abs(mid - z["invalidation"]) * 2)
+                self.signals.register(
+                    z["direction"], z["event_time"], z["available_time"],
+                    mid, z["invalidation"],
+                    r[i].time + p["period_seconds"] * p["signal_expiry_bars"],
+                    target)
+                self.zone_bias = z["direction"]
+            z = detect_ob(r, i, max(3, p["swing_left"]))
+            if z is not None and self.zones.add(
+                    z["kind"], z["direction"], z["event_time"],
+                    z["available_time"], z["low"], z["high"],
+                    z["invalidation"]):
+                mid = (z["low"] + z["high"]) * 0.5
+                target = mid + (1 if z["direction"] == BULL else -1) * max(
+                    p["point"], abs(mid - z["invalidation"]) * 2)
+                self.signals.register(
+                    z["direction"], z["event_time"], z["available_time"],
+                    mid, z["invalidation"],
+                    r[i].time + p["period_seconds"] * p["signal_expiry_bars"],
+                    target)
+                self.zone_bias = z["direction"]
+            self.zones.update(r[i])
+            if i > 0:
+                self.signals.update(r[i], r[i - 1],
+                                    p["approach_distance"],
+                                    p["equal_tolerance"])
+            self.last_processed = r[i].time
+            did = True
+        return did
+
+    def decide(self):
+        """Port of CQSMCEngine::Decide (QSMC_Decision::Assemble +-3)."""
+        score = (int(self.bias) * 2 + int(self.liq_bias)
+                 + int(self.zone_bias))
+        verdict = 1 if score >= 3 else (-1 if score <= -3 else 0)
+        if verdict > 0:
+            extra = ("+liquidity" if self.liq_bias == BULL else "") \
+                + ("+zones" if self.zone_bias == BULL else "")
+            return {"output": 2, "bias": BULL, "score": score,
+                    "reason": f"bullish confluence (structure{extra}) "
+                              f"score {score}"}
+        if verdict < 0:
+            extra = ("+liquidity" if self.liq_bias == BEAR else "") \
+                + ("+zones" if self.zone_bias == BEAR else "")
+            return {"output": 3, "bias": BEAR, "score": score,
+                    "reason": f"bearish confluence (structure{extra}) "
+                              f"score {score}"}
+        if self.last_high > 0:
+            return {"output": 1, "bias": NEUTRAL, "score": score,
+                    "reason": "waiting for close above swing high "
+                              f"{self.last_high:.2f}"}
+        if self.last_low > 0:
+            return {"output": 1, "bias": NEUTRAL, "score": score,
+                    "reason": "waiting for close below swing low "
+                              f"{self.last_low:.2f}"}
+        pending = sum(1 for s in self.signals.s
+                      if s["state"] < SIG_INVALIDATED)
+        if pending > 0:
+            return {"output": 1, "bias": NEUTRAL, "score": score,
+                    "reason": f"waiting for confirmation on {pending} "
+                              f"active signal(s), confluence score {score}"}
+        return {"output": 0, "bias": NEUTRAL, "score": score,
+                "reason": "no pending structure, no active signals, "
+                          f"confluence score {score}"}
+
+
+def synth(n=400):
+    """Deterministic XAUUSD-like series shared with the MQL5 engine tests.
+
+    Padding is body-direction dependent so reversal bars never duplicate the
+    pivot extreme: up bars pad 0.20 above the close / 0.15 below the open,
+    down bars pad 0.15 above the open / 0.20 below the close. Without this,
+    ConfirmSwing's strict >= comparison rejects every reversal pivot.
+
+    Phase 0 [0,8):   quiet drift (+0.1/bar) - no FVG/OB/swing can form,
+                     so a 5-bar window yields NO CLEAR SETUP.
+    Phase 1 [8,88):  sawtooth 8-bar legs (+-1.25) - equal highs/lows,
+                     confirmed swings, unconsumed structure levels.
+    Phase 2 [88,158): rally +2.0/bar with a two-bar pullback at 118/119.
+    Phase 3 [158,n): continuation +2.0/bar across the server-day boundary.
+    """
+    bars = []
+    price = 2000.0
+    t0 = 1740960000  # 2025.03.03 00:00:00 UTC, midnight aligned
+    for i in range(n):
+        if i < 8:
+            step = 0.1
+        elif i < 88:
+            direction = 1.0 if ((i - 8) // 8) % 2 == 0 else -1.0
+            step = 1.25 * direction
+        elif i < 158 and i == 118:
+            step = -4.0
+        elif i < 158 and i == 119:
+            step = 6.0
+        else:
+            step = 2.0
+        o = price
+        c = price + step
+        if c >= o:
+            h = c + 0.20
+            l = o - 0.15
+        else:
+            h = o + 0.15
+            l = c - 0.20
+        bars.append(Bar(t0 + i * 300, h, l, c, o))
+        price = c
+    return bars
+
+
+def engine_snapshot(e):
+    """Serializes every observable engine state field (MQL5 Snap mirror)."""
+    s = f"S{int(e.bias)}Z{int(e.zone_bias)}L{int(e.liq_bias)}"
+    s += f"|N{len(e.signals.s)}"
+    for x in e.signals.s:
+        s += (f"|{x['id']}:{int(x['state'])}:{x['level']:.8f}:"
+              f"{x['event_time']}:{x['available_time']}:{x['touch_time']}:"
+              f"{x['confirmation_time']}:{x['termination_time']}")
+    s += f"|Z{len(e.zones.z)}"
+    for z in e.zones.z:
+        s += (f"|{z['id']}:{z['kind']}:{int(z['state'])}:"
+              f"{int(z['direction'])}:{z['low']:.8f}:{z['high']:.8f}:"
+              f"{z['event_time']}:{z['available_time']}:"
+              f"{z['validation_time']}")
+    s += f"|L{len(e.liq.a)}"
+    for x in e.liq.a:
+        s += (f"|{x['id']}:{x['price']:.8f}:{int(x['state'])}:"
+              f"{x['event_time']}:{x['available_time']}:"
+              f"{x['transition_time']}")
+    d = e.decide()
+    s += f"|D{d['output']}:{d['reason']}"
+    return s
+
+
+def scen_engine_replay():
+    c = Check()
+    r = synth(400)
+    p = ENGINE_PARAMS
+    a = Engine()
+    a.process(r, 400, p)
+    sa = engine_snapshot(a)
+    b = Engine()
+    for end in range(10, 401, 10):
+        b.process(r, end, p)
+    c.expect("batch == chunked incremental (identical state)",
+             sa == engine_snapshot(b))
+    c1 = Engine()
+    c1.process(r, 400, p)
+    c2 = Engine()
+    c2.reset()
+    c2.process(r, 400, p)
+    c.expect("reprocess (fresh and reset) identical",
+             sa == engine_snapshot(c1) == engine_snapshot(c2))
+    c.expect("decision deterministic across runs",
+             a.decide() == b.decide())
+    return c.rows
+
+
+def scen_engine_no_lookahead():
+    c = Check()
+    r = synth(400)
+    p = ENGINE_PARAMS
+    e = Engine()
+    ok, detail = True, ""
+    for i in range(1, 401):
+        e.process(r, i, p)
+        t = r[i - 1].time
+        for s in e.signals.s:
+            if s["event_time"] > t or s["available_time"] > t:
+                ok, detail = False, "signal future-dated"
+            if max(s["touch_time"], s["confirmation_time"],
+                   s["termination_time"], s["last_update_time"]) > t:
+                ok, detail = False, "signal transition future-dated"
+            if s["available_time"] == t and s["state"] != SIG_DETECTED:
+                ok, detail = False, "creation-bar transition"
+        for z in e.zones.z:
+            if max(z["available_time"], z["validation_time"]) > t:
+                ok, detail = False, "zone future-dated"
+        for x in e.liq.a:
+            if max(x["available_time"], x["transition_time"]) > t:
+                ok, detail = False, "liquidity future-dated"
+        if not ok:
+            break
+    c.expect("no future-dated state at any bar"
+             + (f" ({detail})" if detail else ""), ok)
+    return c.rows
+
+
+def scen_engine_decision():
+    c = Check()
+    r = synth(400)
+    p = ENGINE_PARAMS
+    # Case 1: pre-structure window -> NO CLEAR SETUP with a real reason.
+    e1 = Engine()
+    e1.process(r, 5, p)
+    d1 = e1.decide()
+    c.expect("pre-structure window -> NO_CLEAR_SETUP with reason",
+             d1["output"] == 0 and d1["reason"] != "")
+    # Case 2: pure ranging window (before the rally) -> WATCH naming the
+    # exact pending structure level.
+    e2 = Engine()
+    e2.process(r, 88, p)
+    d2 = e2.decide()
+    c.expect("ranging series -> WATCH with exact pending event",
+             d2["output"] == 1 and d2["reason"].startswith("waiting for"))
+    # Case 3: full rally -> BUY BIAS with all three biases wired.
+    e3 = Engine()
+    e3.process(r, 400, p)
+    d3 = e3.decide()
+    c.expect("rally series -> BUY_BIAS",
+             d3["output"] == 2 and d3["bias"] == BULL)
+    c.expect("structure+zone+liquidity biases all wired bull",
+             e3.bias == BULL and e3.zone_bias == BULL
+             and e3.liq_bias == BULL)
+    c.expect("nonzero pipeline activity (signals/zones/levels)",
+             len(e3.signals.s) > 0 and len(e3.zones.z) > 0
+             and len(e3.liq.a) > 0)
+    return c.rows
+
+
 SCENARIOS = [
     ("Test_SignalLifecycle (existing MQL5 test)", scen_test_signal_lifecycle),
     ("Test_AuditSignalEdges (existing MQL5 test)", scen_test_signal_edges),
@@ -498,6 +1025,12 @@ SCENARIOS = [
     ("Zone creation/lifecycle probe (new)", scen_zone_lifecycle),
     ("Registry capacity starvation probe (new)", scen_capacity),
     ("Session PDH/PDL probe (new)", scen_session),
+]
+
+ENGINE_SCENARIOS = [
+    ("Engine replay determinism (batch vs chunked vs reset)", scen_engine_replay),
+    ("Engine no-lookahead across every bar", scen_engine_no_lookahead),
+    ("Engine decision outputs (NO_CLEAR/WATCH/BUY)", scen_engine_decision),
 ]
 
 
@@ -521,7 +1054,20 @@ def main():
     print(f"TOTALS  OLD: {totals['old_pass']} pass / {totals['old_fail']} fail   "
           f"NEW: {totals['new_pass']} pass / {totals['new_fail']} fail")
     print("=" * 78)
-    return 0 if totals["new_fail"] == 0 else 1
+
+    # Phase 1.3: engine scenarios run against the extracted pipeline port
+    # (the MQL5 code is NEW-logic only, so no OLD/NEW split here).
+    eng_pass = eng_fail = 0
+    for name, fn in ENGINE_SCENARIOS:
+        print(f"\n--- {name} ---")
+        for label, ok in fn():
+            eng_pass += 1 if ok else 0
+            eng_fail += 0 if ok else 1
+            print(f"  {label:<54} {'PASS' if ok else 'FAIL'}")
+    print("\n" + "=" * 78)
+    print(f"ENGINE TOTALS: {eng_pass} pass / {eng_fail} fail")
+    print("=" * 78)
+    return 0 if totals["new_fail"] == 0 and eng_fail == 0 else 1
 
 
 if __name__ == "__main__":
