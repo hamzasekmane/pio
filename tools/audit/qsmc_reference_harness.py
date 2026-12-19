@@ -396,6 +396,18 @@ class LiquidityBook:
 
 
 # ---- QSMC_Session::Build port ----------------------------------------------
+def day_start(t):
+    """L-4: server-day boundary (mirror of QSMC_Math::DayStart). Inputs are
+    server timestamps; valid for any whole- or fractional-hour server offset
+    because the input clock IS the server clock. Never pass UTC/local values."""
+    return t - (t % 86400)
+
+
+def server_hour(t):
+    """Hour within the server day (mirror of TimeToStruct on server time)."""
+    return int((t % 86400) // 3600)
+
+
 def session_build(r, new_logic):
     """Returns dict with pdh/pdl/prior_day_ready/session levels (asia/
     london/ny + ready flags, mirroring QSMC_Session::Build)."""
@@ -407,7 +419,7 @@ def session_build(r, new_logic):
     if new_logic:
         # audited: sentinels instead of ZeroMemory zeros
         o["pdh"], o["pdl"] = -math.inf, math.inf
-    day = r[-1].time - (r[-1].time % 86400)
+    day = day_start(r[-1].time)
 
     def in_hours(h, s, e):
         if s == e:
@@ -417,7 +429,7 @@ def session_build(r, new_logic):
     for bar in r:
         if bar.time < day:
             continue
-        hour = (bar.time % 86400) // 3600
+        hour = server_hour(bar.time)
         if in_hours(hour, 0, 8):
             o["asia_high"] = max(o["asia_high"], bar.high)
             o["asia_low"] = min(o["asia_low"], bar.low)
@@ -432,9 +444,9 @@ def session_build(r, new_logic):
             o["ny_ready"] = True
     for i in range(len(r) - 2, -1, -1):
         if r[i].time < day:
-            d = r[i].time - (r[i].time % 86400)
+            d = day_start(r[i].time)
             j = i
-            while j >= 0 and r[j].time - (r[j].time % 86400) == d:
+            while j >= 0 and day_start(r[j].time) == d:
                 o["pdh"] = max(o["pdh"], r[j].high)
                 o["pdl"] = min(o["pdl"], r[j].low)
                 j -= 1
@@ -732,13 +744,13 @@ def pdh_pdl(r, n):
     """Port of QSMC_Liquidity::PDH_PDL. Returns (pdh, pdl) or None."""
     if n < 2:
         return None
-    day = r[n - 1].time - (r[n - 1].time % 86400)
+    day = day_start(r[n - 1].time)
     pdh, pdl = -math.inf, math.inf
     for i in range(n - 2, -1, -1):
         if r[i].time < day:
-            d = r[i].time - (r[i].time % 86400)
+            d = day_start(r[i].time)
             j = i
-            while j >= 0 and r[j].time - (r[j].time % 86400) == d:
+            while j >= 0 and day_start(r[j].time) == d:
                 pdh = max(pdh, r[j].high)
                 pdl = min(pdl, r[j].low)
                 j -= 1
@@ -2606,7 +2618,7 @@ def time_cycles_build(r, n):
     buckets = [{"hour": h, "samples": 0, "mean_range": 0.0,
                 "mean_tick_volume": 0.0} for h in range(24)]
     for i in range(n):
-        h = int((r[i].time % 86400) // 3600)
+        h = server_hour(r[i].time)
         b = buckets[h]
         b["samples"] += 1
         b["mean_range"] += r[i].high - r[i].low
@@ -2666,7 +2678,7 @@ def mo_get(r, n):
            "midnight_time": 0, "ready": False}
     if n < 1:
         return out
-    d = r[n - 1].time - (r[n - 1].time % 86400)
+    d = day_start(r[n - 1].time)
     for i in range(n - 1, -1, -1):
         if r[i].time < d:
             out["midnight_open"] = r[i + 1].open
@@ -2694,7 +2706,7 @@ def context_evaluate(r, n, anchor, start_hour, end_hour):
            "avwap": 0.0, "avwap_ready": False}
     if n < 1:
         return out
-    out["server_hour"] = int((r[n - 1].time % 86400) // 3600)
+    out["server_hour"] = server_hour(r[n - 1].time)
     out["kill_zone"] = in_window(out["server_hour"], start_hour, end_hour)
     pv = v = 0.0
     for i in range(n):
@@ -2908,8 +2920,7 @@ def v170_evaluate(r, peer, atr_period, structure_bias, zone_bias,
     o["decision"], _ = decision_assemble(structure_bias, liquidity_bias,
                                          zone_bias, NEUTRAL)
     o["midnight"] = mo_get(r, n)
-    day_start = r[-1].time - (r[-1].time % 86400)
-    o["context"] = context_evaluate(r, n, day_start, 7, 10)
+    o["context"] = context_evaluate(r, n, day_start(r[-1].time), 7, 10)
     o["features"] = smcx_extract(r, n, atr)
     # MQL5 confluence: b=[structure, zone, liquidity], w=[2,1,1].
     o["confluence"] = confluence_evaluate([structure_bias, zone_bias,
@@ -3189,6 +3200,225 @@ def scen_v170_subsystems():
     return rows
 
 
+class Integrity:
+    """Port of CQSMCIntegrity (QSMC_Buffer.mqh), including the audit L-2
+    hardening: the non-overlap branch now (a) checks cross-boundary period-grid
+    continuity and (b) runs the gap heuristic over the whole unseen window.
+    Hash parity with MQL5 is internal-only (compared within one language);
+    the harness Bar has no volume/spread slots, so those fields are omitted
+    from the hash - behaviourally irrelevant for reset decisions."""
+
+    def __init__(self):
+        self.capacity = 96
+        self.tail = []
+        self.last_time = 0
+        self.ready = False
+
+    def reset(self):
+        self.tail = []
+        self.last_time = 0
+        self.ready = False
+
+    @staticmethod
+    def _hash_bar(b):
+        h = 1469598103934665603
+
+        def mix(v):
+            nonlocal h
+            h = ((h ^ (v & 0xFFFFFFFFFFFFFFFF)) * 1099511628211) \
+                & 0xFFFFFFFFFFFFFFFF
+
+        mix(int(b.time))
+        for x in (b.open, b.high, b.low, b.close):
+            mix(int(round(x * 100000000)))
+        mix(int(b.tick_volume))
+        return h
+
+    def observe(self, bars, expected_period_seconds=0):
+        """Returns reset_required (MQL5 out-param); n<1 -> False (MQL5 also
+        returns false). State updates mirror Observe exactly."""
+        n = len(bars)
+        if n < 1:
+            return False
+        reset_required = False
+        new_from = max(0, n - self.capacity)
+        if self.ready:
+            new_last = bars[n - 1].time
+            if new_last < self.last_time:
+                reset_required = True
+            overlap_start = max(self.tail[0].time, bars[new_from].time)
+            overlap_end = min(self.last_time, bars[n - 1].time)
+            if overlap_start <= overlap_end:
+                old_i, new_i = 0, new_from
+                while old_i < len(self.tail) and \
+                        self.tail[old_i].time < overlap_start:
+                    old_i += 1
+                while new_i < n and bars[new_i].time < overlap_start:
+                    new_i += 1
+                while (old_i < len(self.tail) and new_i < n
+                       and self.tail[old_i].time <= overlap_end
+                       and bars[new_i].time <= overlap_end
+                       and not reset_required):
+                    if self.tail[old_i].time != bars[new_i].time:
+                        reset_required = True
+                    elif self._hash_bar(self.tail[old_i]) != \
+                            self._hash_bar(bars[new_i]):
+                        reset_required = True
+                    old_i += 1
+                    new_i += 1
+                if (not reset_required and
+                        ((old_i < len(self.tail)
+                          and self.tail[old_i].time <= overlap_end)
+                         or (new_i < n and bars[new_i].time <= overlap_end))):
+                    reset_required = True
+            if not reset_required and new_last > self.last_time:
+                prev = -1
+                for j in range(n - 1, new_from - 1, -1):
+                    if bars[j].time <= self.last_time:
+                        prev = j
+                        break
+                sec = expected_period_seconds
+                if prev >= 0:
+                    for j in range(prev + 1, n):
+                        dt = bars[j].time - bars[j - 1].time
+                        if (sec > 0 and dt > sec * 3 // 2 and dt <= 21600
+                                and day_start(bars[j].time)
+                                == day_start(bars[j - 1].time)):
+                            reset_required = True
+                            break
+                else:
+                    # L-2: old endpoint outside the new bounded tail. Was
+                    # silent (replacement undetectable). Grid continuity across
+                    # the boundary + gap heuristic over the unseen window.
+                    # Grid-aligned forward advancement stays silent (Rolling96
+                    # contract); fully grid-aligned replacement remains
+                    # observationally equivalent to advancement - documented
+                    # residual (see QSMC_Buffer.mqh).
+                    dtc = bars[0].time - self.last_time
+                    if sec > 0 and dtc % sec != 0:
+                        reset_required = True
+                    if not reset_required:
+                        for j in range(1, n):
+                            dt = bars[j].time - bars[j - 1].time
+                            if (sec > 0 and dt > sec * 3 // 2 and dt <= 21600
+                                    and day_start(bars[j].time)
+                                    == day_start(bars[j - 1].time)):
+                                reset_required = True
+                                break
+        if reset_required:
+            self.reset()
+        frm = max(0, n - self.capacity)
+        self.tail = list(bars[frm:])
+        self.last_time = bars[n - 1].time
+        self.ready = True
+        return reset_required
+
+
+def scen_integrity_l2():
+    """Phase 9 (audit L-2): executed coverage of CQSMCIntegrity including the
+    non-overlap branch. MQL5 twins: Test_IntegrityCases (3 appended cases) and
+    Test_IntegrityRolling96 (contract: aligned slide stays silent)."""
+    rows = []
+
+    def expect(label, cond, detail=""):
+        rows.append((label, bool(cond)))
+        if not cond:
+            print(f"    [l2-fail] {label}: {detail}")
+
+    T0 = 1740960000  # server midnight anchor
+
+    def st(t, c):
+        return Bar(t, c + 1, c - 1, c, c, tick_volume=10)
+
+    # --- MQL5 Test_IntegrityCases parity -----------------------------------
+    a = [st(T0 + 36000 + i * 60, 10 + i) for i in range(3)]
+    q = Integrity()
+    q.observe(a, 60)
+    expect("repeated_unchanged", not q.observe(a, 60))
+    b = a + [st(T0 + 36000 + 3 * 60, 13)]
+    expect("new_closed_bar", not q.observe(b, 60))
+    b2 = list(b)
+    b2[0] = st(b2[0].time, 8)  # retained-history edit
+    expect("old_edit_detected", q.observe(b2, 60))
+    q.reset()
+    q.observe(b2, 60)
+    expect("rewind_detected",
+           q.observe([b2[0], b2[1]], 60))  # new_last goes backwards
+    q.reset()
+    fri = T0 + 4 * 86400 + 16 * 3600          # Friday 16:00
+    mon = fri + 3 * 86400 + 17 * 3600          # Monday 09:00, dt > 6h
+    q.observe([st(fri, 1)], 60)
+    expect("weekend_closure_accepted", not q.observe([st(fri, 1), st(mon, 2)], 60))
+    q.reset()
+    t = T0 + 36000                             # 10:00, same day
+    q.observe([st(t, 1)], 60)
+    expect("missing_intraday_detected", q.observe([st(t, 1), st(t + 300, 2)], 60))
+    # --- Phase 9: the L-2 non-overlap branch -------------------------------
+    # (a) grid break across the boundary: jump of 90s on a 60s grid.
+    #     Pre-L-2 this was silent (the audit's undetectable replacement).
+    q.reset()
+    q.observe([st(T0, 1)], 60)
+    win = [st(T0 + 90 + i * 60, 5 + i) for i in range(3)]
+    expect("l2_nonoverlap_grid_break", q.observe(win, 60), str([x.time for x in win]))
+    # (b) grid-aligned forward slide (Rolling96 contract): MUST stay silent.
+    q.reset()
+    old5 = [st(T0 + i * 60, i) for i in range(5)]
+    q.observe(old5, 60)
+    slide = [st(T0 + (105 + i) * 60, i) for i in range(120)]
+    expect("l2_aligned_slide_silent", not q.observe(slide, 60))
+    # (c) hole inside the never-before-seen window: same-day 600s gap.
+    q.reset()
+    q.observe([st(T0, 1)], 60)
+    hole = [st(T0 + 60, 2), st(T0 + 120, 3), st(T0 + 720, 4), st(T0 + 780, 5)]
+    expect("l2_unseen_window_hole", q.observe(hole, 60))
+    return rows
+
+
+def scen_l4_server_day():
+    """Phase 9 (audit L-4): server-day boundary under a fractional-hour server
+    offset flavour - the timestamps' own %86400 governs grouping. A UTC-aligned
+    boundary (split at %86400==19800 for +5:30) would group the day2 00:10 bar
+    with day1 and produce pdh=115. MQL5 twin: Test_DayBoundary.mq5."""
+    rows = []
+
+    def expect(label, cond, detail=""):
+        rows.append((label, bool(cond)))
+        if not cond:
+            print(f"    [l4-fail] {label}: {detail}")
+
+    D = 1740960000  # server midnight in the server clock
+    bars = [
+        Bar(D + 85800, 112, 99, 100, 100, tick_volume=10),        # day1 23:50
+        Bar(D + 86400 + 600, 115, 101, 104, 102, tick_volume=10),  # day2 00:10
+        Bar(D + 86400 + 19680, 106, 103, 105, 104, tick_volume=10),  # 05:28
+        Bar(D + 86400 + 19980, 107, 104, 106, 105, tick_volume=10),  # 05:33
+    ]
+    expect("helper_day_start", day_start(D + 86400 + 600) == D + 86400)
+    expect("helper_server_hour", server_hour(D + 86400 + 19980) == 5)
+    # prior-day scan splits exactly at server midnight: day1 only
+    s = session_build(bars, True)
+    expect("pdh_pdl_server_boundary",
+           s["prior_day_ready"] and s["pdh"] == 112.0 and s["pdl"] == 99.0,
+           str(s))
+    # session windows over day2 hours 0/5/5: asia only; day1 bar excluded
+    expect("session_asia_only",
+           s["asia_ready"] and s["asia_high"] == 115.0
+           and s["asia_low"] == 101.0 and not s["london_ready"]
+           and not s["ny_ready"], str(s))
+    # MO: first bar at/after server midnight
+    m = mo_get(bars, 4)
+    expect("mo_server_midnight",
+           m["ready"] and m["midnight_time"] == D + 86400 + 600
+           and m["midnight_open"] == 102.0 and m["distance"] == 4.0, str(m))
+    # context anchored at server day start: day1 bar excluded from avwap.
+    # typs day2: 320/3, 314/3, 317/3 -> sum*10/30 = 317/3
+    c = context_evaluate(bars, 4, day_start(bars[-1].time), 7, 10)
+    expect("context_avwap_excludes_yesterday",
+           c["ok"] and c["server_hour"] == 5 and not c["kill_zone"]
+           and abs(c["avwap"] - 317.0 / 3.0) < 1e-12, str(c))
+    return rows
+
+
 # Phase 6 registration
 ENGINE_SCENARIOS.append(
     ("V170 subsystems: auction/wyckoff/delta/nodes/profile/tree (Phase 6)",
@@ -3315,6 +3545,13 @@ def scen_v170_composite():
 # Phase 7 registration
 ENGINE_SCENARIOS.append(
     ("V170 composite evaluate end-to-end (Phase 7)", scen_v170_composite))
+
+# Phase 9 registration (audit L-2 / L-4, user-ordered implementation)
+ENGINE_SCENARIOS.append(
+    ("Integrity non-overlap detection (L-2, Phase 9)", scen_integrity_l2))
+ENGINE_SCENARIOS.append(
+    ("Server-day boundary under fractional offset (L-4, Phase 9)",
+     scen_l4_server_day))
 
 
 def main():
