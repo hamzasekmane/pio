@@ -281,6 +281,7 @@ class ZoneBook:
             "low": low, "high": high, "invalidation": invalidation,
             "touch_count": 0, "first_touch_time": 0, "mitigated_time": 0,
             "invalidated_time": 0, "expired_time": 0, "expiry_time": expiry,
+            "temporal_strength": 1.0,
         })
         return True
 
@@ -368,10 +369,13 @@ class LiquidityBook:
 
 # ---- QSMC_Session::Build port ----------------------------------------------
 def session_build(r, new_logic):
-    """Returns dict with pdh/pdl/prior_day_ready/session levels."""
+    """Returns dict with pdh/pdl/prior_day_ready/session levels (asia/
+    london/ny + ready flags, mirroring QSMC_Session::Build)."""
     o = {"pdh": 0.0, "pdl": 0.0, "prior_day_ready": False,
          "asia_high": -math.inf, "asia_low": math.inf,
-         "london_high": -math.inf, "london_low": math.inf}
+         "london_high": -math.inf, "london_low": math.inf,
+         "ny_high": -math.inf, "ny_low": math.inf,
+         "asia_ready": False, "london_ready": False, "ny_ready": False}
     if new_logic:
         # audited: sentinels instead of ZeroMemory zeros
         o["pdh"], o["pdl"] = -math.inf, math.inf
@@ -389,9 +393,15 @@ def session_build(r, new_logic):
         if in_hours(hour, 0, 8):
             o["asia_high"] = max(o["asia_high"], bar.high)
             o["asia_low"] = min(o["asia_low"], bar.low)
+            o["asia_ready"] = True
         if in_hours(hour, 8, 13):
             o["london_high"] = max(o["london_high"], bar.high)
             o["london_low"] = min(o["london_low"], bar.low)
+            o["london_ready"] = True
+        if in_hours(hour, 13, 21):
+            o["ny_high"] = max(o["ny_high"], bar.high)
+            o["ny_low"] = min(o["ny_low"], bar.low)
+            o["ny_ready"] = True
     for i in range(len(r) - 2, -1, -1):
         if r[i].time < day:
             d = r[i].time - (r[i].time % 86400)
@@ -624,6 +634,19 @@ def classify_sweep(bar, level, high_side):
     return SWEEP_REJECTION if bar.close > level else SWEEP_ACCEPTANCE
 
 
+(SWING_NONE, SWING_HH, SWING_HL, SWING_LH, SWING_LL) = range(5)
+
+
+def classify_swing(now, prev):
+    """Port of QSMC_Core::ClassifySwing (HH/HL/LH/LL vs the prior swing of
+    the same side)."""
+    if now["is_high"] != prev["is_high"]:
+        return SWING_NONE
+    if now["is_high"]:
+        return SWING_HH if now["price"] > prev["price"] else SWING_LH
+    return SWING_HL if now["price"] > prev["price"] else SWING_LL
+
+
 def confirm_swing(r, i, left, right):
     """Port of QSMC_Core::ConfirmSwing."""
     n = len(r)
@@ -754,6 +777,12 @@ class Engine:
         self.pdl = 0.0
         self.high_event = 0
         self.low_event = 0
+        self.prev_high_sw = None
+        self.prev_low_sw = None
+        self.high_class = SWING_NONE
+        self.low_class = SWING_NONE
+        self.last_structure_event = EVENT_NONE
+        self.last_structure_time = 0
 
     def process(self, r, closed, p):
         if closed < 1:
@@ -772,6 +801,12 @@ class Engine:
                 sw = confirm_swing(r, pivot, p["swing_left"], p["swing_right"])
                 if sw is not None:
                     if sw["is_high"]:
+                        self.high_class = (
+                            classify_swing(sw, self.prev_high_sw)
+                            if (self.prev_high_sw is not None
+                                and self.prev_high_sw["is_high"])
+                            else SWING_NONE)
+                        self.prev_high_sw = sw
                         self.prior_high = self.last_high
                         self.last_high = sw["price"]
                         self.high_event = sw["event_time"]
@@ -792,6 +827,12 @@ class Engine:
                                 DETECT_EQUAL_LEVEL)
                             self.liq_bias = BEAR
                     else:
+                        self.low_class = (
+                            classify_swing(sw, self.prev_low_sw)
+                            if (self.prev_low_sw is not None
+                                and not self.prev_low_sw["is_high"])
+                            else SWING_NONE)
+                        self.prev_low_sw = sw
                         self.prior_low = self.last_low
                         self.last_low = sw["price"]
                         self.low_event = sw["event_time"]
@@ -824,6 +865,8 @@ class Engine:
             sel = ev["selected"]
             if sel["event"] != EVENT_NONE:
                 self.bias = sel["bias"]
+                self.last_structure_event = sel["event"]
+                self.last_structure_time = sel["event_time"]
                 inv = self.last_low if self.bias == BULL else self.last_high
                 target = sel["level"] + (
                     1 if self.bias == BULL else -1) * max(
@@ -1170,6 +1213,281 @@ def synth_grind(n=200):
         bars.append(Bar(t0 + i * 300, h, l, c, o))
         price = c
     return bars
+
+
+# ---------------------------------------------------------------------------
+# Dashboard (port of QSMC_SvpDashboard.mqh): 12 information groups built
+# from facts that already exist - no new analysis, no thresholds.
+# ---------------------------------------------------------------------------
+DASH_MAX_LINES = 8
+DECISION_TEXT = {0: "NO CLEAR SETUP", 1: "WATCH", 2: "BUY BIAS",
+                 3: "SELL BIAS"}
+BIAS_TEXT = {BULL: "BULL", NEUTRAL: "NEUTRAL", BEAR: "BEAR"}
+EVENT_TEXT = {EVENT_NONE: "none", EVENT_BOS: "BOS", EVENT_CHOCH: "CHoCH",
+              EVENT_MSS: "MSS"}
+SWING_TEXT = {SWING_NONE: "-", SWING_HH: "HH", SWING_HL: "HL",
+              SWING_LH: "LH", SWING_LL: "LL"}
+REGIME_TEXT = {0: "UNKNOWN", 1: "COMPRESSION", 2: "BALANCED",
+               3: "EXPANSION"}
+
+
+def true_range(hi, lo, prev_close):
+    return max(hi - lo, abs(hi - prev_close), abs(lo - prev_close))
+
+
+def atr_sma(r, start, period):
+    """Port of QSMC_Math::ATR_SMA (start-index semantics)."""
+    n = len(r)
+    if period < 1 or start < 1 or start + period > n:
+        return None
+    total = 0.0
+    for i in range(start, start + period):
+        total += true_range(r[i].high, r[i].low, r[i - 1].close)
+    return total / period
+
+
+def regime_detect(r, n, recent=8, baseline=32, compression_ratio=0.65,
+                  expansion_ratio=1.35):
+    """Port of QSMC_RegimeDetector::Detect."""
+    if recent < 1 or baseline <= recent or n <= baseline:
+        return 0, 0.0
+    a = sum(r[i].high - r[i].low for i in range(n - recent, n)) / recent
+    b = sum(r[i].high - r[i].low for i in range(n - baseline, n)) / baseline
+    if b <= 0:
+        return 0, 0.0
+    ratio = a / b
+    if ratio <= compression_ratio:
+        return 1, ratio
+    if ratio >= expansion_ratio:
+        return 3, ratio
+    return 2, ratio
+
+
+def fmt_dist(d):
+    """Format a signal distance; inf/DBL_MAX (not yet approached) -> n/a."""
+    return "n/a" if not math.isfinite(d) or d > 1.0e300 else f"{d:.5f}"
+
+
+def aoi_nearest(zones, price, scale):
+    """Port of QSMC_AOI::Nearest (score = exp(-distance/scale) * temporal
+    strength; scale = ATR)."""
+    best_found, best_i, best_d, best_s = False, -1, math.inf, 0.0
+    if scale <= 0:
+        return best_found, best_i, best_d, best_s
+    for i, z in enumerate(zones):
+        if z["state"] >= ZONE_MITIGATED:
+            continue
+        if price < z["low"]:
+            dist = z["low"] - price
+        elif price > z["high"]:
+            dist = price - z["high"]
+        else:
+            dist = 0.0
+        if dist < best_d:
+            best_found, best_i, best_d = True, i, dist
+            best_s = math.exp(-dist / scale) * z["temporal_strength"]
+    return best_found, best_i, best_d, best_s
+
+
+def build_dashboard(e, mtf, v170, tail, atr_period):
+    """Port of QSMC_Dashboard::Build."""
+    n = len(tail)
+    if n < 2:
+        return None
+    d = {"asof": tail[-1].time, "price": tail[-1].close, "atr": 0.0}
+    if n > atr_period + 1:
+        a = atr_sma(tail, n - atr_period, atr_period)
+        d["atr"] = a if a else 0.0
+    dec = e.decide(mtf["bias"])
+    d["decision_output"] = dec["output"]
+    d["decision_score"] = dec["score"]
+    d["decision_reason"] = dec["reason"]
+    d["higher_tf"] = mtf["bias"]
+    d["structure_bias"] = e.bias
+    d["zone_bias"] = e.zone_bias
+    d["liquidity_bias"] = e.liq_bias
+    d["contrib_structure"] = 2 * int(e.bias)
+    d["contrib_liquidity"] = int(e.liq_bias)
+    d["contrib_zone"] = int(e.zone_bias)
+    d["contrib_htf"] = int(mtf["bias"])
+    d["mtf"] = mtf
+    d["readiness"] = e.readiness()
+    d["waiting_count"] = 0
+    d["waiting_lines"] = []
+    d["waiting_more"] = 0
+    d["invalidation_count"] = 0
+    d["invalidation_lines"] = []
+    d["invalidation_more"] = 0
+    d["active_signals"] = 0
+    d["signal_lines"] = []
+    d["signal_more"] = 0
+    for i in range(e.signals.s.__len__() - 1, -1, -1):   # newest first
+        x = e.signals.s[i]
+        if x["state"] >= SIG_INVALIDATED:
+            continue
+        d["active_signals"] += 1
+        if len(d["signal_lines"]) < DASH_MAX_LINES:
+            # mask the not-yet-approached (inf) distance, mirroring the
+            # MQL5 dashboard's DBL_MAX StringReplace
+            d["signal_lines"].append(
+                explain_signal(x).replace("distance=inf", "distance=n/a"))
+        else:
+            d["signal_more"] += 1
+        if x["state"] == SIG_WAITING:
+            d["waiting_count"] += 1
+            if len(d["waiting_lines"]) < DASH_MAX_LINES:
+                d["waiting_lines"].append(
+                    f"#{x['id']} {DETECT_TEXT[x['kind']]} "
+                    f"{required_confirmation_text(x)}")
+            else:
+                d["waiting_more"] += 1
+        if x["invalidation"] != 0:
+            d["invalidation_count"] += 1
+            if len(d["invalidation_lines"]) < DASH_MAX_LINES:
+                d["invalidation_lines"].append(
+                    f"#{x['id']} {'BULL' if x['direction'] == BULL else 'BEAR'}"
+                    f" inv={x['invalidation']:.5f} "
+                    f"dist={fmt_dist(x['distance'])}")
+            else:
+                d["invalidation_more"] += 1
+    d["last_event"] = e.last_structure_event
+    d["last_event_time"] = e.last_structure_time
+    d["confirmed_high"] = (e.prev_high_sw["price"]
+                           if e.prev_high_sw is not None else 0.0)
+    d["confirmed_low"] = (e.prev_low_sw["price"]
+                          if e.prev_low_sw is not None else 0.0)
+    d["high_class"] = e.high_class
+    d["low_class"] = e.low_class
+    d["active_high"] = e.last_high
+    d["active_low"] = e.last_low
+    d["active_levels"] = 0
+    d["level_lines"] = []
+    d["level_more"] = 0
+    # normalize the no-prior-day sentinels (+-inf) to 0 so rendering shows
+    # n/a instead of inf (MQL5 keeps 0 there; both render identically)
+    d["pdh"] = e.pdh if math.isfinite(e.pdh) else 0.0
+    d["pdl"] = e.pdl if math.isfinite(e.pdl) else 0.0
+    sess = v170["sessions"]
+    d["asia_high"] = sess["asia_high"]
+    d["asia_low"] = sess["asia_low"]
+    d["london_high"] = sess["london_high"]
+    d["london_low"] = sess["london_low"]
+    d["ny_high"] = sess["ny_high"]
+    d["ny_low"] = sess["ny_low"]
+    d["asia_ready"] = sess["asia_ready"]
+    d["london_ready"] = sess["london_ready"]
+    d["ny_ready"] = sess["ny_ready"]
+    for lv in e.liq.a:
+        if lv["state"] != LIQ_ACTIVE:
+            continue
+        d["active_levels"] += 1
+        if len(d["level_lines"]) < DASH_MAX_LINES:
+            d["level_lines"].append(
+                f"{lv['price']:.5f} {'HIGH' if lv['is_high'] else 'LOW'} "
+                f"touches={lv['touches']}")
+        else:
+            d["level_more"] += 1
+    found, idx, dist, score = aoi_nearest(e.zones.z, d["price"],
+                                          d["atr"] if d["atr"] > 0 else 1.0)
+    d["aoi_found"] = found
+    d["aoi_index"] = idx
+    d["aoi_distance"] = dist
+    d["aoi_score"] = score
+    d["active_zones"] = sum(1 for z in e.zones.z
+                            if z["state"] < ZONE_MITIGATED)
+    d["regime"] = v170["regime"]
+    d["regime_ratio"] = v170["regime_ratio"]
+    vp = v170["volume_profile"]
+    d["poc"] = vp["poc"]
+    d["vah"] = vp["value_area_high"]
+    d["val"] = vp["value_area_low"]
+    d["vp_valid"] = vp["valid"]
+    return d
+
+
+def render_dashboard(d):
+    """Port of QSMC_Dashboard::Render (labels identical; numeric/time
+    formatting is per-language)."""
+    s = (f"QSMC DASHBOARD asof={d['asof']} price={d['price']:.5f}\n")
+    s += (f"1. DECISION: {DECISION_TEXT[d['decision_output']]} "
+          f"score={d['decision_score']} "
+          f"htf={BIAS_TEXT[d['higher_tf']]} | {d['decision_reason']}\n")
+    s += (f"2. MARKET BIAS: structure={BIAS_TEXT[d['structure_bias']]} "
+          f"liquidity={BIAS_TEXT[d['liquidity_bias']]} "
+          f"zones={BIAS_TEXT[d['zone_bias']]} "
+          f"higher_tf={BIAS_TEXT[d['higher_tf']]}\n")
+    s += (f"3. SETUP QUALITY: score={d['decision_score']} = "
+          f"structure{d['contrib_structure']} + "
+          f"liquidity{d['contrib_liquidity']} + zones{d['contrib_zone']} + "
+          f"htf{d['contrib_htf']}\n")
+    m = d["mtf"]
+    s += (f"4. MTF CONTEXT: D1={BIAS_TEXT[m['d1']['bias']]}"
+          f"{'' if m['d1']['ready'] else '(n/a)'} "
+          f"H4={BIAS_TEXT[m['h4']['bias']]}"
+          f"{'' if m['h4']['ready'] else '(n/a)'} "
+          f"H1={BIAS_TEXT[m['h1']['bias']]}"
+          f"{'' if m['h1']['ready'] else '(n/a)'} -> "
+          f"{BIAS_TEXT[m['bias']]} conflict="
+          f"{'yes' if m['conflict'] else 'no'}\n")
+    r = d["readiness"]
+    s += (f"5. ENTRY READINESS: detected={r['detected']} "
+          f"watching={r['watching']} approaching={r['approaching']} "
+          f"touched={r['zone_touched']} waiting={r['awaiting_confirmation']} "
+          f"confirmed={r['confirmed_active']} active={r['active_total']}\n")
+    s += f"6. CONFIRMATION: waiting={d['waiting_count']}\n"
+    for line in d["waiting_lines"][:DASH_MAX_LINES]:
+        s += f"   {line}\n"
+    if d["waiting_more"]:
+        s += f"   +{d['waiting_more']} more\n"
+    s += f"7. INVALIDATION RISK: active={d['invalidation_count']}\n"
+    for line in d["invalidation_lines"][:DASH_MAX_LINES]:
+        s += f"   {line}\n"
+    if d["invalidation_more"]:
+        s += f"   +{d['invalidation_more']} more\n"
+    s += (f"8. STRUCTURE: last={EVENT_TEXT[d['last_event']]}"
+          + (f" @{d['last_event_time']}" if d["last_event_time"] else "")
+          + f" swingHigh="
+          + (f"{d['confirmed_high']:.5f}" if d["confirmed_high"] > 0
+             else "n/a")
+          + f"({SWING_TEXT[d['high_class']]}) swingLow="
+          + (f"{d['confirmed_low']:.5f}" if d["confirmed_low"] > 0
+             else "n/a")
+          + f"({SWING_TEXT[d['low_class']]}) active=["
+          + (f"{d['active_high']:.5f}" if d["active_high"] > 0 else "-")
+          + ","
+          + (f"{d['active_low']:.5f}" if d["active_low"] > 0 else "-")
+          + "]\n")
+    s += (f"9. LIQUIDITY & SESSION: active={d['active_levels']}")
+    for line in d["level_lines"][:DASH_MAX_LINES]:
+        s += f" | {line}"
+    if d["level_more"]:
+        s += f" | +{d['level_more']} more"
+    s += (f" | PDH=" + (f"{d['pdh']:.5f}" if d["pdh"] > 0 else "n/a")
+          + " PDL=" + (f"{d['pdl']:.5f}" if d["pdl"] > 0 else "n/a"))
+    s += (" | ASIA=" + (f"{d['asia_low']:.5f}-{d['asia_high']:.5f}"
+                        if d["asia_ready"] else "n/a"))
+    s += (" LONDON=" + (f"{d['london_low']:.5f}-{d['london_high']:.5f}"
+                        if d["london_ready"] else "n/a"))
+    s += (" NY=" + (f"{d['ny_low']:.5f}-{d['ny_high']:.5f}"
+                    if d["ny_ready"] else "n/a") + "\n")
+    s += f"10. STRONGEST AOIs: active_zones={d['active_zones']}"
+    if d["aoi_found"]:
+        s += (f" nearest=#{d['aoi_index']} "
+              f"distance={d['aoi_distance']:.5f} "
+              f"score={d['aoi_score']:.4f}")
+    else:
+        s += " nearest=none"
+    s += "\n"
+    s += f"11. SIGNAL TRIGGERS: active={d['active_signals']}\n"
+    for line in d["signal_lines"][:DASH_MAX_LINES]:
+        s += f"   {line}\n"
+    if d["signal_more"]:
+        s += f"   +{d['signal_more']} more\n"
+    s += (f"12. REGIME & VOLUME: regime={REGIME_TEXT[d['regime']]} "
+          f"ratio={d['regime_ratio']:.2f} | POC={d['poc']:.5f} "
+          f"VAH={d['vah']:.5f} VAL={d['val']:.5f}"
+          f"{'' if d['vp_valid'] else ' (vp n/a)'}\n")
+    return s
 
 
 def engine_snapshot(e):
@@ -1644,6 +1962,146 @@ ENGINE_SCENARIOS = [
      scen_zone_explanation),
     ("Zone transition timestamps + expiry wiring", scen_zone_timestamps),
 ]
+
+
+def scen_dashboard():
+    """Dashboard (Phase 2): 12 information groups assembled from facts,
+    rendered deterministically, with no new analysis or thresholds."""
+    rows = []
+
+    def expect(label, cond, detail=""):
+        rows.append((label, bool(cond)))
+        if not cond:
+            print(f"    [dash-fail] {label}: {detail}")
+
+    n = 160
+    r = synth(n)
+    e = Engine()
+    for i in range(n):
+        e.process(r, i, ENGINE_PARAMS)
+    mtf = mtf_evaluate(r, n, r, n, r, n)
+    regime, ratio = regime_detect(r, n)
+    sess = session_build(r, True)
+    v170 = {"regime": regime, "regime_ratio": ratio, "sessions": sess,
+            "volume_profile": {"poc": 2100.0, "value_area_high": 2150.0,
+                               "value_area_low": 2050.0, "valid": True}}
+    d = build_dashboard(e, mtf, v170, r, 14)
+    expect("dashboard_build", d is not None, "Build returned None")
+    if d is None:
+        return rows
+    out = render_dashboard(d)
+
+    # 1) all 12 numbered groups present, in order
+    headers = ["1. DECISION:", "2. MARKET BIAS:", "3. SETUP QUALITY:",
+               "4. MTF CONTEXT:", "5. ENTRY READINESS:",
+               "6. CONFIRMATION:", "7. INVALIDATION RISK:",
+               "8. STRUCTURE:", "9. LIQUIDITY & SESSION:",
+               "10. STRONGEST AOIs:", "11. SIGNAL TRIGGERS:",
+               "12. REGIME & VOLUME:"]
+    pos = [out.find(h) for h in headers]
+    expect("dash_12_groups", all(p >= 0 for p in pos)
+           and pos == sorted(pos), f"header positions={pos}")
+
+    # 2) decision group matches an independent Decide call
+    dec = e.decide(mtf["bias"])
+    expect("dash_decision",
+           out.find(f"1. DECISION: {DECISION_TEXT[dec['output']]}") >= 0
+           and out.find(dec["reason"]) >= 0
+           and d["decision_score"] == dec["score"],
+           f"output={dec['output']} score={dec['score']}")
+
+    # 3) contributions sum to the decision score (group-3 invariant)
+    csum = (d["contrib_structure"] + d["contrib_liquidity"]
+            + d["contrib_zone"] + d["contrib_htf"])
+    expect("dash_contrib_sum", csum == d["decision_score"],
+           f"sum={csum} score={d['decision_score']}")
+
+    # 4) MTF group mirrors the snapshot (identity + rendered aggregate)
+    expect("dash_mtf",
+           d["mtf"] is mtf
+           and out.find(f"-> {BIAS_TEXT[mtf['bias']]}") >= 0,
+           f"bias={mtf['bias']} conflict={mtf['conflict']}")
+
+    # 5) readiness copy equals an independent engine call
+    expect("dash_readiness", d["readiness"] == e.readiness(),
+           f"readiness={d['readiness']}")
+
+    # 6/7/11) counts vs independent scans; signal lines newest first
+    active = [x for x in e.signals.s if x["state"] < SIG_INVALIDATED]
+    waiting = [x for x in active if x["state"] == SIG_WAITING]
+    invd = [x for x in active if x["invalidation"] != 0]
+    expect("dash_signal_counts",
+           d["active_signals"] == len(active)
+           and d["waiting_count"] == len(waiting)
+           and d["invalidation_count"] == len(invd),
+           f"active={d['active_signals']}/{len(active)} "
+           f"waiting={d['waiting_count']}/{len(waiting)} "
+           f"inv={d['invalidation_count']}/{len(invd)}")
+    if active:
+        newest = active[-1]
+        expect("dash_newest_first",
+               out.find(explain_signal(newest).replace(
+                   "distance=inf", "distance=n/a")) >= 0,
+               f"newest=#{newest['id']}")
+
+    # 8) structure group mirrors tracked swings/classes/events
+    exp_high = e.prev_high_sw["price"] if e.prev_high_sw else 0.0
+    expect("dash_structure",
+           d["confirmed_high"] == exp_high
+           and d["last_event"] == e.last_structure_event
+           and EVENT_TEXT[d["last_event"]] in out,
+           f"event={d['last_event']} high={d['confirmed_high']} "
+           f"class={d['high_class']}")
+
+    # 9) level count, PDH/PDL copy (sentinels normalized), session markers
+    n_lv = sum(1 for lv in e.liq.a if lv["state"] == LIQ_ACTIVE)
+    exp_pdh = e.pdh if math.isfinite(e.pdh) else 0.0
+    exp_pdl = e.pdl if math.isfinite(e.pdl) else 0.0
+    expect("dash_levels",
+           d["active_levels"] == n_lv
+           and d["pdh"] == exp_pdh and d["pdl"] == exp_pdl
+           and "ASIA=" in out and "LONDON=" in out and "NY=" in out
+           and "dist=inf" not in out and "PDL=inf" not in out,
+           f"levels={d['active_levels']}/{n_lv} "
+           f"asia_ready={d['asia_ready']}")
+
+    # 10) AOI: active-zone count matches; a found AOI has non-negative
+    # distance
+    n_az = sum(1 for z in e.zones.z if z["state"] < ZONE_MITIGATED)
+    expect("dash_aoi",
+           d["active_zones"] == n_az
+           and (not d["aoi_found"] or d["aoi_distance"] >= 0.0),
+           f"zones={d['active_zones']}/{n_az} found={d['aoi_found']} "
+           f"score={d['aoi_score']:.4f}")
+
+    # 12) regime + volume-profile values appear verbatim
+    expect("dash_regime_vp",
+           f"regime={REGIME_TEXT[regime]}" in out
+           and f"POC={2100.0:.5f}" in out
+           and f"VAH={2150.0:.5f}" in out
+           and f"VAL={2050.0:.5f}" in out,
+           f"regime={regime} ratio={ratio:.3f}")
+
+    # determinism: a fresh engine on the same bars renders identically
+    e2 = Engine()
+    for i in range(n):
+        e2.process(r, i, ENGINE_PARAMS)
+    d2 = build_dashboard(e2, mtf, v170, r, 14)
+    expect("dash_determinism",
+           d2 is not None and render_dashboard(d2) == out,
+           "renders differ")
+
+    # no lookahead: asof is the last tail bar; no event time exceeds it
+    max_ev = max((x["event_time"] for x in e.signals.s), default=0)
+    expect("dash_asof",
+           d["asof"] == r[-1].time and max_ev <= d["asof"],
+           f"asof={d['asof']} max_event={max_ev}")
+    return rows
+
+
+# registered after the definition (the SCENARIOS lists are built at import)
+ENGINE_SCENARIOS.append(
+    ("Dashboard: 12 information groups (Phase 2)", scen_dashboard))
 
 
 def main():
