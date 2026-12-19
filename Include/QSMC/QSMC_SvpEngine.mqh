@@ -31,6 +31,12 @@ QSMC_Bias m_zone_bias;
 QSMC_Bias m_liq_bias;
 double m_last_high,m_last_low,m_prior_high,m_prior_low,m_pdh,m_pdl;
 datetime m_high_event,m_low_event;
+// Last confirmed swing per side + its HH/HL/LH/LL classification (spec 5:
+// classification happens where swings flow, never re-derived downstream),
+// and the most recent structure-break event for the dashboard.
+QSMC_Swing m_prev_high_sw,m_prev_low_sw;
+QSMC_SwingKind m_high_class,m_low_class;
+QSMC_StructureEvent m_last_structure_event;datetime m_last_structure_time;
 void ResetState(){
 m_last_processed=0;
 m_bias=QSMC_BIAS_NEUTRAL;
@@ -38,6 +44,10 @@ m_zone_bias=QSMC_BIAS_NEUTRAL;
 m_liq_bias=QSMC_BIAS_NEUTRAL;
 m_last_high=0;m_last_low=0;m_prior_high=0;m_prior_low=0;m_pdh=0;m_pdl=0;
 m_high_event=0;m_low_event=0;
+m_prev_high_sw.event_time=0;m_prev_high_sw.available_time=0;m_prev_high_sw.price=0;m_prev_high_sw.is_high=false;m_prev_high_sw.kind=QSMC_SWING_NONE;
+m_prev_low_sw.event_time=0;m_prev_low_sw.available_time=0;m_prev_low_sw.price=0;m_prev_low_sw.is_high=false;m_prev_low_sw.kind=QSMC_SWING_NONE;
+m_high_class=QSMC_SWING_NONE;m_low_class=QSMC_SWING_NONE;
+m_last_structure_event=QSMC_EVENT_NONE;m_last_structure_time=0;
 m_zones.Clear();m_signals.Clear();m_liquidity.Clear();
 }
 public:
@@ -47,6 +57,18 @@ void Reset(){ResetState();}
 QSMC_Bias StructureBias(){return m_bias;}
 QSMC_Bias ZoneBias(){return m_zone_bias;}
 QSMC_Bias LiquidityBias(){return m_liq_bias;}
+// Dashboard accessors (Phase 2): last confirmed swings + classification,
+// live unconsumed levels, last structure break, prior-day range.
+double LastConfirmedHigh(){return m_prev_high_sw.event_time>0?m_prev_high_sw.price:0;}
+double LastConfirmedLow(){return m_prev_low_sw.event_time>0?m_prev_low_sw.price:0;}
+double ActiveHigh(){return m_last_high;}
+double ActiveLow(){return m_last_low;}
+QSMC_SwingKind HighClass(){return m_high_class;}
+QSMC_SwingKind LowClass(){return m_low_class;}
+QSMC_StructureEvent LastStructureEvent(){return m_last_structure_event;}
+datetime LastStructureTime(){return m_last_structure_time;}
+double PriorDayHigh(){return m_pdh;}
+double PriorDayLow(){return m_pdl;}
 int SignalCount(){return m_signals.Count();}
 int ZoneCount(){return m_zones.Count();}
 int LevelCount(){return m_liquidity.Count();}
@@ -79,12 +101,12 @@ int first=0;
 if(m_last_processed>0)while(first<closed&&r[first].time<=m_last_processed)first++;
 bool did=false;
 for(int i=first;i<closed;i++){if(r[i].time<=m_last_processed)continue;
-int pivot=i-p.swing_right;if(pivot>=p.swing_left){QSMC_Swing sw;if(QSMC_Core::ConfirmSwing(r,pivot,p.swing_left,p.swing_right,sw)){if(sw.is_high){m_prior_high=m_last_high;m_last_high=sw.price;m_high_event=sw.event_time;m_liquidity.Add(sw.price,true,sw.event_time,sw.available_time,p.equal_tolerance);if(m_prior_high>0&&MathAbs(sw.price-m_prior_high)<=p.equal_tolerance){double mid=(sw.price+m_prior_high)*0.5;m_signals.Register(QSMC_BIAS_BEAR,sw.event_time,sw.available_time,mid,sw.price+p.equal_tolerance,r[i].time+p.period_seconds*p.signal_expiry_bars,(mid)+((QSMC_BIAS_BEAR==QSMC_BIAS_BULL)?1:-1)*MathMax(p.point,MathAbs((mid)-(sw.price+p.equal_tolerance))*2),QSMC_DETECT_EQUAL_LEVEL);m_liq_bias=QSMC_BIAS_BEAR;}}else{m_prior_low=m_last_low;m_last_low=sw.price;m_low_event=sw.event_time;m_liquidity.Add(sw.price,false,sw.event_time,sw.available_time,p.equal_tolerance);if(m_prior_low>0&&MathAbs(sw.price-m_prior_low)<=p.equal_tolerance){double mid=(sw.price+m_prior_low)*0.5;m_signals.Register(QSMC_BIAS_BULL,sw.event_time,sw.available_time,mid,sw.price-p.equal_tolerance,r[i].time+p.period_seconds*p.signal_expiry_bars,(mid)+((QSMC_BIAS_BULL==QSMC_BIAS_BULL)?1:-1)*MathMax(p.point,MathAbs((mid)-(sw.price-p.equal_tolerance))*2),QSMC_DETECT_EQUAL_LEVEL);m_liq_bias=QSMC_BIAS_BULL;}}}}
+int pivot=i-p.swing_right;if(pivot>=p.swing_left){QSMC_Swing sw;if(QSMC_Core::ConfirmSwing(r,pivot,p.swing_left,p.swing_right,sw)){if(sw.is_high){m_high_class=(m_prev_high_sw.event_time>0&&m_prev_high_sw.is_high)?QSMC_Core::ClassifySwing(sw,m_prev_high_sw):QSMC_SWING_NONE;m_prev_high_sw=sw;m_prior_high=m_last_high;m_last_high=sw.price;m_high_event=sw.event_time;m_liquidity.Add(sw.price,true,sw.event_time,sw.available_time,p.equal_tolerance);if(m_prior_high>0&&MathAbs(sw.price-m_prior_high)<=p.equal_tolerance){double mid=(sw.price+m_prior_high)*0.5;m_signals.Register(QSMC_BIAS_BEAR,sw.event_time,sw.available_time,mid,sw.price+p.equal_tolerance,r[i].time+p.period_seconds*p.signal_expiry_bars,(mid)+((QSMC_BIAS_BEAR==QSMC_BIAS_BULL)?1:-1)*MathMax(p.point,MathAbs((mid)-(sw.price+p.equal_tolerance))*2),QSMC_DETECT_EQUAL_LEVEL);m_liq_bias=QSMC_BIAS_BEAR;}}else{m_low_class=(m_prev_low_sw.event_time>0&&!m_prev_low_sw.is_high)?QSMC_Core::ClassifySwing(sw,m_prev_low_sw):QSMC_SWING_NONE;m_prev_low_sw=sw;m_prior_low=m_last_low;m_last_low=sw.price;m_low_event=sw.event_time;m_liquidity.Add(sw.price,false,sw.event_time,sw.available_time,p.equal_tolerance);if(m_prior_low>0&&MathAbs(sw.price-m_prior_low)<=p.equal_tolerance){double mid=(sw.price+m_prior_low)*0.5;m_signals.Register(QSMC_BIAS_BULL,sw.event_time,sw.available_time,mid,sw.price-p.equal_tolerance,r[i].time+p.period_seconds*p.signal_expiry_bars,(mid)+((QSMC_BIAS_BULL==QSMC_BIAS_BULL)?1:-1)*MathMax(p.point,MathAbs((mid)-(sw.price-p.equal_tolerance))*2),QSMC_DETECT_EQUAL_LEVEL);m_liq_bias=QSMC_BIAS_BULL;}}}}
 // Determine both break evidences against the same prior bias. Only a fresh close-cross can emit; simultaneous breaks are resolved by EvaluateBreaks (ambiguous => no event).
 bool crossH=m_last_high>0&&i>0&&r[i-1].close<=m_last_high&&r[i].close>m_last_high;
 bool crossL=m_last_low>0&&i>0&&r[i-1].close>=m_last_low&&r[i].close<m_last_low;
 QSMC_StructureEvidence ev=QSMC_Core::EvaluateBreaks(r[i],crossH?m_last_high:0,m_high_event,crossL?m_last_low:0,m_low_event,m_bias);
-if(ev.selected.event!=QSMC_EVENT_NONE){m_bias=ev.selected.bias;double inv=m_bias==QSMC_BIAS_BULL?m_last_low:m_last_high;m_signals.Register(m_bias,ev.selected.event_time,ev.selected.available_time,ev.selected.level,inv,r[i].time+p.period_seconds*p.signal_expiry_bars,(ev.selected.level)+((m_bias==QSMC_BIAS_BULL)?1:-1)*MathMax(p.point,MathAbs((ev.selected.level)-(inv))*2),ev.selected.event==QSMC_EVENT_BOS?QSMC_DETECT_BOS:(ev.selected.event==QSMC_EVENT_CHOCH?QSMC_DETECT_CHOCH:QSMC_DETECT_MSS));if(crossH)m_last_high=0;if(crossL)m_last_low=0;}
+if(ev.selected.event!=QSMC_EVENT_NONE){m_bias=ev.selected.bias;m_last_structure_event=ev.selected.event;m_last_structure_time=ev.selected.event_time;double inv=m_bias==QSMC_BIAS_BULL?m_last_low:m_last_high;m_signals.Register(m_bias,ev.selected.event_time,ev.selected.available_time,ev.selected.level,inv,r[i].time+p.period_seconds*p.signal_expiry_bars,(ev.selected.level)+((m_bias==QSMC_BIAS_BULL)?1:-1)*MathMax(p.point,MathAbs((ev.selected.level)-(inv))*2),ev.selected.event==QSMC_EVENT_BOS?QSMC_DETECT_BOS:(ev.selected.event==QSMC_EVENT_CHOCH?QSMC_DETECT_CHOCH:QSMC_DETECT_MSS));if(crossH)m_last_high=0;if(crossL)m_last_low=0;}
 // Liquidity levels transition once. Only the transition bar emits a corresponding signal.
 for(int li=0;li<m_liquidity.Count();li++){QSMC_SweepResult sr;if(m_liquidity.Process(li,r[i],sr)){QSMC_LiquidityLevel ll=m_liquidity.Get(li);QSMC_Bias d;if(ll.is_high)d=(sr==QSMC_SWEEP_REJECTION?QSMC_BIAS_BEAR:QSMC_BIAS_BULL);else d=(sr==QSMC_SWEEP_REJECTION?QSMC_BIAS_BULL:QSMC_BIAS_BEAR);double inv=ll.price+(d==QSMC_BIAS_BULL?-p.equal_tolerance:p.equal_tolerance);double target=ll.price+(d==QSMC_BIAS_BULL?1:-1)*MathMax(p.point,MathAbs(ll.price-inv)*2);m_signals.Register(d,r[i].time,r[i].time,ll.price,inv,r[i].time+p.period_seconds*p.signal_expiry_bars,target,sr==QSMC_SWEEP_REJECTION?QSMC_DETECT_SWEEP_REJECTION:QSMC_DETECT_SWEEP_ACCEPTANCE);m_liq_bias=d;}}
 // PDH/PDL use broker-server calendar dates (00:00 server time); latest completed prior calendar date found in loaded data.

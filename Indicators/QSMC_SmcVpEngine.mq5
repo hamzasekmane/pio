@@ -7,6 +7,7 @@
 #include <QSMC/QSMC_Buffer.mqh>
 #include <QSMC/QSMC_SvpEngine.mqh>
 #include <QSMC/QSMC_SvpMTF.mqh>
+#include <QSMC/QSMC_SvpDashboard.mqh>
 #include <QSMC/QSMC_SvpTemporalOB.mqh>
 #include <QSMC/QSMC_SvpV170.mqh>
 #include <QSMC/QSMC_Math.mqh>
@@ -18,13 +19,16 @@ input double EqualLevelTolerancePoints=10;
 input double ApproachDistancePoints=20;
 input int SignalExpiryBars=24;
 input int MTFContextBars=120;
+input bool AlertOnDecisionChange=false;
 CQSMCIntegrity Integrity;
 CQSMCEngine Engine;
 QSMC_V170Snapshot LatestV170;
 QSMC_DecisionState LatestDecision;
 QSMC_MTFSnapshot LatestMTF;
+QSMC_DashboardSnapshot LatestDashboard;
+int g_last_dash_output=-1;
 MqlRates NoPeerRates[];
-int OnInit(){SetIndexBuffer(0,Dummy,INDICATOR_DATA);IndicatorSetString(INDICATOR_SHORTNAME,"QSMC SMC VP Engine 1.70 Phase 1.4");return INIT_SUCCEEDED;}
+int OnInit(){SetIndexBuffer(0,Dummy,INDICATOR_DATA);IndicatorSetString(INDICATOR_SHORTNAME,"QSMC SMC VP Engine 1.70 Phase 2");return INIT_SUCCEEDED;}
 // Data-acquisition shell (Phase 1.3): copy closed bars, verify integrity, feed
 // the deterministic engine, then aggregate the V170 context snapshot. All
 // analysis state lives in CQSMCEngine so it can be replayed and tested.
@@ -53,5 +57,14 @@ int tail_count=MathMin(closed,128);MqlRates tail[];ArrayResize(tail,tail_count);
 // Zone/liquidity biases are real engine outputs (Phase 1.3); the higher-timeframe
 // bias now feeds Decision::Assemble's fourth slot (Phase 1.4).
 QSMC_V170::Evaluate(tail,NoPeerRates,tail_count,0,ATRPeriod,Engine.StructureBias(),Engine.ZoneBias(),Engine.LiquidityBias(),LatestV170);
-LatestDecision=Engine.Decide(LatestMTF.bias);}
+LatestDecision=Engine.Decide(LatestMTF.bias);
+// Dashboard (spec 8): build + render the 12 information groups once per new
+// closed bar (never per tick); opt-in alert on decision-state change.
+QSMC_DashboardSnapshot dsh;
+if(QSMC_Dashboard::Build(Engine,LatestMTF,LatestV170,tail,tail_count,ATRPeriod,dsh)){
+LatestDashboard=dsh;
+Comment(QSMC_Dashboard::Render(dsh));
+if(AlertOnDecisionChange&&g_last_dash_output>=0&&dsh.decision_output!=g_last_dash_output)
+Alert("QSMC decision changed: ",QSMC_Dashboard::OutputText(dsh.decision_output));
+g_last_dash_output=dsh.decision_output;}}
 return rates_total;}
