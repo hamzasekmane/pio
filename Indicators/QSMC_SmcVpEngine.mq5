@@ -22,7 +22,10 @@ input int SignalExpiryBars=24;
 input int MTFContextBars=120;
 input bool AlertOnDecisionChange=false;
 input string PeerSymbol=""; // optional peer symbol for SMT divergence (spec 8); empty = off
-input bool ShowChartObjects=false; // draw AOIs/levels/PDH-PDL on chart (M-1b; opt-in)
+input bool ShowChartObjects=true; // draw AOIs/live liquidity/PDH-PDL
+input bool ShowHistoricalZones=true; // gray dashed outlines only; NOT live setups
+input int MaxHistoricalZones=30; // most recent retained terminal zones
+input int ZoneExtendBars=12; // live-zone extension into the chart's right margin
 input double TemporalHalfLifeDays=7.0; // AOI temporal-decay half-life, days (M-4a; <=0 disables)
 CQSMCIntegrity Integrity;
 CQSMCEngine Engine;
@@ -34,7 +37,11 @@ int g_last_dash_output=-1;
 MqlRates NoPeerRates[];
 MqlRates PeerRates[];
 CQSMCChart ChartObjects;
-int OnInit(){SetIndexBuffer(0,Dummy,INDICATOR_DATA);IndicatorSetString(INDICATOR_SHORTNAME,"QSMC SMC VP Engine 1.70 Phase 3");return INIT_SUCCEEDED;}
+int OnInit(){
+ChartObjects.SetPrefix("QSMC170_"+(string)ChartID()+"_"+(string)GetMicrosecondCount()+"_");
+if(MaxHistoricalZones<0||ZoneExtendBars<0){Print("QSMC: MaxHistoricalZones and ZoneExtendBars must be nonnegative");return INIT_PARAMETERS_INCORRECT;}
+SetIndexBuffer(0,Dummy,INDICATOR_DATA);IndicatorSetString(INDICATOR_SHORTNAME,"QSMC SMC VP Engine 1.70 Phase 3");return INIT_SUCCEEDED;}
+void OnDeinit(const int reason){ChartObjects.Clear();Comment("");ChartRedraw(0);}
 // Data-acquisition shell (Phase 1.3): copy closed bars, verify integrity, feed
 // the deterministic engine, then aggregate the V170 context snapshot. All
 // analysis state lives in CQSMCEngine so it can be replayed and tested.
@@ -99,18 +106,30 @@ Comment(QSMC_Dashboard::Render(dsh));
 if(AlertOnDecisionChange&&g_last_dash_output>=0&&dsh.decision_output!=g_last_dash_output)
 Alert("QSMC decision changed: ",QSMC_Dashboard::OutputText(dsh.decision_output));
 g_last_dash_output=dsh.decision_output;}}
-// M-1b: opt-in chart objects (default off, redrawn once per processed bar):
-// active/touched AOIs as rectangles, live liquidity levels as gray markers,
-// PDH/PDL as gold markers. Nothing is drawn unless ShowChartObjects=true.
+// Presentation only: do not revive expired/mitigated/invalid zones.
+// Draw retained history first, then live zones so current AOIs stay visible.
 if(ShowChartObjects){
 ChartObjects.Clear();
-for(int zi=0;zi<Engine.ZoneCount();zi++){QSMC_Zone zz=Engine.ZoneAt(zi);
-if(zz.state==QSMC_ZONE_ACTIVE||zz.state==QSMC_ZONE_TOUCHED)
-ChartObjects.DrawZone(zz.id,zz.available_time,zz.low,r[closed-1].time,zz.high,zz.direction==QSMC_BIAS_BULL?clrDodgerBlue:clrOrangeRed);}
+int historical_drawn=0;
+if(ShowHistoricalZones&&MaxHistoricalZones>0){
+for(int zi=Engine.ZoneCount()-1;zi>=0&&historical_drawn<MaxHistoricalZones;zi--){
+QSMC_Zone zz=Engine.ZoneAt(zi);
+if(QSMC_Chart::IsLiveZone(zz))continue;
+if(ChartObjects.DrawZone(zz.id,zz.available_time,zz.low,QSMC_Chart::ZoneEnd(zz,r[closed-1].time,PeriodSeconds(_Period),0),zz.high,clrDimGray,true,"HISTORICAL - NOT ACTIVE | "+QSMC_ExplainZone(zz)))historical_drawn++;
+else Print("QSMC: historical AOI draw failed #",zz.id," error=",GetLastError());
+}}
+for(int zi=0;zi<Engine.ZoneCount();zi++){
+QSMC_Zone zz=Engine.ZoneAt(zi);
+if(!QSMC_Chart::IsLiveZone(zz))continue;
+if(!ChartObjects.DrawZone(zz.id,zz.available_time,zz.low,QSMC_Chart::ZoneEnd(zz,r[closed-1].time,PeriodSeconds(_Period),ZoneExtendBars),zz.high,zz.direction==QSMC_BIAS_BULL?clrDodgerBlue:clrOrangeRed,false,"LIVE AOI | "+QSMC_ExplainZone(zz)))
+Print("QSMC: live AOI draw failed #",zz.id," error=",GetLastError());
+}
 for(int li=0;li<Engine.LevelCount();li++){QSMC_LiquidityLevel ll=Engine.LevelAt(li);
+if(ll.state!=QSMC_LIQ_ACTIVE)continue;
 ChartObjects.DrawLevel("L"+IntegerToString((int)ll.id),ll.event_time,ll.price,r[closed-1].time,ll.price,clrGray);}
 if(Engine.PriorDayHigh()>0){
 ChartObjects.DrawLevel("PDH",r[0].time,Engine.PriorDayHigh(),r[closed-1].time,Engine.PriorDayHigh(),clrGold);
 ChartObjects.DrawLevel("PDL",r[0].time,Engine.PriorDayLow(),r[closed-1].time,Engine.PriorDayLow(),clrGold);}
+ChartRedraw(0);
 }
 return rates_total;}
