@@ -1,3 +1,17 @@
+## Chart display correction — native attach verification pending
+
+- Fix silent blank-chart handling: checked initialization, immediate operational
+  status panel, explicit non-signal buffer setup and visible pipeline rejection
+  stages, without replacing the existing dashboard or changing analysis policy.
+- Propagate chart create/move/property failures and retry failed presentation on
+  the same closed bar; isolate diagnostic/analytical cleanup ownership.
+- Preserve all 14 Inputs/defaults, sole Engine decision authority, frozen policy
+  and all 41 existing test modules. Add 11 focused host lifecycle/fault tests;
+  cumulative result 206 host tests and 179 reference checks pass.
+- Previous revision's native 0 errors / 0 warnings is user-reported. This patch
+  has NOT been compiled/attached in MT5 here; the user's exact runtime stop still
+  needs actual status/Experts evidence. See `docs/QSMC_CHART_DISPLAY_ROOT_CAUSE.md`.
+
 ## Post-merge native compilation correction
 
 - Resolve the five reported Registry compiler errors by renaming the reserved

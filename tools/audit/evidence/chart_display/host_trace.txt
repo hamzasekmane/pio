@@ -1,0 +1,343 @@
+HOST COMMAND LEDGER ONLY; NOT MT5 EXPERTS/JOURNAL OR PIXELS
+
+--- OnInit before first tick ---
+QSMC INITIALIZED
+OnCalculate: NOT_CALLED
+rates_total=n/a prev_calculated=n/a
+Context: NOT_EVALUATED
+Snapshot: NOT_BUILT
+Engine decision: NOT_AVAILABLE
+Dashboard: NOT_RENDERED | chart: NOT_RENDERED
+Waiting for OnCalculate; no analysis published
+
+--- Insufficient history ---
+QSMC INITIALIZED
+OnCalculate: BLOCKED [CHART_HISTORY]
+rates_total=2 prev_calculated=0
+Context: NOT_EVALUATED
+Snapshot: NOT_BUILT
+Engine decision: NOT_AVAILABLE
+Dashboard: NOT_RENDERED | chart: NOT_RENDERED
+waiting for minimum bars | last accepted asof=0
+
+--- Chart CopyRates failure ---
+QSMC INITIALIZED
+OnCalculate: BLOCKED [CHART_DATA]
+rates_total=161 prev_calculated=0
+Context: NOT_EVALUATED
+Snapshot: NOT_BUILT
+Engine decision: NOT_AVAILABLE
+Dashboard: NOT_RENDERED | chart: NOT_RENDERED
+CopyRates short, invalid or misaligned | last accepted asof=0
+
+--- Same timestamp correction ---
+QSMC INITIALIZED
+OnCalculate: PUBLISHED
+rates_total=161 prev_calculated=0
+Context: MTF=READY V170=READY
+Snapshot: PUBLISHED
+Engine decision: Bullish Scenario score=3
+Dashboard: Comment SENT | chart: COMMANDS_OK
+Last accepted asof=10048000
+
+--- Chart commands rejected after analytical commit ---
+QSMC INITIALIZED
+OnCalculate: PUBLISHED
+rates_total=161 prev_calculated=0
+Context: MTF=READY V170=READY
+Snapshot: PUBLISHED
+Engine decision: Bullish Scenario score=3
+Dashboard: Comment SENT | chart: FAILED
+Last accepted asof=10048000
+
+--- Same count rendering retry ---
+QSMC INITIALIZED
+OnCalculate: PUBLISHED
+rates_total=161 prev_calculated=161
+Context: MTF=READY V170=READY
+Snapshot: PUBLISHED
+Engine decision: Bullish Scenario score=3
+Dashboard: Comment SENT | chart: COMMANDS_OK
+Last accepted asof=10048000
+
+Remaining owned objects after deinit=0
+
+HOST Print ledger (NOT Experts logs)
+QSMC STATUS: INITIALIZED: buffer, plot and module storage ready
+QSMC STATUS: OnCalculate ENTER rates_total=2 prev_calculated=0
+QSMC STATUS: CHART_HISTORY: waiting for minimum bars error=0
+QSMC STATUS: CHART_DATA: CopyRates short, invalid or misaligned error=0
+QSMC STATUS: PUBLISHED: snapshot + dashboard commands sent
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_124 error=0
+QSMC: historical AOI draw failed #124 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_123 error=0
+QSMC: historical AOI draw failed #123 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_122 error=0
+QSMC: historical AOI draw failed #122 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_121 error=0
+QSMC: historical AOI draw failed #121 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_120 error=0
+QSMC: historical AOI draw failed #120 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_119 error=0
+QSMC: historical AOI draw failed #119 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_118 error=0
+QSMC: historical AOI draw failed #118 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_117 error=0
+QSMC: historical AOI draw failed #117 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_115 error=0
+QSMC: historical AOI draw failed #115 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_114 error=0
+QSMC: historical AOI draw failed #114 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_113 error=0
+QSMC: historical AOI draw failed #113 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_112 error=0
+QSMC: historical AOI draw failed #112 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_111 error=0
+QSMC: historical AOI draw failed #111 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_110 error=0
+QSMC: historical AOI draw failed #110 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_109 error=0
+QSMC: historical AOI draw failed #109 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_108 error=0
+QSMC: historical AOI draw failed #108 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_107 error=0
+QSMC: historical AOI draw failed #107 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_106 error=0
+QSMC: historical AOI draw failed #106 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_105 error=0
+QSMC: historical AOI draw failed #105 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_104 error=0
+QSMC: historical AOI draw failed #104 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_103 error=0
+QSMC: historical AOI draw failed #103 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_102 error=0
+QSMC: historical AOI draw failed #102 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_101 error=0
+QSMC: historical AOI draw failed #101 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_100 error=0
+QSMC: historical AOI draw failed #100 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_99 error=0
+QSMC: historical AOI draw failed #99 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_98 error=0
+QSMC: historical AOI draw failed #98 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_97 error=0
+QSMC: historical AOI draw failed #97 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_96 error=0
+QSMC: historical AOI draw failed #96 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_95 error=0
+QSMC: historical AOI draw failed #95 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_94 error=0
+QSMC: historical AOI draw failed #94 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_93 error=0
+QSMC: historical AOI draw failed #93 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_92 error=0
+QSMC: historical AOI draw failed #92 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_91 error=0
+QSMC: historical AOI draw failed #91 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_90 error=0
+QSMC: historical AOI draw failed #90 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_89 error=0
+QSMC: historical AOI draw failed #89 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_88 error=0
+QSMC: historical AOI draw failed #88 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_87 error=0
+QSMC: historical AOI draw failed #87 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_86 error=0
+QSMC: historical AOI draw failed #86 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_85 error=0
+QSMC: historical AOI draw failed #85 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_84 error=0
+QSMC: historical AOI draw failed #84 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_83 error=0
+QSMC: historical AOI draw failed #83 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_82 error=0
+QSMC: historical AOI draw failed #82 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_81 error=0
+QSMC: historical AOI draw failed #81 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_80 error=0
+QSMC: historical AOI draw failed #80 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_79 error=0
+QSMC: historical AOI draw failed #79 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_78 error=0
+QSMC: historical AOI draw failed #78 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_77 error=0
+QSMC: historical AOI draw failed #77 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_76 error=0
+QSMC: historical AOI draw failed #76 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_75 error=0
+QSMC: historical AOI draw failed #75 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_74 error=0
+QSMC: historical AOI draw failed #74 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_73 error=0
+QSMC: historical AOI draw failed #73 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_72 error=0
+QSMC: historical AOI draw failed #72 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_71 error=0
+QSMC: historical AOI draw failed #71 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_70 error=0
+QSMC: historical AOI draw failed #70 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_69 error=0
+QSMC: historical AOI draw failed #69 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_68 error=0
+QSMC: historical AOI draw failed #68 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_67 error=0
+QSMC: historical AOI draw failed #67 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_66 error=0
+QSMC: historical AOI draw failed #66 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_65 error=0
+QSMC: historical AOI draw failed #65 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_64 error=0
+QSMC: historical AOI draw failed #64 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_63 error=0
+QSMC: historical AOI draw failed #63 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_62 error=0
+QSMC: historical AOI draw failed #62 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_61 error=0
+QSMC: historical AOI draw failed #61 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_60 error=0
+QSMC: historical AOI draw failed #60 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_59 error=0
+QSMC: historical AOI draw failed #59 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_58 error=0
+QSMC: historical AOI draw failed #58 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_57 error=0
+QSMC: historical AOI draw failed #57 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_56 error=0
+QSMC: historical AOI draw failed #56 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_55 error=0
+QSMC: historical AOI draw failed #55 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_54 error=0
+QSMC: historical AOI draw failed #54 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_53 error=0
+QSMC: historical AOI draw failed #53 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_52 error=0
+QSMC: historical AOI draw failed #52 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_51 error=0
+QSMC: historical AOI draw failed #51 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_50 error=0
+QSMC: historical AOI draw failed #50 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_49 error=0
+QSMC: historical AOI draw failed #49 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_48 error=0
+QSMC: historical AOI draw failed #48 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_47 error=0
+QSMC: historical AOI draw failed #47 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_46 error=0
+QSMC: historical AOI draw failed #46 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_45 error=0
+QSMC: historical AOI draw failed #45 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_44 error=0
+QSMC: historical AOI draw failed #44 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_43 error=0
+QSMC: historical AOI draw failed #43 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_42 error=0
+QSMC: historical AOI draw failed #42 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_41 error=0
+QSMC: historical AOI draw failed #41 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_40 error=0
+QSMC: historical AOI draw failed #40 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_39 error=0
+QSMC: historical AOI draw failed #39 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_38 error=0
+QSMC: historical AOI draw failed #38 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_37 error=0
+QSMC: historical AOI draw failed #37 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_36 error=0
+QSMC: historical AOI draw failed #36 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_35 error=0
+QSMC: historical AOI draw failed #35 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_34 error=0
+QSMC: historical AOI draw failed #34 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_33 error=0
+QSMC: historical AOI draw failed #33 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_32 error=0
+QSMC: historical AOI draw failed #32 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_31 error=0
+QSMC: historical AOI draw failed #31 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_30 error=0
+QSMC: historical AOI draw failed #30 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_29 error=0
+QSMC: historical AOI draw failed #29 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_28 error=0
+QSMC: historical AOI draw failed #28 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_27 error=0
+QSMC: historical AOI draw failed #27 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_26 error=0
+QSMC: historical AOI draw failed #26 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_25 error=0
+QSMC: historical AOI draw failed #25 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_24 error=0
+QSMC: historical AOI draw failed #24 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_23 error=0
+QSMC: historical AOI draw failed #23 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_22 error=0
+QSMC: historical AOI draw failed #22 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_21 error=0
+QSMC: historical AOI draw failed #21 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_20 error=0
+QSMC: historical AOI draw failed #20 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_19 error=0
+QSMC: historical AOI draw failed #19 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_18 error=0
+QSMC: historical AOI draw failed #18 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_17 error=0
+QSMC: historical AOI draw failed #17 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_16 error=0
+QSMC: historical AOI draw failed #16 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_15 error=0
+QSMC: historical AOI draw failed #15 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_14 error=0
+QSMC: historical AOI draw failed #14 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_13 error=0
+QSMC: historical AOI draw failed #13 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_12 error=0
+QSMC: historical AOI draw failed #12 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_11 error=0
+QSMC: historical AOI draw failed #11 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_10 error=0
+QSMC: historical AOI draw failed #10 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_9 error=0
+QSMC: historical AOI draw failed #9 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_8 error=0
+QSMC: historical AOI draw failed #8 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_7 error=0
+QSMC: historical AOI draw failed #7 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_6 error=0
+QSMC: historical AOI draw failed #6 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_5 error=0
+QSMC: historical AOI draw failed #5 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_4 error=0
+QSMC: historical AOI draw failed #4 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_3 error=0
+QSMC: historical AOI draw failed #3 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_2 error=0
+QSMC: historical AOI draw failed #2 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_1 error=0
+QSMC: historical AOI draw failed #1 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_116 error=0
+QSMC: live AOI draw failed #116 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_125 error=0
+QSMC: live AOI draw failed #125 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_126 error=0
+QSMC: live AOI draw failed #126 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_Z_127 error=0
+QSMC: live AOI draw failed #127 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_L_L2 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_L_L4 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_L_L6 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_L_L8 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_L_L10 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_L_L12 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_L_L14 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_L_L16 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_L_L18 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_L_L20 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_L_L22 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_L_L24 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_L_L26 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_L_L28 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_L_L30 error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_L_PDH error=0
+QSMC chart: ObjectCreate QSMC170_1_1000000_ANALYTIC_L_PDL error=0
+QSMC STATUS: PUBLISHED: chart rendering FAILED
+QSMC STATUS: PUBLISHED: snapshot + dashboard commands sent
