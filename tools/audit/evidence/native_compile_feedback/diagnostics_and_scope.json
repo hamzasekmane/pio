@@ -1,0 +1,43 @@
+{
+  "base_commit": "4dfea0ea43042c66c7be7c1bc639c3ffc501d19c",
+  "branch": "arena/6fc23ed6-pio",
+  "user_report": {
+    "entry_filename": "QSMC_SmcVpEngine2.mq5",
+    "errors": 5,
+    "warnings": 1,
+    "diagnostics": [
+      {
+        "file": "QSMC_SignalRegistry.mqh",
+        "line": 115,
+        "cause": "reserved MQL5 input keyword used as local variable name"
+      },
+      {
+        "file": "QSMC_SvpChart.mqh",
+        "line": 13,
+        "cause": "implicit long to datetime conversion"
+      }
+    ],
+    "native_compiler_build": "not supplied"
+  },
+  "repository_entry": "Indicators/QSMC_SmcVpEngine.mq5",
+  "native_tools_on_path": {
+    "metaeditor": null,
+    "metaeditor64": null,
+    "terminal64": null,
+    "wine": null
+  },
+  "changed_files": {
+    "Include/QSMC/QSMC_SignalRegistry.mqh": {
+      "before_sha256": "aab2c0d25585e710fa394dbad818cf392404ad60f90b51698d198973917b8a9a",
+      "after_sha256": "3f77204c497a0b34e11ba0cbcf9d9da6cc7b480a261ee20a9097839059fcae54"
+    },
+    "Include/QSMC/QSMC_SvpChart.mqh": {
+      "before_sha256": "1859ab8b4dd7ed431de78102e65098640f7ebaab33ebb8ef0198890a5c727c8f",
+      "after_sha256": "73a9ab620031c905e9b2132f4de7e964894aa93d649c9af2fb7ef6f379df8fbf"
+    },
+    "tools/audit/mql5_static_check.py": {
+      "before_sha256": "2cb073df5b9b07d2ebd4980c0cb524e5b1295c71789801b24870b21c9845a6c3",
+      "after_sha256": "957967a47ada520b48977d7df9bb43ae54e1d50019aa241e9a9bcfc647e2f3e6"
+    }
+  }
+}

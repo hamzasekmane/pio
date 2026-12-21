@@ -1,5 +1,12 @@
 # QSMC — Final Engineering / Release Candidate Report
 
+> **Native compiler follow-up:** The user subsequently reported five errors
+> from a reserved local `input` identifier and one long-to-datetime warning.
+> The targeted corrections and regression evidence are documented in
+> [QSMC_NATIVE_COMPILE_FEEDBACK.md](QSMC_NATIVE_COMPILE_FEEDBACK.md).
+> Corrected-source native recompilation remains unverified; the original
+> candidate results below are historical, not a native success certificate.
+
 > **PR preparation provenance update:** In the checkout used to open this PR,
 > HEAD was again `24f947cb8fd15015758adadda2ee9c1e59ee6346` and the earlier
 > delivery commit `d46aef019b6fe89e5d0a0c04fc77e42626f17abe` did not resolve.

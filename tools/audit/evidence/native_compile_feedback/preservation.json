@@ -1,0 +1,13 @@
+{
+  "base": "4dfea0ea43042c66c7be7c1bc639c3ffc501d19c",
+  "existing_test_modules_unchanged": 40,
+  "changed_existing_tests": [],
+  "byte_identical_indicator_policy_authority_files": {
+    "Indicators/QSMC_SmcVpEngine.mq5": "201cc80de04ca7da89ae7a128d5e0e66a52e95c17c4b8ba8e8f6065ef78e92b7",
+    "Include/QSMC/QSMC_SvpEngine.mqh": "3c802989ae3ff3672547c7a69be59d2da96e5bae74f555ac42fbcbc2cc244fa7",
+    "Include/QSMC/QSMC_SvpDecision.mqh": "53c071c15251f9de5f425183c47c329d2ae087b17c83160c124ebe03305d9ea3",
+    "Include/QSMC/QSMC_SvpTree.mqh": "95e30ac1fef93a3cc4b3419e090a8c713d4ce7f6b2e260613a771de8dfbdf35d",
+    "tools/audit/decision_policy.json": "2c7b29fa785c80911bca7303cd444d933bb0af8b83eced47aa37aaaac462cb35",
+    "tools/audit/decision_policy_baseline.json": "673c5d7dff6a25ca6a21d169a3935f265055d16e4e09f24952f82ea1c06594d2"
+  }
+}

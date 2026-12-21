@@ -1,0 +1,45 @@
+{
+  "dependency": "Original recorded baseline required by unchanged provenance tests",
+  "recovery_command_executed_successfully": [
+    "git",
+    "fetch",
+    "--no-tags",
+    "origin",
+    "24f947cb8fd15015758adadda2ee9c1e59ee6346"
+  ],
+  "verification": [
+    {
+      "command": [
+        "git",
+        "cat-file",
+        "-t",
+        "24f947cb8fd15015758adadda2ee9c1e59ee6346"
+      ],
+      "exit_code": 0,
+      "stdout": "commit\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "show",
+        "--no-patch",
+        "--format=%H %s",
+        "24f947cb8fd15015758adadda2ee9c1e59ee6346"
+      ],
+      "exit_code": 0,
+      "stdout": "24f947cb8fd15015758adadda2ee9c1e59ee6346 Merge pull request #3 from hamzasekmane/arena/dea643d7-pio\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "branch",
+        "--show-current"
+      ],
+      "exit_code": 0,
+      "stdout": "arena/6fc23ed6-pio\n",
+      "stderr": ""
+    }
+  ]
+}
