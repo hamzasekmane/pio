@@ -1,0 +1,25 @@
+{
+  "base": "88b1d312034101505e1be1317ea7e86a0d017e76",
+  "branch": "arena/624aaed2-pio",
+  "production_files_compared": 44,
+  "existing_test_modules_compared": 42,
+  "changed_among_compared": [
+    "Include/QSMC/QSMC_Math.mqh"
+  ],
+  "input_count": 14,
+  "policy_sha256": {
+    "tools/audit/decision_policy.json": "2c7b29fa785c80911bca7303cd444d933bb0af8b83eced47aa37aaaac462cb35",
+    "tools/audit/decision_policy_baseline.json": "673c5d7dff6a25ca6a21d169a3935f265055d16e4e09f24952f82ea1c06594d2"
+  },
+  "unchanged_policy_files": true,
+  "native_tools": {
+    "wine": null,
+    "wine64": null,
+    "metaeditor64": null,
+    "terminal64": null
+  },
+  "native_compile": "NOT RUN",
+  "native_attach_XAUUSD_M5": "NOT RUN",
+  "user_actual_block_stage": "NOT SUPPLIED; cannot equate reproduced source defect with user terminal cause",
+  "synthetic_counterpart": "Scripts/QSMC/Test_FlatBarPublication.mq5; executed only through host bridge"
+}

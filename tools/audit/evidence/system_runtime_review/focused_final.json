@@ -1,0 +1,16 @@
+{
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/audit",
+    "-p",
+    "test_flat_bar_runtime.py",
+    "-v"
+  ],
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": "test_attach_new_bar_same_count_replay_and_rejected_data_recovery (test_flat_bar_runtime.FlatBarRuntime.test_attach_new_bar_same_count_replay_and_rejected_data_recovery) ... ok\ntest_flat_bar_does_not_poison_nodes_profile_or_v170 (test_flat_bar_runtime.FlatBarRuntime.test_flat_bar_does_not_poison_nodes_profile_or_v170) ... ok\ntest_native_counterpart_through_host_bridge_only (test_flat_bar_runtime.FlatBarRuntime.test_native_counterpart_through_host_bridge_only) ... ok\ntest_seeded_trending_ranging_gaps_zero_volume_and_flat_candles_publish (test_flat_bar_runtime.FlatBarRuntime.test_seeded_trending_ranging_gaps_zero_volume_and_flat_candles_publish) ... ok\ntest_typical_price_is_exact_for_valid_flat_prices_of_both_signs (test_flat_bar_runtime.FlatBarRuntime.test_typical_price_is_exact_for_valid_flat_prices_of_both_signs) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 11.767s\n\nOK\n"
+}

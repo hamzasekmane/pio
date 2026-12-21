@@ -1,0 +1,10 @@
+Valid flat bar price=2800.04
+QSMC INITIALIZED
+OnCalculate: BLOCKED [V170_EVALUATE]
+rates_total=161 prev_calculated=0
+Context: MTF=READY V170=REJECTED
+Snapshot: NOT_BUILT
+Engine decision: NOT_AVAILABLE
+Dashboard: NOT_RENDERED | chart: NOT_RENDERED
+rejected; not committed | last accepted asof=0
+Rejected valid flat prices=240/1000

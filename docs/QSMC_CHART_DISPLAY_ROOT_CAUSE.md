@@ -182,3 +182,16 @@ categories, not native compile, pixel visibility or performance evidence.
 Until these steps are evidenced, this is a source/host-tested display correction
 with a remaining native verification gate, **not** a confirmed terminal repair or
 production-ready release.
+
+## Follow-up: reproduced analytical blocker (system runtime review)
+
+A subsequent review reproduced an additional concrete source defect rather than
+merely improving diagnostics: valid zero-range OHLC at prices such as 2800.04
+could make `TypicalPrice` round outside its singleton interval, reject the
+Nodes/Profile/V170 calculation, and reach `BLOCKED [V170_EVALUATE]`. The numerical
+cause is corrected without bypassing validation. See
+[`QSMC_SYSTEM_RUNTIME_REVIEW.md`](QSMC_SYSTEM_RUNTIME_REVIEW.md) and
+`tools/audit/evidence/system_runtime_review/` for new red/green and cumulative
+evidence. This is a follow-up finding; the original report and its evidence above
+remain historical. The user's exact terminal stop and native attach results are
+still unverified without actual MT5 evidence.

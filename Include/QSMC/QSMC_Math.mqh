@@ -37,6 +37,10 @@ step=x;return true;
 }
 bool TypicalPrice(const MqlRates &b,double &out){
 if(!QSMC_ValidPrices(b))return false;
+// Valid zero-range OHLC has one exact representable price. Summing it three
+// times and dividing can round outside [low,high] (e.g. 2800.04), falsely
+// rejecting the entire profile/context and blocking chart publication.
+if(b.high==b.low){out=b.low;return true;}
 double sum=b.high+b.low+b.close;
 double x=MathIsValidNumber(sum)?sum/3:b.low+(b.high-b.low)/3+(b.close-b.low)/3;
 if(!MathIsValidNumber(x)||x<b.low||x>b.high)return false;out=x;return true;
