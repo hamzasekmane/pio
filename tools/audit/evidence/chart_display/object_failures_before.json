@@ -1,0 +1,16 @@
+{
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/audit",
+    "-p",
+    "test_chart_display_pipeline.py",
+    "-v"
+  ],
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "test_binding_and_plot_failures_cannot_return_initialization_success (test_chart_display_pipeline.ChartDisplayPipeline.test_binding_and_plot_failures_cannot_return_initialization_success) ... ok\ntest_diagnostic_resource_failure_rejects_attach_with_logs (test_chart_display_pipeline.ChartDisplayPipeline.test_diagnostic_resource_failure_rejects_attach_with_logs) ... ok\ntest_failed_preparation_updates_only_diagnostics_and_same_time_retry_recovers (test_chart_display_pipeline.ChartDisplayPipeline.test_failed_preparation_updates_only_diagnostics_and_same_time_retry_recovers) ... ok\ntest_initialization_is_visible_before_any_tick_and_buffer_is_explicit (test_chart_display_pipeline.ChartDisplayPipeline.test_initialization_is_visible_before_any_tick_and_buffer_is_explicit) ... ok\ntest_neutral_and_optional_unavailable_still_render_real_state (test_chart_display_pipeline.ChartDisplayPipeline.test_neutral_and_optional_unavailable_still_render_real_state) ... ok\ntest_object_failure_is_reported_and_does_not_claim_chart_success (test_chart_display_pipeline.ChartDisplayPipeline.test_object_failure_is_reported_and_does_not_claim_chart_success) ... FAIL\ntest_short_history_and_chart_copy_failure_are_visible_without_fake_analysis (test_chart_display_pipeline.ChartDisplayPipeline.test_short_history_and_chart_copy_failure_are_visible_without_fake_analysis) ... ok\ntest_zone_rendering_keeps_diagnostics_and_cleanup_is_owner_scoped (test_chart_display_pipeline.ChartDisplayPipeline.test_zone_rendering_keeps_diagnostics_and_cleanup_is_owner_scoped) ... ok\n\n======================================================================\nFAIL: test_object_failure_is_reported_and_does_not_claim_chart_success (test_chart_display_pipeline.ChartDisplayPipeline.test_object_failure_is_reported_and_does_not_claim_chart_success)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/user/pio/tools/audit/test_chart_display_pipeline.py\", line 86, in test_object_failure_is_reported_and_does_not_claim_chart_success\n    self.run_source(r'''\n  File \"/home/user/pio/tools/audit/test_chart_display_pipeline.py\", line 26, in run_source\n    self.assertEqual(r['stdout'].strip(),'1',r['stdout'])\nAssertionError: '0' != '1'\n- 0\n+ 1\n : 0\n\n\n----------------------------------------------------------------------\nRan 8 tests in 22.545s\n\nFAILED (failures=1)\n"
+}
