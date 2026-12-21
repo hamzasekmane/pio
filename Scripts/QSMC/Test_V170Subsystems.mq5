@@ -195,7 +195,8 @@ cur.asof=1000;cur.cot_net=5.0;cur.open_interest=110;cur.cot_available=true;cur.o
 prevf.asof=900;prevf.cot_net=0;prevf.open_interest=100;prevf.cot_available=true;prevf.oi_available=true;
 Expect(QSMC_Fund::Evaluate(cur,prevf,1100,500,fu)&&fu.normalized_cot==1.0
 &&MathAbs(fu.oi_change-0.1)<1e-12&&!fu.stale,"fund_fresh_clamp_and_oi");
-Expect(!QSMC_Fund::Evaluate(cur,prevf,9999,500,fu)&&fu.stale,"fund_stale_rejected");
+double prior_oi_change=fu.oi_change;
+Expect(!QSMC_Fund::Evaluate(cur,prevf,9999,500,fu)&&fu.oi_change==prior_oi_change&&!fu.stale,"fund_stale_rejected_without_partial_output");
 QSMC_FundSnapshot none_f;none_f.asof=0;none_f.cot_net=0;none_f.open_interest=0;
 none_f.cot_available=false;none_f.oi_available=false;
 Expect(!QSMC_Fund::Evaluate(none_f,prevf,1,0,fu),"fund_no_data_guard");

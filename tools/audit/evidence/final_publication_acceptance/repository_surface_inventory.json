@@ -1,0 +1,1919 @@
+{
+  "scope": "All tracked and untracked nonignored project text files, including historical evidence; not .git or ignored runtime dependencies/caches. Hits in tests/evidence/docs are not production calls.",
+  "scanned_files": 219,
+  "counts": {
+    "active_mql:publication_assignments": 20,
+    "active_mql:publication_calls": 38,
+    "documentation:publication_calls": 10,
+    "documentation:terminal_publication": 6,
+    "historical_evidence:publication_calls": 14,
+    "historical_evidence:publication_assignments": 18,
+    "historical_evidence:terminal_publication": 5,
+    "audit_tooling_or_data:terminal_publication": 7,
+    "audit_tooling_or_data:publication_calls": 24,
+    "audit_tooling_or_data:publication_assignments": 5,
+    "host_tests:publication_assignments": 12,
+    "host_tests:publication_calls": 106,
+    "host_tests:outcome_casts": 3,
+    "active_mql:terminal_publication": 3
+  },
+  "hits": [
+    {
+      "file": "Include/QSMC/QSMC_Analysis.mqh",
+      "line": 23,
+      "kind": "active_mql",
+      "category": "publication_assignments",
+      "text": "o.mtf_outcome=mtf_outcome;o.v170_outcome=v170_outcome;"
+    },
+    {
+      "file": "Include/QSMC/QSMC_Analysis.mqh",
+      "line": 28,
+      "kind": "active_mql",
+      "category": "publication_assignments",
+      "text": "o.published=false;o.valid=false;"
+    },
+    {
+      "file": "Include/QSMC/QSMC_Analysis.mqh",
+      "line": 42,
+      "kind": "active_mql",
+      "category": "publication_assignments",
+      "text": "o.mtf_ready=current_mtf.d1.ready&&current_mtf.h4.ready&&current_mtf.h1.ready&&current_mtf.m15.ready&&current_mtf.m5.ready;"
+    },
+    {
+      "file": "Include/QSMC/QSMC_Analysis.mqh",
+      "line": 46,
+      "kind": "active_mql",
+      "category": "publication_assignments",
+      "text": "o.contrib_structure=2*(int)o.structure_bias;o.contrib_zone=(int)o.zone_bias;o.contrib_liquidity=(int)o.liquidity_bias;o.contrib_htf=(int)current_mtf.bias;"
+    },
+    {
+      "file": "Include/QSMC/QSMC_Analysis.mqh",
+      "line": 59,
+      "kind": "active_mql",
+      "category": "publication_assignments",
+      "text": "o.context_ready=current_v170.valid;ZeroMemory(o.sessions);ZeroMemory(o.volume_profile);"
+    },
+    {
+      "file": "Include/QSMC/QSMC_Analysis.mqh",
+      "line": 62,
+      "kind": "active_mql",
+      "category": "publication_assignments",
+      "text": "o.context_pending=!o.context_ready||!o.mtf_ready||(o.peer_requested&&!o.peer_ready);"
+    },
+    {
+      "file": "Include/QSMC/QSMC_Analysis.mqh",
+      "line": 72,
+      "kind": "active_mql",
+      "category": "publication_assignments",
+      "text": "o.valid=true;if(!QSMC_ValidSnapshotFacts(o)||!QSMC_TX_ALLOW(\"snapshot_constructed\"))return false;"
+    },
+    {
+      "file": "Include/QSMC/QSMC_Analysis.mqh",
+      "line": 73,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "o.narrative=QSMC_Narrative::Build(o);if(StringLen(o.narrative)==0)return false;"
+    },
+    {
+      "file": "Include/QSMC/QSMC_Analysis.mqh",
+      "line": 74,
+      "kind": "active_mql",
+      "category": "publication_assignments",
+      "text": "o.published=true;result=o;return true;"
+    },
+    {
+      "file": "Include/QSMC/QSMC_AnalysisSnapshot.mqh",
+      "line": 107,
+      "kind": "active_mql",
+      "category": "publication_assignments",
+      "text": "o.schema_version=2;o.evaluation_id=\"\";o.published=false;o.valid=false;"
+    },
+    {
+      "file": "Include/QSMC/QSMC_AnalysisSnapshot.mqh",
+      "line": 108,
+      "kind": "active_mql",
+      "category": "publication_assignments",
+      "text": "o.mtf_outcome=QSMC_CONTEXT_UNAVAILABLE;o.v170_outcome=QSMC_CONTEXT_UNAVAILABLE;"
+    },
+    {
+      "file": "Include/QSMC/QSMC_AnalysisSnapshot.mqh",
+      "line": 112,
+      "kind": "active_mql",
+      "category": "publication_assignments",
+      "text": "o.mtf_ready=false;o.peer_requested=false;o.peer_ready=false;o.context_pending=true;"
+    },
+    {
+      "file": "Include/QSMC/QSMC_AnalysisSnapshot.mqh",
+      "line": 113,
+      "kind": "active_mql",
+      "category": "publication_assignments",
+      "text": "o.atr=0;o.atr_ready=false;o.context_ready=false;o.unavailable_reason=\"not evaluated\";"
+    },
+    {
+      "file": "Include/QSMC/QSMC_AnalysisSnapshot.mqh",
+      "line": 116,
+      "kind": "active_mql",
+      "category": "publication_assignments",
+      "text": "o.contrib_structure=0;o.contrib_zone=0;o.contrib_liquidity=0;o.contrib_htf=0;o.confirmed_trigger_score=0;"
+    },
+    {
+      "file": "Scripts/QSMC/Test_AnalysisSnapshot.mq5",
+      "line": 9,
+      "kind": "active_mql",
+      "category": "publication_assignments",
+      "text": "QSMC_MTFSnapshot mtf;ZeroMemory(mtf);QSMC_V170Snapshot context;context.valid=false;"
+    },
+    {
+      "file": "Scripts/QSMC/Test_AnalysisSnapshot.mq5",
+      "line": 12,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "bool ok=QSMC_Analysis::Build(engine,mtf,context,bars,40,14,p,_Symbol,_Digits,_Point,snapshot,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_UNAVAILABLE);"
+    },
+    {
+      "file": "Scripts/QSMC/Test_AnalysisSnapshot.mq5",
+      "line": 16,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "QSMC_DashboardSnapshot view;ok=QSMC_Dashboard::Build(snapshot,view);"
+    },
+    {
+      "file": "Scripts/QSMC/Test_AnalysisSnapshot.mq5",
+      "line": 19,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "ok=QSMC_Analysis::Build(engine,mtf,context,bars,0,14,p,_Symbol,_Digits,_Point,snapshot,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_UNAVAILABLE);"
+    },
+    {
+      "file": "Scripts/QSMC/Test_ArithmeticApiTransactions.mq5",
+      "line": 21,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "SafetyAssert(QSMC_Analysis::Build(engine,mtf,context,r,41,14,p,\"SAFETY\",5,.01,snapshot,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_UNAVAILABLE),\"valid publication\");"
+    },
+    {
+      "file": "Scripts/QSMC/Test_ArithmeticApiTransactions.mq5",
+      "line": 22,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "string text=QSMC_Dashboard::Render(snapshot);string narrative=snapshot.narrative;"
+    },
+    {
+      "file": "Scripts/QSMC/Test_ArithmeticApiTransactions.mq5",
+      "line": 23,
+      "kind": "active_mql",
+      "category": "publication_assignments",
+      "text": "context.valid=true;double negative=-1;context.volume_profile.poc=MathSqrt(negative);"
+    },
+    {
+      "file": "Scripts/QSMC/Test_ArithmeticApiTransactions.mq5",
+      "line": 24,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "SafetyAssert(!QSMC_Analysis::Build(engine,mtf,context,r,41,14,p,\"SAFETY\",5,.01,snapshot,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_READY)&&snapshot.narrative==narrative&&QSMC_Dashboard::Render(snapshot)==text,\"invalid context cannot partially publish\");"
+    },
+    {
+      "file": "Scripts/QSMC/Test_ArithmeticApiTransactions.mq5",
+      "line": 25,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "ZeroMemory(context);SafetyAssert(QSMC_Analysis::Build(engine,mtf,context,r,41,14,p,\"SAFETY\",5,.01,snapshot,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_UNAVAILABLE),\"corrected publication retry\");"
+    },
+    {
+      "file": "docs/QSMC_v1.80_API_Blocker_Independent_Verification.md",
+      "line": 85,
+      "kind": "documentation",
+      "category": "publication_calls",
+      "text": "3. Pass that retained payload to direct `QSMC_Analysis::Build` and to `QSMC_Dashboard::Build(engine, mtf, v170, ...)`."
+    },
+    {
+      "file": "docs/QSMC_v1.80_Outcome_Aware_Publication_Repair.md",
+      "line": 12,
+      "kind": "documentation",
+      "category": "publication_calls",
+      "text": "QSMC_Analysis::Build(engine, mtf, v170, tail, n, atr_period, params,"
+    },
+    {
+      "file": "docs/QSMC_v1.80_Outcome_Aware_Publication_Repair.md",
+      "line": 15,
+      "kind": "documentation",
+      "category": "publication_calls",
+      "text": "QSMC_Dashboard::Build(engine, mtf, v170, tail, n, atr_period, view,"
+    },
+    {
+      "file": "docs/QSMC_v1.80_Outcome_Aware_Publication_Repair.md",
+      "line": 54,
+      "kind": "documentation",
+      "category": "publication_calls",
+      "text": "QSMC_Analysis::Build(..., mtf_outcome, v170_outcome)"
+    },
+    {
+      "file": "docs/QSMC_v1.80_Outcome_Aware_Publication_Repair.md",
+      "line": 64,
+      "kind": "documentation",
+      "category": "publication_calls",
+      "text": "         \u251c\u2500 QSMC_Narrative::Build(snapshot): shared facts/outcome validator"
+    },
+    {
+      "file": "docs/QSMC_v1.80_Outcome_Aware_Publication_Repair.md",
+      "line": 66,
+      "kind": "documentation",
+      "category": "publication_calls",
+      "text": "         \u2514\u2500 QSMC_Dashboard::Build(snapshot, view)"
+    },
+    {
+      "file": "docs/QSMC_v1.80_Outcome_Aware_Publication_Repair.md",
+      "line": 71,
+      "kind": "documentation",
+      "category": "publication_calls",
+      "text": "         \u2514\u2500 QSMC_Dashboard::TryRender(snapshot, text)"
+    },
+    {
+      "file": "docs/QSMC_v1.80_Outcome_Aware_Publication_Repair.md",
+      "line": 75,
+      "kind": "documentation",
+      "category": "publication_calls",
+      "text": "QSMC_Dashboard::Build(engine,...,outcomes)"
+    },
+    {
+      "file": "docs/QSMC_v1.80_Review.md",
+      "line": 86,
+      "kind": "documentation",
+      "category": "terminal_publication",
+      "text": "Global objects are constructed before OnInit; OnInit sets ChartID/microsecond prefix, validates only two drawing counts, and binds Dummy DRAW_NONE buffer. Engine owns bounded registries, Integrity tail96; no new/delete, indicator handles, timers, trade resources or files are created in the productio"
+    },
+    {
+      "file": "tools/audit/evidence/explicit_context_outcomes.json",
+      "line": 108,
+      "kind": "historical_evidence",
+      "category": "publication_calls",
+      "text": "      \"stderr\": \"test_acquisition_absence_bad_data_and_resource_error_have_distinct_outcomes (test_context_outcomes.ContextOutcomes.test_acquisition_absence_bad_data_and_resource_error_have_distinct_outcomes) ... FAIL\\ntest_explicit_ready_unavailable_rejected_and_neutral_votes (test_context_outcomes"
+    },
+    {
+      "file": "tools/audit/evidence/explicit_context_outcomes.json",
+      "line": 108,
+      "kind": "historical_evidence",
+      "category": "publication_assignments",
+      "text": "      \"stderr\": \"test_acquisition_absence_bad_data_and_resource_error_have_distinct_outcomes (test_context_outcomes.ContextOutcomes.test_acquisition_absence_bad_data_and_resource_error_have_distinct_outcomes) ... FAIL\\ntest_explicit_ready_unavailable_rejected_and_neutral_votes (test_context_outcomes"
+    },
+    {
+      "file": "tools/audit/evidence/independent_api_verification/available_base_checks.json",
+      "line": 20,
+      "kind": "historical_evidence",
+      "category": "publication_calls",
+      "text": "  \"stderr\": \"test_bias_allocation_rejection_preserves_every_field_and_same_time_retry (test_v170_small_allocations.V170SmallAllocations.test_bias_allocation_rejection_preserves_every_field_and_same_time_retry) ... FAIL\\ntest_weight_allocation_rejection_preserves_every_field_and_same_time_retry (test"
+    },
+    {
+      "file": "tools/audit/evidence/independent_api_verification/available_base_checks.json",
+      "line": 20,
+      "kind": "historical_evidence",
+      "category": "publication_assignments",
+      "text": "  \"stderr\": \"test_bias_allocation_rejection_preserves_every_field_and_same_time_retry (test_v170_small_allocations.V170SmallAllocations.test_bias_allocation_rejection_preserves_every_field_and_same_time_retry) ... FAIL\\ntest_weight_allocation_rejection_preserves_every_field_and_same_time_retry (test"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_Analysis.mqh.txt",
+      "line": 16,
+      "kind": "historical_evidence",
+      "category": "publication_assignments",
+      "text": "o.published=false;o.valid=false;"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_Analysis.mqh.txt",
+      "line": 30,
+      "kind": "historical_evidence",
+      "category": "publication_assignments",
+      "text": "o.mtf_ready=mtf.d1.ready&&mtf.h4.ready&&mtf.h1.ready&&mtf.m15.ready&&mtf.m5.ready;"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_Analysis.mqh.txt",
+      "line": 34,
+      "kind": "historical_evidence",
+      "category": "publication_assignments",
+      "text": "o.contrib_structure=2*(int)o.structure_bias;o.contrib_zone=(int)o.zone_bias;o.contrib_liquidity=(int)o.liquidity_bias;o.contrib_htf=(int)mtf.bias;"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_Analysis.mqh.txt",
+      "line": 47,
+      "kind": "historical_evidence",
+      "category": "publication_assignments",
+      "text": "o.context_ready=v170.valid;ZeroMemory(o.sessions);ZeroMemory(o.volume_profile);"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_Analysis.mqh.txt",
+      "line": 50,
+      "kind": "historical_evidence",
+      "category": "publication_assignments",
+      "text": "o.context_pending=!o.context_ready||!o.mtf_ready||(o.peer_requested&&!o.peer_ready);"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_Analysis.mqh.txt",
+      "line": 60,
+      "kind": "historical_evidence",
+      "category": "publication_assignments",
+      "text": "o.valid=true;if(!QSMC_ValidSnapshotFacts(o)||!QSMC_TX_ALLOW(\"snapshot_constructed\"))return false;"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_Analysis.mqh.txt",
+      "line": 61,
+      "kind": "historical_evidence",
+      "category": "publication_calls",
+      "text": "o.narrative=QSMC_Narrative::Build(o);if(StringLen(o.narrative)==0)return false;"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_Analysis.mqh.txt",
+      "line": 62,
+      "kind": "historical_evidence",
+      "category": "publication_assignments",
+      "text": "o.published=true;result=o;return true;"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_AnalysisSnapshot.mqh.txt",
+      "line": 89,
+      "kind": "historical_evidence",
+      "category": "publication_assignments",
+      "text": "o.schema_version=1;o.evaluation_id=\"\";o.published=false;o.valid=false;"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_AnalysisSnapshot.mqh.txt",
+      "line": 93,
+      "kind": "historical_evidence",
+      "category": "publication_assignments",
+      "text": "o.mtf_ready=false;o.peer_requested=false;o.peer_ready=false;o.context_pending=true;"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_AnalysisSnapshot.mqh.txt",
+      "line": 94,
+      "kind": "historical_evidence",
+      "category": "publication_assignments",
+      "text": "o.atr=0;o.atr_ready=false;o.context_ready=false;o.unavailable_reason=\"not evaluated\";"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_AnalysisSnapshot.mqh.txt",
+      "line": 97,
+      "kind": "historical_evidence",
+      "category": "publication_assignments",
+      "text": "o.contrib_structure=0;o.contrib_zone=0;o.contrib_liquidity=0;o.contrib_htf=0;o.confirmed_trigger_score=0;"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_SvpDashboard.mqh.txt",
+      "line": 89,
+      "kind": "historical_evidence",
+      "category": "publication_assignments",
+      "text": "o.higher_tf=(int)snapshot.mtf.bias;"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_SvpDashboard.mqh.txt",
+      "line": 98,
+      "kind": "historical_evidence",
+      "category": "publication_assignments",
+      "text": "o.contrib_htf=snapshot.contrib_htf;"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_SvpDashboard.mqh.txt",
+      "line": 169,
+      "kind": "historical_evidence",
+      "category": "publication_calls",
+      "text": "if(!QSMC_Analysis::Build(engine,mtf,v170,tail,tail_n,atr_period,p,_Symbol,_Digits,_Point,snapshot))return false;"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_SvpV170.mqh.txt",
+      "line": 113,
+      "kind": "historical_evidence",
+      "category": "publication_calls",
+      "text": "o.narrative=QSMC_Narrative::Build(o.confluence.bias,QSMC_EVENT_NONE,false,false,o.regime==QSMC_REGIME_EXPANSION);"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_SvpV170.mqh.txt",
+      "line": 115,
+      "kind": "historical_evidence",
+      "category": "publication_assignments",
+      "text": "o.valid=true;result=o;return QSMC_CONTEXT_READY;"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Indicators/QSMC_SmcVpEngine.mq5.txt",
+      "line": 62,
+      "kind": "historical_evidence",
+      "category": "terminal_publication",
+      "text": "void OnDeinit(const int reason){ChartObjects.Clear();Comment(\"\");ChartRedraw(0);}"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Indicators/QSMC_SmcVpEngine.mq5.txt",
+      "line": 114,
+      "kind": "historical_evidence",
+      "category": "publication_calls",
+      "text": "if(QSMC_MTF::Evaluate5Outcome(tf_d1,n1,tf_h4,n4,tf_h1,nh,tf_m15,nm15,tf_m5,nm5,SwingLeft,SwingRight,PendingMTF)==QSMC_CONTEXT_REJECTED)return prev_calculated;"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Indicators/QSMC_SmcVpEngine.mq5.txt",
+      "line": 131,
+      "kind": "historical_evidence",
+      "category": "publication_calls",
+      "text": "if(peer_n>0)context_outcome=QSMC_V170::EvaluateOutcome(tail,peer_tail,tail_count,peer_n,ATRPeriod,Working.StructureBias(),Working.ZoneBias(),Working.LiquidityBias(),PendingV170);"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Indicators/QSMC_SmcVpEngine.mq5.txt",
+      "line": 132,
+      "kind": "historical_evidence",
+      "category": "publication_calls",
+      "text": "else context_outcome=QSMC_V170::EvaluateOutcome(tail,NoPeerRates,tail_count,0,ATRPeriod,Working.StructureBias(),Working.ZoneBias(),Working.LiquidityBias(),PendingV170);"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Indicators/QSMC_SmcVpEngine.mq5.txt",
+      "line": 138,
+      "kind": "historical_evidence",
+      "category": "publication_calls",
+      "text": "if(QSMC_Analysis::Build(Working,PendingMTF,PendingV170,tail,tail_count,ATRPeriod,p,_Symbol,_Digits,_Point,analysis)&&QSMC_Dashboard::Build(analysis,validated_view)){"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Indicators/QSMC_SmcVpEngine.mq5.txt",
+      "line": 140,
+      "kind": "historical_evidence",
+      "category": "publication_calls",
+      "text": "string dashboard_text=\"\";if(!QSMC_Dashboard::TryRender(analysis,dashboard_text))return prev_calculated;"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Indicators/QSMC_SmcVpEngine.mq5.txt",
+      "line": 149,
+      "kind": "historical_evidence",
+      "category": "terminal_publication",
+      "text": "Comment(dashboard_text);"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/before/Indicators/QSMC_SmcVpEngine.mq5.txt",
+      "line": 151,
+      "kind": "historical_evidence",
+      "category": "terminal_publication",
+      "text": "Alert(\"QSMC analytical scenario changed: \",QSMC_Dashboard::OutputText((int)analysis.decision.output));"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/first_full.json",
+      "line": 17,
+      "kind": "historical_evidence",
+      "category": "publication_calls",
+      "text": "    \"stderr\": \"test_aoi_invalid_geometry_overflow_and_nan_do_not_mutate_then_retry (test_aoi_confluence_arithmetic.AuxiliaryArithmetic.test_aoi_invalid_geometry_overflow_and_nan_do_not_mutate_then_retry) ... ok\\ntest_array_bounds_precede_all_indexing (test_aoi_confluence_arithmetic.AuxiliaryArithmet"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/first_full.json",
+      "line": 17,
+      "kind": "historical_evidence",
+      "category": "terminal_publication",
+      "text": "    \"stderr\": \"test_aoi_invalid_geometry_overflow_and_nan_do_not_mutate_then_retry (test_aoi_confluence_arithmetic.AuxiliaryArithmetic.test_aoi_invalid_geometry_overflow_and_nan_do_not_mutate_then_retry) ... ok\\ntest_array_bounds_precede_all_indexing (test_aoi_confluence_arithmetic.AuxiliaryArithmet"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/new_adversarial_first.json",
+      "line": 16,
+      "kind": "historical_evidence",
+      "category": "publication_calls",
+      "text": "  \"stderr\": \"test_all_outcome_pairs_unknown_casts_and_invalid_ready_payloads_fail_closed (test_outcome_publication_contract.OutcomePublicationContract.test_all_outcome_pairs_unknown_casts_and_invalid_ready_payloads_fail_closed) ... FAIL\\ntest_legacy_publication_is_ineligible_even_with_valid_payload_"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/new_adversarial_first.json",
+      "line": 16,
+      "kind": "historical_evidence",
+      "category": "terminal_publication",
+      "text": "  \"stderr\": \"test_all_outcome_pairs_unknown_casts_and_invalid_ready_payloads_fail_closed (test_outcome_publication_contract.OutcomePublicationContract.test_all_outcome_pairs_unknown_casts_and_invalid_ready_payloads_fail_closed) ... FAIL\\ntest_legacy_publication_is_ineligible_even_with_valid_payload_"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/repair.patch.json",
+      "line": 3,
+      "kind": "historical_evidence",
+      "category": "publication_calls",
+      "text": "  \"diff\": \"diff --git a/Include/QSMC/QSMC_Analysis.mqh b/Include/QSMC/QSMC_Analysis.mqh\\nindex fb95be1..455ff80 100644\\n--- a/Include/QSMC/QSMC_Analysis.mqh\\n+++ b/Include/QSMC/QSMC_Analysis.mqh\\n@@ -10,13 +10,25 @@ namespace QSMC_Analysis {\\n // The MTF aggregate retains its existing neutral-absten"
+    },
+    {
+      "file": "tools/audit/evidence/outcome_publication_repair/repair.patch.json",
+      "line": 3,
+      "kind": "historical_evidence",
+      "category": "publication_assignments",
+      "text": "  \"diff\": \"diff --git a/Include/QSMC/QSMC_Analysis.mqh b/Include/QSMC/QSMC_Analysis.mqh\\nindex fb95be1..455ff80 100644\\n--- a/Include/QSMC/QSMC_Analysis.mqh\\n+++ b/Include/QSMC/QSMC_Analysis.mqh\\n@@ -10,13 +10,25 @@ namespace QSMC_Analysis {\\n // The MTF aggregate retains its existing neutral-absten"
+    },
+    {
+      "file": "tools/audit/evidence/v170_small_allocations.json",
+      "line": 108,
+      "kind": "historical_evidence",
+      "category": "publication_calls",
+      "text": "      \"stderr\": \"test_bias_allocation_rejection_preserves_every_field_and_same_time_retry (test_v170_small_allocations.V170SmallAllocations.test_bias_allocation_rejection_preserves_every_field_and_same_time_retry) ... FAIL\\ntest_weight_allocation_rejection_preserves_every_field_and_same_time_retry ("
+    },
+    {
+      "file": "tools/audit/evidence/v170_small_allocations.json",
+      "line": 108,
+      "kind": "historical_evidence",
+      "category": "publication_assignments",
+      "text": "      \"stderr\": \"test_bias_allocation_rejection_preserves_every_field_and_same_time_retry (test_v170_small_allocations.V170SmallAllocations.test_bias_allocation_rejection_preserves_every_field_and_same_time_retry) ... FAIL\\ntest_weight_allocation_rejection_preserves_every_field_and_same_time_retry ("
+    },
+    {
+      "file": "tools/audit/mql_shell_stubs.hpp",
+      "line": 30,
+      "kind": "audit_tooling_or_data",
+      "category": "terminal_publication",
+      "text": "template<class... A> void Alert(A...){mock_alerts++;}"
+    },
+    {
+      "file": "tools/audit/mql_shell_stubs.hpp",
+      "line": 31,
+      "kind": "audit_tooling_or_data",
+      "category": "terminal_publication",
+      "text": "void Comment(const string &s){mock_comment=s;}"
+    },
+    {
+      "file": "tools/audit/phase2_results.json",
+      "line": 57,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "      \"stderr\": \"test_empty_missing_context_and_failed_build_do_not_publish_stale_values (test_phase2_source.SnapshotAuthority.test_empty_missing_context_and_failed_build_do_not_publish_stale_values) ... ERROR\\ntest_registry_uses_shared_evaluation_price_and_rejects_published_mutation (test_phase2_so"
+    },
+    {
+      "file": "tools/audit/phase2_results.json",
+      "line": 3013,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_assignments",
+      "text": "          \"stderr\": \"test_auction_invalid_then_same_time_repair (test_diagnostic_detector_api.DiagnosticDetectorPreflight.test_auction_invalid_then_same_time_repair) ... FAIL\\ntest_context_invalid_then_same_time_repair (test_diagnostic_detector_api.DiagnosticDetectorPreflight.test_context_invalid_th"
+    },
+    {
+      "file": "tools/audit/phase2_results.json",
+      "line": 4876,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "            \"stderr\": \"test_aoi_invalid_geometry_overflow_and_nan_do_not_mutate_then_retry (test_aoi_confluence_arithmetic.AuxiliaryArithmetic.test_aoi_invalid_geometry_overflow_and_nan_do_not_mutate_then_retry) ... ok\\ntest_array_bounds_precede_all_indexing (test_aoi_confluence_arithmetic.Auxiliary"
+    },
+    {
+      "file": "tools/audit/phase2_results.json",
+      "line": 4876,
+      "kind": "audit_tooling_or_data",
+      "category": "terminal_publication",
+      "text": "            \"stderr\": \"test_aoi_invalid_geometry_overflow_and_nan_do_not_mutate_then_retry (test_aoi_confluence_arithmetic.AuxiliaryArithmetic.test_aoi_invalid_geometry_overflow_and_nan_do_not_mutate_then_retry) ... ok\\ntest_array_bounds_precede_all_indexing (test_aoi_confluence_arithmetic.Auxiliary"
+    },
+    {
+      "file": "tools/audit/phase2_results.json",
+      "line": 8299,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "          \"stderr\": \"test_bias_allocation_rejection_preserves_every_field_and_same_time_retry (test_v170_small_allocations.V170SmallAllocations.test_bias_allocation_rejection_preserves_every_field_and_same_time_retry) ... FAIL\\ntest_weight_allocation_rejection_preserves_every_field_and_same_time_ret"
+    },
+    {
+      "file": "tools/audit/phase2_results.json",
+      "line": 8299,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_assignments",
+      "text": "          \"stderr\": \"test_bias_allocation_rejection_preserves_every_field_and_same_time_retry (test_v170_small_allocations.V170SmallAllocations.test_bias_allocation_rejection_preserves_every_field_and_same_time_retry) ... FAIL\\ntest_weight_allocation_rejection_preserves_every_field_and_same_time_ret"
+    },
+    {
+      "file": "tools/audit/phase2_results.json",
+      "line": 8567,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "          \"stderr\": \"test_acquisition_absence_bad_data_and_resource_error_have_distinct_outcomes (test_context_outcomes.ContextOutcomes.test_acquisition_absence_bad_data_and_resource_error_have_distinct_outcomes) ... FAIL\\ntest_explicit_ready_unavailable_rejected_and_neutral_votes (test_context_outc"
+    },
+    {
+      "file": "tools/audit/phase2_results.json",
+      "line": 8567,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_assignments",
+      "text": "          \"stderr\": \"test_acquisition_absence_bad_data_and_resource_error_have_distinct_outcomes (test_context_outcomes.ContextOutcomes.test_acquisition_absence_bad_data_and_resource_error_have_distinct_outcomes) ... FAIL\\ntest_explicit_ready_unavailable_rejected_and_neutral_votes (test_context_outc"
+    },
+    {
+      "file": "tools/audit/review.json",
+      "line": 7314,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "        \"text\": \"if(peer_n>0)QSMC_V170::Evaluate(tail,peer_tail,tail_count,peer_n,ATRPeriod,Engine.StructureBias(),Engine.ZoneBias(),Engine.LiquidityBias(),LatestV170);\""
+    },
+    {
+      "file": "tools/audit/review.json",
+      "line": 7318,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "        \"text\": \"else QSMC_V170::Evaluate(tail,NoPeerRates,tail_count,0,ATRPeriod,Engine.StructureBias(),Engine.ZoneBias(),Engine.LiquidityBias(),LatestV170);\""
+    },
+    {
+      "file": "tools/audit/review.json",
+      "line": 7326,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "        \"text\": \"if(QSMC_Dashboard::Build(Engine,LatestMTF,LatestV170,tail,tail_count,ATRPeriod,dsh)){\""
+    },
+    {
+      "file": "tools/audit/review.json",
+      "line": 7368,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "        \"text\": \"if(peer_n>0)QSMC_V170::Evaluate(tail,peer_tail,tail_count,peer_n,ATRPeriod,Engine.StructureBias(),Engine.ZoneBias(),Engine.LiquidityBias(),LatestV170);\""
+    },
+    {
+      "file": "tools/audit/review.json",
+      "line": 7372,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "        \"text\": \"else QSMC_V170::Evaluate(tail,NoPeerRates,tail_count,0,ATRPeriod,Engine.StructureBias(),Engine.ZoneBias(),Engine.LiquidityBias(),LatestV170);\""
+    },
+    {
+      "file": "tools/audit/review.json",
+      "line": 7376,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "        \"text\": \"if(QSMC_Dashboard::Build(Engine,LatestMTF,LatestV170,tail,tail_count,ATRPeriod,dsh)){\""
+    },
+    {
+      "file": "tools/audit/review.json",
+      "line": 7396,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "        \"text\": \"QSMC_MTF::Evaluate5(tf_d1,n1,tf_h4,n4,tf_h1,nh,tf_m15,nm15,tf_m5,nm5,SwingLeft,SwingRight,LatestMTF);\""
+    },
+    {
+      "file": "tools/audit/review.json",
+      "line": 7404,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "        \"text\": \"if(QSMC_Dashboard::Build(Engine,LatestMTF,LatestV170,tail,tail_count,ATRPeriod,dsh)){\""
+    },
+    {
+      "file": "tools/audit/review.json",
+      "line": 7438,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "        \"text\": \"else QSMC_V170::Evaluate(tail,NoPeerRates,tail_count,0,ATRPeriod,Engine.StructureBias(),Engine.ZoneBias(),Engine.LiquidityBias(),LatestV170);\""
+    },
+    {
+      "file": "tools/audit/review.json",
+      "line": 7458,
+      "kind": "audit_tooling_or_data",
+      "category": "terminal_publication",
+      "text": "        \"text\": \"void OnDeinit(const int reason){ChartObjects.Clear();Comment(\\\"\\\");ChartRedraw(0);}\""
+    },
+    {
+      "file": "tools/audit/review_v180.py",
+      "line": 194,
+      "kind": "audit_tooling_or_data",
+      "category": "terminal_publication",
+      "text": "        [evidence(E,'Comment(QSMC_Dashboard::Render'),evidence(P+'QSMC_SvpDashboard.mqh','string Render')],"
+    },
+    {
+      "file": "tools/audit/review_v180.py",
+      "line": 224,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_assignments",
+      "text": "        [evidence(P+'QSMC_SvpV170.mqh','o.valid=false'),evidence(P+'QSMC_SvpDashboard.mqh','bool Build')],"
+    },
+    {
+      "file": "tools/audit/review_v180.py",
+      "line": 448,
+      "kind": "audit_tooling_or_data",
+      "category": "terminal_publication",
+      "text": "Global objects are constructed before OnInit; OnInit sets ChartID/microsecond prefix, validates only two drawing counts, and binds Dummy DRAW_NONE buffer. Engine owns bounded registries, Integrity tail96; no new/delete, indicator handles, timers, trade resources or files are created in the productio"
+    },
+    {
+      "file": "tools/audit/test_calculation_freshness.py",
+      "line": 48,
+      "kind": "host_tests",
+      "category": "publication_assignments",
+      "text": "int main(){SAnalysisSnapshot s;QSMC_ResetAnalysisSnapshot(s);s.published=true;s.valid=true;s.asof=600;s.history_start=300;s.period_seconds=300;s.pdh=20;s.pdl=5;s.point=.01;s.digits=5;s.available_at=900;s.price=10;s.bar.time=600;s.bar.open=s.bar.close=10;s.bar.high=11;s.bar.low=9;s.previous=s.bar;s.p"
+    },
+    {
+      "file": "tools/audit/test_context_evaluation_transactions.py",
+      "line": 26,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool Eval(const std::vector<MqlRates> &r,const std::vector<MqlRates> &peer,QSMC_V170Snapshot &out){return QSMC_V170::Evaluate(r,peer,r.size(),peer.size(),14,QSMC_BIAS_BULL,QSMC_BIAS_BULL,QSMC_BIAS_NEUTRAL,out);}"
+    },
+    {
+      "file": "tools/audit/test_context_evaluation_transactions.py",
+      "line": 39,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&!QSMC_V170::Evaluate(r,peer,60,0,0,QSMC_BIAS_BULL,QSMC_BIAS_BULL,QSMC_BIAS_NEUTRAL,o)&&Sig(o)==before;"
+    },
+    {
+      "file": "tools/audit/test_context_evaluation_transactions.py",
+      "line": 40,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&!QSMC_V170::Evaluate(r,peer,60,0,14,(QSMC_Bias)99,QSMC_BIAS_BULL,QSMC_BIAS_NEUTRAL,o)&&Sig(o)==before;"
+    },
+    {
+      "file": "tools/audit/test_context_outcomes.py",
+      "line": 41,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "QSMC_ContextOutcome Outcome(const std::vector<MqlRates> &r,const std::vector<MqlRates> &peer,QSMC_V170Snapshot &out){return QSMC_V170::EvaluateOutcome(r,peer,r.size(),peer.size(),14,QSMC_BIAS_NEUTRAL,QSMC_BIAS_NEUTRAL,QSMC_BIAS_NEUTRAL,out);}"
+    },
+    {
+      "file": "tools/audit/test_decision_policy.py",
+      "line": 89,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool ready=QSMC_MTF::Aggregate(o);std::cout<<ready<<\" \"<<o.bias<<\" \"<<o.conflict<<\"\\n\";"
+    },
+    {
+      "file": "tools/audit/test_decision_policy.py",
+      "line": 91,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ready=QSMC_MTF::Aggregate(o);std::cout<<ready<<\" \"<<o.bias<<\" \"<<o.conflict<<\"\\n\";"
+    },
+    {
+      "file": "tools/audit/test_decision_policy.py",
+      "line": 93,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ready=QSMC_MTF::Aggregate(o);std::cout<<ready<<\" \"<<o.bias<<\" \"<<o.conflict<<\"\\n\";"
+    },
+    {
+      "file": "tools/audit/test_decision_policy.py",
+      "line": 95,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ready=QSMC_MTF::Aggregate(o);std::cout<<ready<<\" \"<<o.bias<<\" \"<<o.conflict<<\"\\n\";"
+    },
+    {
+      "file": "tools/audit/test_distance_references.py",
+      "line": 24,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "SAnalysisSnapshot s;QSMC_ResetAnalysisSnapshot(s);QSMC_Analysis::Build(e,mtf,v,bars,40,14,p,\"TEST\",5,.01,s,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_UNAVAILABLE);"
+    },
+    {
+      "file": "tools/audit/test_distance_references.py",
+      "line": 27,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "QSMC_DashboardSnapshot view;QSMC_Dashboard::Build(s,view);"
+    },
+    {
+      "file": "tools/audit/test_distance_references.py",
+      "line": 36,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "SAnalysisSnapshot s;QSMC_ResetAnalysisSnapshot(s);QSMC_Analysis::Build(e,mtf,v,bars,40,14,p,\"TEST\",5,.01,s,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_UNAVAILABLE);"
+    },
+    {
+      "file": "tools/audit/test_distance_references.py",
+      "line": 37,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "QSMC_DashboardSnapshot view;QSMC_Dashboard::Build(s,view);"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 13,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool Construct(SAnalysisSnapshot &s,QSMC_ContextOutcome m,QSMC_ContextOutcome v){QSMC_EngineParams p;QSMC_InputEngineParams(p);return QSMC_Analysis::Build(Engine,LatestMTF,LatestV170,mock_rates,160,14,p,_Symbol,5,.01,s,m,v);}"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 26,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "auto original=SnapshotSig(snapshot);string display=QSMC_Dashboard::Render(snapshot);auto time=snapshot.asof;int accepted=0,expected=0;"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 28,
+      "kind": "host_tests",
+      "category": "outcome_casts",
+      "text": "auto m=(QSMC_ContextOutcome)(input==0?next:1),v=(QSMC_ContextOutcome)(input==1?next:1);"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 31,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "else{expected++;ok=ok&&eligible&&snapshot.asof==time&&QSMC_Dashboard::TryRender(snapshot,display);"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 48,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "auto rejected_v=QSMC_V170::EvaluateOutcome(mock_rates,no_peer,160,0,0,Engine.StructureBias(),Engine.ZoneBias(),Engine.LiquidityBias(),v);"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 49,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "auto bad=mock_rates;bad[159].spread=-1;auto rejected_m=QSMC_MTF::EvaluateOutcome(bad,160,bad,160,bad,160,3,3,m);"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 51,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "SAnalysisSnapshot s;QSMC_ResetAnalysisSnapshot(s);ok=ok&&!QSMC_Analysis::Build(Engine,m,v,mock_rates,160,14,p,_Symbol,5,.01,s,rejected_m,rejected_v)&&!s.published;"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 53,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "auto absent_v=QSMC_V170::EvaluateOutcome(mock_rates,no_peer,5,0,14,Engine.StructureBias(),Engine.ZoneBias(),Engine.LiquidityBias(),v);"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 54,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "auto absent_m=QSMC_MTF::EvaluateOutcome(none,0,none,0,none,0,3,3,m);"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 56,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&QSMC_Analysis::Build(Engine,m,v,mock_rates,160,14,p,_Symbol,5,.01,s,absent_m,absent_v)&&s.published&&!s.context_ready&&!s.mtf_ready&&s.contrib_htf==0;"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 57,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "auto ready_v=QSMC_V170::EvaluateOutcome(mock_rates,no_peer,160,0,14,Engine.StructureBias(),Engine.ZoneBias(),Engine.LiquidityBias(),v);"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 58,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "auto ready_m=QSMC_MTF::EvaluateOutcome(mock_rates,160,mock_rates,160,mock_rates,160,3,3,m);"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 59,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&ready_v==QSMC_CONTEXT_READY&&ready_m==QSMC_CONTEXT_READY&&QSMC_Analysis::Build(Engine,m,v,mock_rates,160,14,p,_Symbol,5,.01,s,ready_m,ready_v)&&s.context_ready&&s.mtf.h1.ready;"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 81,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool ok=Construct(s,QSMC_CONTEXT_READY,QSMC_CONTEXT_READY)&&QSMC_Dashboard::Build(s,view);auto original=SnapshotSig(s),old_view=DashboardSig(view);"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 83,
+      "kind": "host_tests",
+      "category": "outcome_casts",
+      "text": "auto status=(QSMC_ContextOutcome)code;"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 85,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&!QSMC_Dashboard::Build(Engine,LatestMTF,LatestV170,mock_rates,160,14,view,QSMC_CONTEXT_READY,status)&&DashboardSig(view)==old_view;"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 86,
+      "kind": "host_tests",
+      "category": "publication_assignments",
+      "text": "auto bad=s;bad.v170_outcome=status;string text=\"preserved display\";"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 87,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&!QSMC_Dashboard::TryRender(bad,text)&&text==\"preserved display\"&&QSMC_Dashboard::Render(bad)==\"QSMC: analysis unavailable\";"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 88,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "auto raw=view;raw.mtf_outcome=status;ok=ok&&!QSMC_Dashboard::ValidView(raw)&&QSMC_Dashboard::Render(raw)==\"QSMC: analysis unavailable\";"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 88,
+      "kind": "host_tests",
+      "category": "publication_assignments",
+      "text": "auto raw=view;raw.mtf_outcome=status;ok=ok&&!QSMC_Dashboard::ValidView(raw)&&QSMC_Dashboard::Render(raw)==\"QSMC: analysis unavailable\";"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 90,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&!QSMC_Analysis::Build(Engine,LatestMTF,LatestV170,mock_rates,160,14,p,_Symbol,5,.01,s)&&SnapshotSig(s)==original;"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 91,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&!QSMC_Dashboard::Build(Engine,LatestMTF,LatestV170,mock_rates,160,14,view)&&DashboardSig(view)==old_view;"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 100,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "auto ready=QSMC_MTF::Evaluate5Outcome(stair,120,stair,120,stair,120,stair,120,stair,120,3,3,bull);"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 102,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "setup=setup&&QSMC_Dashboard::Build(Engine,bull,LatestV170,mock_rates,160,14,prior,ready,QSMC_CONTEXT_READY);"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 103,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "setup=setup&&QSMC_Dashboard::Build(Engine,bull,LatestV170,mock_rates,160,14,current,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_READY)&&current.mtf.asof==0&&current.higher_tf==0&&current.contrib_htf==0;"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 105,
+      "kind": "host_tests",
+      "category": "publication_assignments",
+      "text": "duplicate_bias.higher_tf=prior.higher_tf;duplicate_contribution.contrib_htf=prior.contrib_htf;"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 106,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "std::cout<<setup<<\" \"<<QSMC_Dashboard::ValidView(duplicate_bias)<<\" \"<<(QSMC_Dashboard::Render(duplicate_bias)!=\"QSMC: analysis unavailable\")<<\" \"<<QSMC_Dashboard::ValidView(duplicate_contribution)<<\" \"<<(QSMC_Dashboard::Render(duplicate_contribution)!=\"QSMC: analysis unavailable\")<<\"\\n\";}"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 114,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool setup=Construct(s,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_UNAVAILABLE)&&s.context_pending&&QSMC_Dashboard::Build(s,view);auto preserved=DashboardSig(view);"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 115,
+      "kind": "host_tests",
+      "category": "publication_assignments",
+      "text": "auto bad=s;bad.context_pending=false;bad.unavailable_reason=\"\";string display=\"prior committed display\";"
+    },
+    {
+      "file": "tools/audit/test_final_publication_acceptance.py",
+      "line": 116,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool valid=QSMC_ValidSnapshotFacts(bad),accepted=QSMC_Dashboard::Build(bad,view),rendered=QSMC_Dashboard::TryRender(bad,display),narrated=!QSMC_Narrative::Build(bad).empty();"
+    },
+    {
+      "file": "tools/audit/test_independent_api_verification.py",
+      "line": 31,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool rejected=QSMC_V170::EvaluateOutcome(r,peer,60,60,14,QSMC_BIAS_BULL,QSMC_BIAS_BULL,QSMC_BIAS_NEUTRAL,out)==QSMC_CONTEXT_REJECTED;"
+    },
+    {
+      "file": "tools/audit/test_independent_api_verification.py",
+      "line": 45,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "int main(){auto r=Rates();QSMC_MTFSnapshot out{};bool ok=QSMC_MTF::Evaluate5(r,60,r,60,r,60,r,60,r,60,3,3,out);auto before=Sig(out);"
+    },
+    {
+      "file": "tools/audit/test_independent_api_verification.py",
+      "line": 48,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&QSMC_MTF::Evaluate5Outcome(a,60,b,60,c,60,d,60,e,60,3,3,out)==QSMC_CONTEXT_REJECTED&&Sig(out)==before;"
+    },
+    {
+      "file": "tools/audit/test_independent_api_verification.py",
+      "line": 49,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&QSMC_MTF::Evaluate5(r,60,r,60,r,60,r,60,r,60,3,3,out)&&Sig(out)==before;}"
+    },
+    {
+      "file": "tools/audit/test_independent_api_verification.py",
+      "line": 59,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool ok=QSMC_MTF::Evaluate5(r,120,r,120,r,120,r,120,r,120,3,3,out)&&out.bias==QSMC_BIAS_BULL;"
+    },
+    {
+      "file": "tools/audit/test_independent_api_verification.py",
+      "line": 60,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&QSMC_MTF::Evaluate5Outcome(absent,0,r,120,absent,0,r,120,absent,0,3,3,out)==QSMC_CONTEXT_READY;"
+    },
+    {
+      "file": "tools/audit/test_independent_api_verification.py",
+      "line": 102,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "fault_kind=2;auto outcome=QSMC_V170::EvaluateOutcome(mock_rates,peer,160,0,14,Engine.StructureBias(),Engine.ZoneBias(),Engine.LiquidityBias(),retained);fault_kind=0;"
+    },
+    {
+      "file": "tools/audit/test_independent_api_verification.py",
+      "line": 104,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool published=QSMC_Analysis::Build(Engine,LatestMTF,retained,mock_rates,160,14,p,_Symbol,5,.01,next);"
+    },
+    {
+      "file": "tools/audit/test_independent_api_verification.py",
+      "line": 105,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "QSMC_DashboardSnapshot view{};bool legacy=QSMC_Dashboard::Build(Engine,LatestMTF,retained,mock_rates,160,14,view);"
+    },
+    {
+      "file": "tools/audit/test_independent_api_verification.py",
+      "line": 114,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "auto outcome=QSMC_MTF::EvaluateOutcome(missing,0,missing,0,missing,0,3,3,retained);"
+    },
+    {
+      "file": "tools/audit/test_independent_api_verification.py",
+      "line": 116,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool published=QSMC_Analysis::Build(Engine,retained,LatestV170,mock_rates,160,14,p,_Symbol,5,.01,next);"
+    },
+    {
+      "file": "tools/audit/test_mtf_acquisition_transactions.py",
+      "line": 36,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "for(int n:std::vector<int>{-1,0,5,61,2147483647}){QSMC_MTF::SetLevel(out,r,n,3,3);ok=ok&&Level(out)==before;}"
+    },
+    {
+      "file": "tools/audit/test_mtf_acquisition_transactions.py",
+      "line": 37,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "r[50].close=INFINITY;QSMC_MTF::SetLevel(out,r,60,3,3);ok=ok&&Level(out)==before;r[50].close=10;"
+    },
+    {
+      "file": "tools/audit/test_mtf_acquisition_transactions.py",
+      "line": 38,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "QSMC_MTF::SetLevel(out,r,60,3,3);ok=ok&&out.ready&&out.asof==r.back().time&&out.bars==60&&out.bias==QSMC_BIAS_NEUTRAL;"
+    },
+    {
+      "file": "tools/audit/test_mtf_acquisition_transactions.py",
+      "line": 45,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "int main(){auto r=Rates(),bad=r;std::vector<MqlRates> empty;QSMC_MTFSnapshot out{};bool ok=QSMC_MTF::Evaluate(r,60,r,60,r,60,3,3,out);auto before=Sig(out);"
+    },
+    {
+      "file": "tools/audit/test_mtf_acquisition_transactions.py",
+      "line": 47,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&!QSMC_MTF::Evaluate(r,60,bad,60,r,60,3,3,out)&&Sig(out)==before;"
+    },
+    {
+      "file": "tools/audit/test_mtf_acquisition_transactions.py",
+      "line": 48,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&!QSMC_MTF::Evaluate5(r,60,r,60,r,60,bad,60,r,60,3,3,out)&&Sig(out)==before;"
+    },
+    {
+      "file": "tools/audit/test_mtf_acquisition_transactions.py",
+      "line": 49,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&!QSMC_MTF::Evaluate(r,60,r,60,r,60,-1,3,out)&&Sig(out)==before;"
+    },
+    {
+      "file": "tools/audit/test_mtf_acquisition_transactions.py",
+      "line": 50,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&!QSMC_MTF::Evaluate(empty,0,empty,0,empty,0,3,3,out)&&Sig(out)==before;"
+    },
+    {
+      "file": "tools/audit/test_mtf_acquisition_transactions.py",
+      "line": 51,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&QSMC_MTF::Evaluate(r,60,r,60,r,60,3,3,out)&&Sig(out)==before;"
+    },
+    {
+      "file": "tools/audit/test_mtf_acquisition_transactions.py",
+      "line": 52,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&QSMC_MTF::Evaluate5(r,60,r,60,r,60,empty,0,empty,0,3,3,out)&&Sig(out)==before;"
+    },
+    {
+      "file": "tools/audit/test_mtf_acquisition_transactions.py",
+      "line": 60,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool ok=!QSMC_MTF::Aggregate(out)&&Sig(out)==before;out.d1.ready=true;out.d1.bias=QSMC_BIAS_NEUTRAL;"
+    },
+    {
+      "file": "tools/audit/test_mtf_acquisition_transactions.py",
+      "line": 61,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&QSMC_MTF::Aggregate(out)&&out.bias==QSMC_BIAS_NEUTRAL&&!out.conflict;"
+    },
+    {
+      "file": "tools/audit/test_outcome_publication_contract.py",
+      "line": 17,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool Publish(SAnalysisSnapshot &out,QSMC_ContextOutcome m,QSMC_ContextOutcome v){QSMC_EngineParams p;QSMC_InputEngineParams(p);return QSMC_Analysis::Build(Engine,LatestMTF,LatestV170,mock_rates,160,14,p,_Symbol,5,.01,out,m,v);}"
+    },
+    {
+      "file": "tools/audit/test_outcome_publication_contract.py",
+      "line": 18,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool Dashboard(QSMC_DashboardSnapshot &out,QSMC_ContextOutcome m,QSMC_ContextOutcome v){return QSMC_Dashboard::Build(Engine,LatestMTF,LatestV170,mock_rates,160,14,out,m,v);}"
+    },
+    {
+      "file": "tools/audit/test_outcome_publication_contract.py",
+      "line": 55,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "auto snapshot=Snap(s),view=View(d),text=QSMC_Dashboard::Render(s),context=Context(LatestV170),committed=Committed();"
+    },
+    {
+      "file": "tools/audit/test_outcome_publication_contract.py",
+      "line": 58,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&!Dashboard(d,QSMC_CONTEXT_READY,QSMC_CONTEXT_REJECTED)&&View(d)==view&&QSMC_Dashboard::Render(s)==text;"
+    },
+    {
+      "file": "tools/audit/test_outcome_publication_contract.py",
+      "line": 91,
+      "kind": "host_tests",
+      "category": "outcome_casts",
+      "text": "bool a=Publish(s,(QSMC_ContextOutcome)m,(QSMC_ContextOutcome)v),b=Dashboard(d,(QSMC_ContextOutcome)m,(QSMC_ContextOutcome)v);"
+    },
+    {
+      "file": "tools/audit/test_outcome_publication_contract.py",
+      "line": 95,
+      "kind": "host_tests",
+      "category": "publication_assignments",
+      "text": "LatestV170.valid=false;ok=ok&&!Publish(s,QSMC_CONTEXT_READY,QSMC_CONTEXT_READY)&&Snap(s)==before;LatestV170=ctx;"
+    },
+    {
+      "file": "tools/audit/test_outcome_publication_contract.py",
+      "line": 132,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&!QSMC_Dashboard::TryRender(s,text)&&text==\"previous committed display\";audit_failure=\"\";"
+    },
+    {
+      "file": "tools/audit/test_outcome_publication_contract.py",
+      "line": 133,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&Dashboard(d,QSMC_CONTEXT_READY,QSMC_CONTEXT_READY)&&View(d)==view&&QSMC_Dashboard::TryRender(s,text)&&text==QSMC_Dashboard::Render(s)&&Committed()==shell;"
+    },
+    {
+      "file": "tools/audit/test_outcome_publication_contract.py",
+      "line": 140,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool ok=Publish(s,QSMC_CONTEXT_READY,QSMC_CONTEXT_READY)&&QSMC_Dashboard::Build(s,d);auto view=View(d);auto old=QSMC_Dashboard::Render(s);"
+    },
+    {
+      "file": "tools/audit/test_outcome_publication_contract.py",
+      "line": 141,
+      "kind": "host_tests",
+      "category": "publication_assignments",
+      "text": "for(int k=0;k<4;k++){auto bad=s;if(k==0)bad.v170_outcome=QSMC_CONTEXT_REJECTED;if(k==1)bad.mtf_outcome=QSMC_CONTEXT_REJECTED;if(k==2)bad.mtf_outcome=QSMC_CONTEXT_UNAVAILABLE;if(k==3)bad.v170_outcome=QSMC_CONTEXT_UNAVAILABLE;"
+    },
+    {
+      "file": "tools/audit/test_outcome_publication_contract.py",
+      "line": 142,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "string text=\"keep\";ok=ok&&!QSMC_ValidSnapshotFacts(bad)&&!QSMC_Dashboard::Build(bad,d)&&View(d)==view&&!QSMC_Dashboard::TryRender(bad,text)&&text==\"keep\"&&QSMC_Narrative::Build(bad).empty();"
+    },
+    {
+      "file": "tools/audit/test_outcome_publication_contract.py",
+      "line": 145,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "for(int k=0;k<3;k++){auto bad=d;if(k==0)bad.v170_outcome=QSMC_CONTEXT_REJECTED;if(k==1)bad.mtf_outcome=QSMC_CONTEXT_UNAVAILABLE;if(k==2)bad.published=false;ok=ok&&!QSMC_Dashboard::ValidView(bad)&&QSMC_Dashboard::Render(bad).find(\"unavailable\")!=string::npos;}"
+    },
+    {
+      "file": "tools/audit/test_outcome_publication_contract.py",
+      "line": 145,
+      "kind": "host_tests",
+      "category": "publication_assignments",
+      "text": "for(int k=0;k<3;k++){auto bad=d;if(k==0)bad.v170_outcome=QSMC_CONTEXT_REJECTED;if(k==1)bad.mtf_outcome=QSMC_CONTEXT_UNAVAILABLE;if(k==2)bad.published=false;ok=ok&&!QSMC_Dashboard::ValidView(bad)&&QSMC_Dashboard::Render(bad).find(\"unavailable\")!=string::npos;}"
+    },
+    {
+      "file": "tools/audit/test_outcome_publication_contract.py",
+      "line": 146,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&QSMC_Dashboard::Render(s)==old;std::cout<<ok<<\"\\n\";}"
+    },
+    {
+      "file": "tools/audit/test_outcome_publication_contract.py",
+      "line": 153,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "for(int i=0;i<3;i++){ok=ok&&!QSMC_Analysis::Build(Engine,LatestMTF,LatestV170,mock_rates,160,14,p,_Symbol,5,.01,s)&&Snap(s)==before;"
+    },
+    {
+      "file": "tools/audit/test_outcome_publication_contract.py",
+      "line": 154,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&!QSMC_Dashboard::Build(Engine,LatestMTF,LatestV170,mock_rates,160,14,d)&&View(d)==view;}"
+    },
+    {
+      "file": "tools/audit/test_phase2_source.py",
+      "line": 43,
+      "kind": "host_tests",
+      "category": "publication_assignments",
+      "text": "QSMC_MTFSnapshot mtf{};QSMC_V170Snapshot v{};v.valid=true;v.regime=exp?QSMC_REGIME_EXPANSION:QSMC_REGIME_BALANCED;"
+    },
+    {
+      "file": "tools/audit/test_phase2_source.py",
+      "line": 46,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "if(!QSMC_Analysis::Build(e,mtf,v,bars,40,14,p,\"TEST\",5,.01,s,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_READY))return 10;"
+    },
+    {
+      "file": "tools/audit/test_phase2_source.py",
+      "line": 52,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "QSMC_DashboardSnapshot view;if(!QSMC_Dashboard::Build(s,view))return 13;"
+    },
+    {
+      "file": "tools/audit/test_phase2_source.py",
+      "line": 54,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "auto text=QSMC_Dashboard::Render(s);"
+    },
+    {
+      "file": "tools/audit/test_phase2_source.py",
+      "line": 66,
+      "kind": "host_tests",
+      "category": "publication_assignments",
+      "text": "s.published=true;s.bar.time=600;s.bar.low=0;q.Update(s);std::cout<<q.Get(0).state<<\" \"<<q.Get(0).last_update_time<<\"\\n\";}"
+    },
+    {
+      "file": "tools/audit/test_phase2_source.py",
+      "line": 75,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool ok=QSMC_Analysis::Build(e,mtf,v,bars,2,14,p,\"TEST\",5,.01,s,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_UNAVAILABLE);"
+    },
+    {
+      "file": "tools/audit/test_phase2_source.py",
+      "line": 77,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "QSMC_DashboardSnapshot view;QSMC_Dashboard::Build(s,view);"
+    },
+    {
+      "file": "tools/audit/test_phase2_source.py",
+      "line": 79,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=QSMC_Analysis::Build(e,mtf,v,bars,0,14,p,\"TEST\",5,.01,s,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_UNAVAILABLE);"
+    },
+    {
+      "file": "tools/audit/test_phase2_source.py",
+      "line": 81,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "std::cout<<QSMC_Dashboard::Build(s,view)<<\"\\n\";}"
+    },
+    {
+      "file": "tools/audit/test_phase2_source.py",
+      "line": 93,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "QSMC_MTFSnapshot mtf{};mtf.d1.ready=true;mtf.d1.asof=bars.back().time;mtf.d1.bars=2;mtf.d1.bias=(QSMC_Bias)h;QSMC_MTF::Aggregate(mtf);"
+    },
+    {
+      "file": "tools/audit/test_phase2_source.py",
+      "line": 95,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "if(!QSMC_Analysis::Build(e,mtf,v,bars,2,14,p,\"TEST\",5,.01,s,QSMC_CONTEXT_READY,QSMC_CONTEXT_UNAVAILABLE))return 1;"
+    },
+    {
+      "file": "tools/audit/test_phase2_source.py",
+      "line": 96,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "QSMC_DashboardSnapshot view;if(!QSMC_Dashboard::Build(s,view))return 2;"
+    },
+    {
+      "file": "tools/audit/test_phase2_source.py",
+      "line": 105,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "        self.assertEqual(entry.count('QSMC_Analysis::Build('),1)"
+    },
+    {
+      "file": "tools/audit/test_phase2_source.py",
+      "line": 110,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "        self.assertIn('QSMC_Dashboard::TryRender(analysis,dashboard_text)',entry)"
+    },
+    {
+      "file": "tools/audit/test_publication_transactions.py",
+      "line": 14,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "QSMC_Analysis::Build(e,m,v,r,40,14,p,\"TEST\",5,.01,s,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_UNAVAILABLE);auto text=QSMC_Dashboard::Render(s);auto narrative=s.narrative;auto id=s.evaluation_id;"
+    },
+    {
+      "file": "tools/audit/test_publication_transactions.py",
+      "line": 15,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "v.valid=true;v.volume_profile.poc=INFINITY;bool bad=QSMC_Analysis::Build(e,m,v,r,40,14,p,\"TEST\",5,.01,s,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_READY);"
+    },
+    {
+      "file": "tools/audit/test_publication_transactions.py",
+      "line": 15,
+      "kind": "host_tests",
+      "category": "publication_assignments",
+      "text": "v.valid=true;v.volume_profile.poc=INFINITY;bool bad=QSMC_Analysis::Build(e,m,v,r,40,14,p,\"TEST\",5,.01,s,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_READY);"
+    },
+    {
+      "file": "tools/audit/test_publication_transactions.py",
+      "line": 16,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool atomic=!bad&&s.published&&s.evaluation_id==id&&s.narrative==narrative&&QSMC_Dashboard::Render(s)==text;"
+    },
+    {
+      "file": "tools/audit/test_publication_transactions.py",
+      "line": 17,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "v={};bool good=QSMC_Analysis::Build(e,m,v,r,40,14,p,\"TEST\",5,.01,s,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_UNAVAILABLE);"
+    },
+    {
+      "file": "tools/audit/test_publication_transactions.py",
+      "line": 18,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "std::cout<<atomic<<\" \"<<good<<\" \"<<(QSMC_Dashboard::Render(s)==text)<<\"\\n\";}"
+    },
+    {
+      "file": "tools/audit/test_publication_transactions.py",
+      "line": 25,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "QSMC_Analysis::Build(e,m,v,r,40,14,p,\"TEST\",5,.01,s,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_UNAVAILABLE);QSMC_DashboardSnapshot o{};o.price=123;s.price=std::nan(\"\");"
+    },
+    {
+      "file": "tools/audit/test_publication_transactions.py",
+      "line": 26,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool a=!QSMC_Dashboard::Build(s,o)&&o.price==123;bool b=QSMC_Narrative::Build(s).empty();std::cout<<a<<\" \"<<b<<\"\\n\";}"
+    },
+    {
+      "file": "tools/audit/test_publication_transactions.py",
+      "line": 33,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "std::cout<<(!QSMC_Analysis::Build(e,m,v,r,40,14,p,\"TEST\",5,.01,s,QSMC_CONTEXT_READY,QSMC_CONTEXT_UNAVAILABLE)&&!s.published)<<\"\\n\";}"
+    },
+    {
+      "file": "tools/audit/test_raw_data.py",
+      "line": 27,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "std::cout<<QSMC_Analysis::Build(e,mtf,v,bars,40,14,p,\"TEST\",5,.01,s,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_UNAVAILABLE)<<\" \"<<s.valid<<\" \"<<s.published<<\"\\n\";}"
+    },
+    {
+      "file": "tools/audit/test_raw_data.py",
+      "line": 42,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool ok=QSMC_V170::Evaluate(r,peer,40,0,14,QSMC_BIAS_NEUTRAL,QSMC_BIAS_NEUTRAL,QSMC_BIAS_NEUTRAL,o);"
+    },
+    {
+      "file": "tools/audit/test_raw_data.py",
+      "line": 45,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=QSMC_V170::Evaluate(r,peer,2,0,14,QSMC_BIAS_NEUTRAL,QSMC_BIAS_NEUTRAL,QSMC_BIAS_NEUTRAL,o);"
+    },
+    {
+      "file": "tools/audit/test_raw_data.py",
+      "line": 67,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "QSMC_MTF::SetLevel(o,r,100,3,3);std::cout<<o.ready<<\" \"<<o.bias<<\" \"<<o.asof<<\"\\n\";}"
+    },
+    {
+      "file": "tools/audit/test_scalar_auxiliary_safety.py",
+      "line": 16,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "std::cout<<a<<\" \"<<b<<\" \"<<QSMC_Narrative::Build(bad,QSMC_EVENT_BOS,true,true,true).empty()<<\"\\n\";}"
+    },
+    {
+      "file": "tools/audit/test_transaction_fault_matrix.py",
+      "line": 76,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool ok=QSMC_Analysis::Build(Engine,LatestMTF,LatestV170,mock_rates,160,14,p,_Symbol,5,.01,s,QSMC_CONTEXT_READY,QSMC_CONTEXT_READY);auto before=Snap(s);"
+    },
+    {
+      "file": "tools/audit/test_transaction_fault_matrix.py",
+      "line": 78,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool rejected=!QSMC_Analysis::Build(Engine,LatestMTF,LatestV170,mock_rates,160,14,p,_Symbol,5,.01,s,QSMC_CONTEXT_READY,QSMC_CONTEXT_READY);"
+    },
+    {
+      "file": "tools/audit/test_transaction_fault_matrix.py",
+      "line": 79,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "ok=ok&&rejected&&audit_hits>0&&Snap(s)==before;audit_failure=\"\";ok=ok&&QSMC_Analysis::Build(Engine,LatestMTF,LatestV170,mock_rates,160,14,p,_Symbol,5,.01,s,QSMC_CONTEXT_READY,QSMC_CONTEXT_READY)&&Snap(s)==before;}"
+    },
+    {
+      "file": "tools/audit/test_transaction_fault_matrix.py",
+      "line": 80,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "QSMC_DashboardSnapshot view{};ok=ok&&QSMC_Dashboard::Build(s,view);auto old=View(view);audit_failure=\"dashboard_validated\";audit_seen=audit_hits=0;"
+    },
+    {
+      "file": "tools/audit/test_transaction_fault_matrix.py",
+      "line": 81,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool rejected=!QSMC_Dashboard::Build(s,view);ok=ok&&rejected&&audit_hits>0&&View(view)==old;audit_failure=\"\";ok=ok&&QSMC_Dashboard::Build(s,view)&&View(view)==old;"
+    },
+    {
+      "file": "tools/audit/test_transaction_fault_matrix.py",
+      "line": 128,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "        self.assertLess(shell.index('QSMC_Dashboard::TryRender(analysis,dashboard_text)'),shell.index('Engine.CommitFrom(Working)'))"
+    },
+    {
+      "file": "tools/audit/test_view_reuse_safety.py",
+      "line": 11,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "bool a=QSMC_Analysis::Build(e,m,v,r,40,14,p,\"TEST\",5,.01,s,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_UNAVAILABLE)&&s.aoi.found;e.m_zones.Clear();bool b=QSMC_Analysis::Build(e,m,v,r,40,14,p,\"TEST\",5,.01,s,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_UNAVAILABLE);"
+    },
+    {
+      "file": "tools/audit/test_view_reuse_safety.py",
+      "line": 18,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "int main(){auto r=R();CQSMCEngine e;QSMC_EngineParams p;QSMC_DefaultEngineParams(p);QSMC_MTFSnapshot m{};QSMC_V170Snapshot v{};SAnalysisSnapshot s;QSMC_ResetAnalysisSnapshot(s);QSMC_Analysis::Build(e,m,v,r,40,14,p,\"TEST\",5,.01,s,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_UNAVAILABLE);s.aoi.found=true;s.a"
+    },
+    {
+      "file": "tools/audit/test_view_reuse_safety.py",
+      "line": 19,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "QSMC_DashboardSnapshot view{};view.price=123;bool a=!QSMC_Dashboard::Build(s,view)&&view.price==123;view.price=INFINITY;"
+    },
+    {
+      "file": "tools/audit/test_view_reuse_safety.py",
+      "line": 20,
+      "kind": "host_tests",
+      "category": "publication_calls",
+      "text": "std::cout<<a<<\" \"<<(QSMC_Dashboard::Render(view).find(\"unavailable\")!=string::npos)<<\"\\n\";}"
+    },
+    {
+      "file": "tools/audit/test_view_reuse_safety.py",
+      "line": 29,
+      "kind": "host_tests",
+      "category": "publication_assignments",
+      "text": "SAnalysisSnapshot s;QSMC_ResetAnalysisSnapshot(s);s.valid=s.published=true;s.price=std::nan(\"\");bool c=!chart.Render(s,false,0,0)&&mock_objects.size()==1;"
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpDashboard.mqh",
+      "line": 89,
+      "kind": "active_mql",
+      "category": "publication_assignments",
+      "text": "o.published=true;o.mtf_outcome=snapshot.mtf_outcome;o.v170_outcome=snapshot.v170_outcome;"
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpDashboard.mqh",
+      "line": 91,
+      "kind": "active_mql",
+      "category": "publication_assignments",
+      "text": "o.higher_tf=(int)snapshot.mtf.bias;"
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpDashboard.mqh",
+      "line": 100,
+      "kind": "active_mql",
+      "category": "publication_assignments",
+      "text": "o.contrib_htf=snapshot.contrib_htf;"
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpDashboard.mqh",
+      "line": 171,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "if(!QSMC_Analysis::Build(engine,mtf,v170,tail,tail_n,atr_period,p,_Symbol,_Digits,_Point,snapshot,mtf_outcome,v170_outcome))return false;"
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpV170.mqh",
+      "line": 113,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "o.narrative=QSMC_Narrative::Build(o.confluence.bias,QSMC_EVENT_NONE,false,false,o.regime==QSMC_REGIME_EXPANSION);"
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpV170.mqh",
+      "line": 115,
+      "kind": "active_mql",
+      "category": "publication_assignments",
+      "text": "o.valid=true;result=o;return QSMC_CONTEXT_READY;"
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpVolumeProfile.mqh",
+      "line": 21,
+      "kind": "active_mql",
+      "category": "publication_assignments",
+      "text": "next.bins=bins;next.valid=true;o=next;return true;"
+    },
+    {
+      "file": "Indicators/QSMC_SmcVpEngine.mq5",
+      "line": 62,
+      "kind": "active_mql",
+      "category": "terminal_publication",
+      "text": "void OnDeinit(const int reason){ChartObjects.Clear();Comment(\"\");ChartRedraw(0);}"
+    },
+    {
+      "file": "Indicators/QSMC_SmcVpEngine.mq5",
+      "line": 114,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "QSMC_ContextOutcome mtf_outcome=QSMC_MTF::Evaluate5Outcome(tf_d1,n1,tf_h4,n4,tf_h1,nh,tf_m15,nm15,tf_m5,nm5,SwingLeft,SwingRight,PendingMTF);"
+    },
+    {
+      "file": "Indicators/QSMC_SmcVpEngine.mq5",
+      "line": 132,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "if(peer_n>0)context_outcome=QSMC_V170::EvaluateOutcome(tail,peer_tail,tail_count,peer_n,ATRPeriod,Working.StructureBias(),Working.ZoneBias(),Working.LiquidityBias(),PendingV170);"
+    },
+    {
+      "file": "Indicators/QSMC_SmcVpEngine.mq5",
+      "line": 133,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "else context_outcome=QSMC_V170::EvaluateOutcome(tail,NoPeerRates,tail_count,0,ATRPeriod,Working.StructureBias(),Working.ZoneBias(),Working.LiquidityBias(),PendingV170);"
+    },
+    {
+      "file": "Indicators/QSMC_SmcVpEngine.mq5",
+      "line": 139,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "if(QSMC_Analysis::Build(Working,PendingMTF,PendingV170,tail,tail_count,ATRPeriod,p,_Symbol,_Digits,_Point,analysis,mtf_outcome,context_outcome)&&QSMC_Dashboard::Build(analysis,validated_view)){"
+    },
+    {
+      "file": "Indicators/QSMC_SmcVpEngine.mq5",
+      "line": 141,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "string dashboard_text=\"\";if(!QSMC_Dashboard::TryRender(analysis,dashboard_text))return prev_calculated;"
+    },
+    {
+      "file": "Indicators/QSMC_SmcVpEngine.mq5",
+      "line": 150,
+      "kind": "active_mql",
+      "category": "terminal_publication",
+      "text": "Comment(dashboard_text);"
+    },
+    {
+      "file": "Indicators/QSMC_SmcVpEngine.mq5",
+      "line": 152,
+      "kind": "active_mql",
+      "category": "terminal_publication",
+      "text": "Alert(\"QSMC analytical scenario changed: \",QSMC_Dashboard::OutputText((int)analysis.decision.output));"
+    },
+    {
+      "file": "Scripts/QSMC/Benchmark_TreeReview.mq5",
+      "line": 38,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "QSMC_MTFSnapshot mtf;begin=GetMicrosecondCount();QSMC_ContextOutcome mtf_outcome=QSMC_MTF::Evaluate5Outcome(d1,120,h4,120,h1,120,m15,120,m5,120,3,3,mtf);Duration(symbol,\"MTF_evaluate\",begin,600);"
+    },
+    {
+      "file": "Scripts/QSMC/Benchmark_TreeReview.mq5",
+      "line": 41,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "QSMC_V170Snapshot v;begin=GetMicrosecondCount();QSMC_ContextOutcome context_outcome=QSMC_V170::EvaluateOutcome(tail,peer,612,0,14,engine.StructureBias(),engine.ZoneBias(),engine.LiquidityBias(),v);Duration(symbol,\"V170_aggregate\",begin,612);"
+    },
+    {
+      "file": "Scripts/QSMC/Benchmark_TreeReview.mq5",
+      "line": 43,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "QSMC_DashboardSnapshot dashboard;begin=GetMicrosecondCount();bool built=QSMC_Dashboard::Build(engine,mtf,v,tail,612,14,dashboard,mtf_outcome,context_outcome);Duration(symbol,\"dashboard_build\",begin,612);"
+    },
+    {
+      "file": "Scripts/QSMC/Benchmark_TreeReview.mq5",
+      "line": 45,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "begin=GetMicrosecondCount();string text=QSMC_Dashboard::Render(dashboard);Duration(symbol,\"dashboard_render_string_only\",begin,612);"
+    },
+    {
+      "file": "Scripts/QSMC/Test_AdvancedSelfTest.mq5",
+      "line": 9,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "QSMC_V170Snapshot v;MqlRates none[];if(!QSMC_V170::Evaluate(r,none,60,0,14,QSMC_BIAS_BULL,QSMC_BIAS_NEUTRAL,QSMC_BIAS_BEAR,v)||!v.valid)Print(\"FAIL V170 integration\");else Print(\"PASS V170 aggregation\");QSMC_SMTResult smt;if(!QSMC_SMT::Compare(r,peer,5,smt)||!smt.available)Print(\"FAIL aligned SMT\");"
+    },
+    {
+      "file": "Scripts/QSMC/Test_AdvancedSelfTest.mq5",
+      "line": 10,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "QSMC_Zone zones[];ArrayResize(zones,1);zones[0].state=QSMC_ZONE_ACTIVE;zones[0].low=99;zones[0].high=101;zones[0].temporal_strength=1;QSMC_AOIResult aoi;if(!QSMC_AOI::Nearest(zones,1,100,1,aoi))Print(\"FAIL AOI\");if(QSMC_Strong::Score(2,0,true)<=0)Print(\"FAIL strong score\");QSMC_TreeInput ti;ti.struc"
+    },
+    {
+      "file": "Scripts/QSMC/Test_Dashboard.mq5",
+      "line": 36,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "QSMC_MTFSnapshot mtf;QSMC_ContextOutcome mtf_outcome=QSMC_MTF::EvaluateOutcome(r,n,r,n,r,n,3,3,mtf);"
+    },
+    {
+      "file": "Scripts/QSMC/Test_Dashboard.mq5",
+      "line": 39,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "QSMC_ContextOutcome context_outcome=QSMC_V170::EvaluateOutcome(r,noPeer,n,0,14,e1.StructureBias(),e1.ZoneBias(),e1.LiquidityBias(),v170);"
+    },
+    {
+      "file": "Scripts/QSMC/Test_Dashboard.mq5",
+      "line": 41,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "Expect(QSMC_Dashboard::Build(e1,mtf,v170,r,n,14,d,mtf_outcome,context_outcome),\"dashboard_build: Build succeeds on synth(160)\");"
+    },
+    {
+      "file": "Scripts/QSMC/Test_Dashboard.mq5",
+      "line": 42,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "string out=QSMC_Dashboard::Render(d);"
+    },
+    {
+      "file": "Scripts/QSMC/Test_Dashboard.mq5",
+      "line": 142,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "QSMC_Dashboard::Build(e2,mtf,v170,r,n,14,d2,mtf_outcome,context_outcome);"
+    },
+    {
+      "file": "Scripts/QSMC/Test_Dashboard.mq5",
+      "line": 143,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "Expect(StringCompare(out,QSMC_Dashboard::Render(d2))==0,\"dash_determinism: identical renders\");"
+    },
+    {
+      "file": "Scripts/QSMC/Test_MTFContext.mq5",
+      "line": 95,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "QSMC_MTF::Evaluate(bull,120,bull,120,bull,120,3,3,s);"
+    },
+    {
+      "file": "Scripts/QSMC/Test_MTFContext.mq5",
+      "line": 97,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "QSMC_MTF::Evaluate(bull,120,bear,120,bear,120,3,3,s);"
+    },
+    {
+      "file": "Scripts/QSMC/Test_MTFContext.mq5",
+      "line": 99,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "QSMC_MTF::Evaluate(flat,88,bull,120,bull,120,3,3,s);"
+    },
+    {
+      "file": "Scripts/QSMC/Test_MTFContext.mq5",
+      "line": 101,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "QSMC_MTF::Evaluate(tiny,5,bull,120,bull,120,3,3,s);"
+    },
+    {
+      "file": "Scripts/QSMC/Test_MTFContext.mq5",
+      "line": 103,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "QSMC_MTF::Evaluate(flat,88,flat,88,flat,88,3,3,s);"
+    },
+    {
+      "file": "Scripts/QSMC/Test_MTFContext.mq5",
+      "line": 106,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "bool ready=QSMC_MTF::Evaluate(tiny,5,tiny,5,tiny,5,3,3,s);"
+    },
+    {
+      "file": "Scripts/QSMC/Test_V170Evaluate.mq5",
+      "line": 19,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "Expect(!QSMC_V170::Evaluate(r19,peer,19,0,14,QSMC_BIAS_BULL,QSMC_BIAS_BULL,"
+    },
+    {
+      "file": "Scripts/QSMC/Test_V170Evaluate.mq5",
+      "line": 21,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "Expect(QSMC_V170::Evaluate(r,peer,20,0,14,QSMC_BIAS_BULL,QSMC_BIAS_BULL,"
+    },
+    {
+      "file": "Scripts/QSMC/Test_V170Evaluate.mq5",
+      "line": 75,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "Expect(QSMC_V170::Evaluate(r,r,20,20,14,QSMC_BIAS_BULL,QSMC_BIAS_BULL,"
+    },
+    {
+      "file": "Scripts/QSMC/Test_V170Subsystems.mq5",
+      "line": 185,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "Expect(QSMC_Narrative::Build(QSMC_BIAS_BULL,QSMC_EVENT_BOS,true,false,true)"
+    },
+    {
+      "file": "Scripts/QSMC/Test_V170Subsystems.mq5",
+      "line": 188,
+      "kind": "active_mql",
+      "category": "publication_calls",
+      "text": "Expect(QSMC_Narrative::Build(QSMC_BIAS_NEUTRAL,QSMC_EVENT_NONE,false,true,false)"
+    },
+    {
+      "file": "docs/QSMC_v1.70_Phase0_Audit.md",
+      "line": 37,
+      "kind": "documentation",
+      "category": "publication_calls",
+      "text": "  \u2192 (if any bar processed) QSMC_V170::Evaluate(last 128 bars) \u2192 LatestV170"
+    },
+    {
+      "file": "docs/QSMC_v1.70_Phase2_Report.md",
+      "line": 33,
+      "kind": "documentation",
+      "category": "terminal_publication",
+      "text": "- **Indicator wiring**: `Build` + `Render` + `Comment()` run **only inside"
+    },
+    {
+      "file": "docs/QSMC_v1.70_Phase2_Report.md",
+      "line": 70,
+      "kind": "documentation",
+      "category": "terminal_publication",
+      "text": "- Text dashboard via `Comment()` only \u2014 **no chart-object visualization**"
+    },
+    {
+      "file": "docs/QSMC_v1.70_Phase2_Report.md",
+      "line": 85,
+      "kind": "documentation",
+      "category": "terminal_publication",
+      "text": "| D1 | HIGH (display) | `QSMC_Registry::ExplainSignal` renders the not-yet-approached `DBL_MAX` distance as a **309-digit number**; group 7/11 would bloat `Comment()` massively | Dashboard masks via `StringReplace` (group 11) and a `>1e300 \u2192 n/a` guard (group 7). Core file left untouched \u2014 see \u00a79 R1"
+    },
+    {
+      "file": "docs/QSMC_v1.70_Phase2_Report.md",
+      "line": 127,
+      "kind": "documentation",
+      "category": "terminal_publication",
+      "text": "- **Indicator**: `Comment()` only on `did_process` keeps per-tick cost at"
+    },
+    {
+      "file": "docs/QSMC_v1.70_Phase4_Report.md",
+      "line": 41,
+      "kind": "documentation",
+      "category": "publication_calls",
+      "text": "| 1 | Dropped argument from `QSMC_Dashboard::Build(...)` call | **YES** (FAIL arity) |"
+    },
+    {
+      "file": "docs/QSMC_v1.70_Tree_Review.md",
+      "line": 132,
+      "kind": "documentation",
+      "category": "terminal_publication",
+      "text": "| Comment dashboard | OnCalculate Comment | OnDeinit Comment(\"\") | Global chart comment can be overwritten/cleared by another instance; ownership not isolated |"
+    },
+    {
+      "file": "tools/audit/qsmc_reference_harness.py",
+      "line": 1509,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "    \"\"\"Port of QSMC_Dashboard::Render (labels identical; numeric/time"
+    },
+    {
+      "file": "tools/audit/qsmc_reference_harness.py",
+      "line": 2778,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "    \"\"\"Port of QSMC_Narrative::Build (exact string composition).\"\"\""
+    },
+    {
+      "file": "tools/audit/tree_review.json",
+      "line": 5723,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "        \"text\": \"if(peer_n>0)QSMC_V170::Evaluate(tail,peer_tail,tail_count,peer_n,ATRPeriod,Engine.StructureBias(),Engine.ZoneBias(),Engine.LiquidityBias(),LatestV170);\""
+    },
+    {
+      "file": "tools/audit/tree_review.json",
+      "line": 5727,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "        \"text\": \"else QSMC_V170::Evaluate(tail,NoPeerRates,tail_count,0,ATRPeriod,Engine.StructureBias(),Engine.ZoneBias(),Engine.LiquidityBias(),LatestV170);\""
+    },
+    {
+      "file": "tools/audit/tree_review.json",
+      "line": 5735,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "        \"text\": \"if(QSMC_Dashboard::Build(Engine,LatestMTF,LatestV170,tail,tail_count,ATRPeriod,dsh)){\""
+    },
+    {
+      "file": "tools/audit/tree_review.json",
+      "line": 5777,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "        \"text\": \"if(peer_n>0)QSMC_V170::Evaluate(tail,peer_tail,tail_count,peer_n,ATRPeriod,Engine.StructureBias(),Engine.ZoneBias(),Engine.LiquidityBias(),LatestV170);\""
+    },
+    {
+      "file": "tools/audit/tree_review.json",
+      "line": 5781,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "        \"text\": \"else QSMC_V170::Evaluate(tail,NoPeerRates,tail_count,0,ATRPeriod,Engine.StructureBias(),Engine.ZoneBias(),Engine.LiquidityBias(),LatestV170);\""
+    },
+    {
+      "file": "tools/audit/tree_review.json",
+      "line": 5785,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "        \"text\": \"if(QSMC_Dashboard::Build(Engine,LatestMTF,LatestV170,tail,tail_count,ATRPeriod,dsh)){\""
+    },
+    {
+      "file": "tools/audit/tree_review.json",
+      "line": 5805,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "        \"text\": \"QSMC_MTF::Evaluate5(tf_d1,n1,tf_h4,n4,tf_h1,nh,tf_m15,nm15,tf_m5,nm5,SwingLeft,SwingRight,LatestMTF);\""
+    },
+    {
+      "file": "tools/audit/tree_review.json",
+      "line": 5813,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "        \"text\": \"if(QSMC_Dashboard::Build(Engine,LatestMTF,LatestV170,tail,tail_count,ATRPeriod,dsh)){\""
+    },
+    {
+      "file": "tools/audit/tree_review.json",
+      "line": 5847,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_calls",
+      "text": "        \"text\": \"else QSMC_V170::Evaluate(tail,NoPeerRates,tail_count,0,ATRPeriod,Engine.StructureBias(),Engine.ZoneBias(),Engine.LiquidityBias(),LatestV170);\""
+    },
+    {
+      "file": "tools/audit/tree_review.json",
+      "line": 5867,
+      "kind": "audit_tooling_or_data",
+      "category": "terminal_publication",
+      "text": "        \"text\": \"void OnDeinit(const int reason){ChartObjects.Clear();Comment(\\\"\\\");ChartRedraw(0);}\""
+    },
+    {
+      "file": "tools/audit/tree_review.py",
+      "line": 559,
+      "kind": "audit_tooling_or_data",
+      "category": "publication_assignments",
+      "text": "      ('D09','S2','Failed V170 result is consumed without validity check',at('Include/QSMC/QSMC_SvpV170.mqh','o.valid=false'), 'Valid snapshot then failing Evaluate (too-short tail/large ATR); fields other than valid remain; dashboard Build accepts snapshot.', 'Evaluate only clears valid on early fa"
+    }
+  ]
+}

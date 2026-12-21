@@ -1,0 +1,422 @@
+{
+  "scope": "Synthetic CLI interoperability ONLY; not empirical XAUUSD",
+  "command_template": "python3 tools/audit/reaction_research.py --bars bars.csv --observations observations.csv --point .01 --horizon 4 --reaction 1 --output result.json",
+  "exit_code": 0,
+  "stdout": "{\n  \"observations\": 14,\n  \"complete\": 14,\n  \"contacts\": 14,\n  \"reactions\": 14,\n  \"contacted_nonreactions\": 0,\n  \"invalidations\": 0,\n  \"mean_time_to_reaction_seconds\": 300.0,\n  \"statuses\": {\n    \"reaction\": 14\n  },\n  \"conditional_reaction_fraction\": 1.0,\n  \"descriptive_wilson95\": [\n    0.7846891972623643,\n    1.0\n  ],\n  \"mean_mfe\": 2.0,\n  \"mean_mae\": 3.0\n}\n",
+  "stderr": "",
+  "result": {
+    "scope": "Analytical reaction labels, NOT executable profitability or calibrated probabilities",
+    "parameters": {
+      "point": 0.01,
+      "horizon": 4,
+      "reaction_distance": 1.0
+    },
+    "summary": {
+      "observations": 14,
+      "complete": 14,
+      "contacts": 14,
+      "reactions": 14,
+      "contacted_nonreactions": 0,
+      "invalidations": 0,
+      "mean_time_to_reaction_seconds": 300.0,
+      "statuses": {
+        "reaction": 14
+      },
+      "conditional_reaction_fraction": 1.0,
+      "descriptive_wilson95": [
+        0.7846891972623643,
+        1.0
+      ],
+      "mean_mfe": 2.0,
+      "mean_mae": 3.0
+    },
+    "groups": {
+      "partition": {
+        "test": {
+          "observations": 3,
+          "complete": 3,
+          "contacts": 3,
+          "reactions": 3,
+          "contacted_nonreactions": 0,
+          "invalidations": 0,
+          "mean_time_to_reaction_seconds": 300.0,
+          "statuses": {
+            "reaction": 3
+          },
+          "conditional_reaction_fraction": 1.0,
+          "descriptive_wilson95": [
+            0.4385029682449546,
+            1.0
+          ],
+          "mean_mfe": 2.0,
+          "mean_mae": 3.0
+        },
+        "train": {
+          "observations": 8,
+          "complete": 8,
+          "contacts": 8,
+          "reactions": 8,
+          "contacted_nonreactions": 0,
+          "invalidations": 0,
+          "mean_time_to_reaction_seconds": 300.0,
+          "statuses": {
+            "reaction": 8
+          },
+          "conditional_reaction_fraction": 1.0,
+          "descriptive_wilson95": [
+            0.6755924351161198,
+            1.0
+          ],
+          "mean_mfe": 2.0,
+          "mean_mae": 3.0
+        },
+        "validation": {
+          "observations": 3,
+          "complete": 3,
+          "contacts": 3,
+          "reactions": 3,
+          "contacted_nonreactions": 0,
+          "invalidations": 0,
+          "mean_time_to_reaction_seconds": 300.0,
+          "statuses": {
+            "reaction": 3
+          },
+          "conditional_reaction_fraction": 1.0,
+          "descriptive_wilson95": [
+            0.4385029682449546,
+            1.0
+          ],
+          "mean_mfe": 2.0,
+          "mean_mae": 3.0
+        }
+      },
+      "session": {
+        "fixture": {
+          "observations": 14,
+          "complete": 14,
+          "contacts": 14,
+          "reactions": 14,
+          "contacted_nonreactions": 0,
+          "invalidations": 0,
+          "mean_time_to_reaction_seconds": 300.0,
+          "statuses": {
+            "reaction": 14
+          },
+          "conditional_reaction_fraction": 1.0,
+          "descriptive_wilson95": [
+            0.7846891972623643,
+            1.0
+          ],
+          "mean_mfe": 2.0,
+          "mean_mae": 3.0
+        }
+      },
+      "regime": {
+        "fixture": {
+          "observations": 14,
+          "complete": 14,
+          "contacts": 14,
+          "reactions": 14,
+          "contacted_nonreactions": 0,
+          "invalidations": 0,
+          "mean_time_to_reaction_seconds": 300.0,
+          "statuses": {
+            "reaction": 14
+          },
+          "conditional_reaction_fraction": 1.0,
+          "descriptive_wilson95": [
+            0.7846891972623643,
+            1.0
+          ],
+          "mean_mfe": 2.0,
+          "mean_mae": 3.0
+        }
+      },
+      "direction": {
+        "1": {
+          "observations": 14,
+          "complete": 14,
+          "contacts": 14,
+          "reactions": 14,
+          "contacted_nonreactions": 0,
+          "invalidations": 0,
+          "mean_time_to_reaction_seconds": 300.0,
+          "statuses": {
+            "reaction": 14
+          },
+          "conditional_reaction_fraction": 1.0,
+          "descriptive_wilson95": [
+            0.7846891972623643,
+            1.0
+          ],
+          "mean_mfe": 2.0,
+          "mean_mae": 3.0
+        }
+      }
+    },
+    "observations": [
+      {
+        "id": "1",
+        "symbol": "SYNTHETIC_NOT_XAUUSD",
+        "period_seconds": 300,
+        "available_at": 300,
+        "session": "fixture",
+        "regime": "fixture",
+        "direction": 1,
+        "status": "reaction",
+        "label_end": 1500,
+        "contact_at": 300,
+        "reaction_at": 600,
+        "time_to_reaction_seconds": 300,
+        "mfe": 2.0,
+        "mae": 3.0,
+        "invalidated": false,
+        "partition": "train"
+      },
+      {
+        "id": "2",
+        "symbol": "SYNTHETIC_NOT_XAUUSD",
+        "period_seconds": 300,
+        "available_at": 1800,
+        "session": "fixture",
+        "regime": "fixture",
+        "direction": 1,
+        "status": "reaction",
+        "label_end": 3000,
+        "contact_at": 1800,
+        "reaction_at": 2100,
+        "time_to_reaction_seconds": 300,
+        "mfe": 2.0,
+        "mae": 3.0,
+        "invalidated": false,
+        "partition": "train"
+      },
+      {
+        "id": "3",
+        "symbol": "SYNTHETIC_NOT_XAUUSD",
+        "period_seconds": 300,
+        "available_at": 3300,
+        "session": "fixture",
+        "regime": "fixture",
+        "direction": 1,
+        "status": "reaction",
+        "label_end": 4500,
+        "contact_at": 3300,
+        "reaction_at": 3600,
+        "time_to_reaction_seconds": 300,
+        "mfe": 2.0,
+        "mae": 3.0,
+        "invalidated": false,
+        "partition": "train"
+      },
+      {
+        "id": "4",
+        "symbol": "SYNTHETIC_NOT_XAUUSD",
+        "period_seconds": 300,
+        "available_at": 4800,
+        "session": "fixture",
+        "regime": "fixture",
+        "direction": 1,
+        "status": "reaction",
+        "label_end": 6000,
+        "contact_at": 4800,
+        "reaction_at": 5100,
+        "time_to_reaction_seconds": 300,
+        "mfe": 2.0,
+        "mae": 3.0,
+        "invalidated": false,
+        "partition": "train"
+      },
+      {
+        "id": "5",
+        "symbol": "SYNTHETIC_NOT_XAUUSD",
+        "period_seconds": 300,
+        "available_at": 6300,
+        "session": "fixture",
+        "regime": "fixture",
+        "direction": 1,
+        "status": "reaction",
+        "label_end": 7500,
+        "contact_at": 6300,
+        "reaction_at": 6600,
+        "time_to_reaction_seconds": 300,
+        "mfe": 2.0,
+        "mae": 3.0,
+        "invalidated": false,
+        "partition": "train"
+      },
+      {
+        "id": "6",
+        "symbol": "SYNTHETIC_NOT_XAUUSD",
+        "period_seconds": 300,
+        "available_at": 7800,
+        "session": "fixture",
+        "regime": "fixture",
+        "direction": 1,
+        "status": "reaction",
+        "label_end": 9000,
+        "contact_at": 7800,
+        "reaction_at": 8100,
+        "time_to_reaction_seconds": 300,
+        "mfe": 2.0,
+        "mae": 3.0,
+        "invalidated": false,
+        "partition": "train"
+      },
+      {
+        "id": "7",
+        "symbol": "SYNTHETIC_NOT_XAUUSD",
+        "period_seconds": 300,
+        "available_at": 9300,
+        "session": "fixture",
+        "regime": "fixture",
+        "direction": 1,
+        "status": "reaction",
+        "label_end": 10500,
+        "contact_at": 9300,
+        "reaction_at": 9600,
+        "time_to_reaction_seconds": 300,
+        "mfe": 2.0,
+        "mae": 3.0,
+        "invalidated": false,
+        "partition": "train"
+      },
+      {
+        "id": "8",
+        "symbol": "SYNTHETIC_NOT_XAUUSD",
+        "period_seconds": 300,
+        "available_at": 10800,
+        "session": "fixture",
+        "regime": "fixture",
+        "direction": 1,
+        "status": "reaction",
+        "label_end": 12000,
+        "contact_at": 10800,
+        "reaction_at": 11100,
+        "time_to_reaction_seconds": 300,
+        "mfe": 2.0,
+        "mae": 3.0,
+        "invalidated": false,
+        "partition": "train"
+      },
+      {
+        "id": "9",
+        "symbol": "SYNTHETIC_NOT_XAUUSD",
+        "period_seconds": 300,
+        "available_at": 12300,
+        "session": "fixture",
+        "regime": "fixture",
+        "direction": 1,
+        "status": "reaction",
+        "label_end": 13500,
+        "contact_at": 12300,
+        "reaction_at": 12600,
+        "time_to_reaction_seconds": 300,
+        "mfe": 2.0,
+        "mae": 3.0,
+        "invalidated": false,
+        "partition": "validation"
+      },
+      {
+        "id": "10",
+        "symbol": "SYNTHETIC_NOT_XAUUSD",
+        "period_seconds": 300,
+        "available_at": 13800,
+        "session": "fixture",
+        "regime": "fixture",
+        "direction": 1,
+        "status": "reaction",
+        "label_end": 15000,
+        "contact_at": 13800,
+        "reaction_at": 14100,
+        "time_to_reaction_seconds": 300,
+        "mfe": 2.0,
+        "mae": 3.0,
+        "invalidated": false,
+        "partition": "validation"
+      },
+      {
+        "id": "11",
+        "symbol": "SYNTHETIC_NOT_XAUUSD",
+        "period_seconds": 300,
+        "available_at": 15300,
+        "session": "fixture",
+        "regime": "fixture",
+        "direction": 1,
+        "status": "reaction",
+        "label_end": 16500,
+        "contact_at": 15300,
+        "reaction_at": 15600,
+        "time_to_reaction_seconds": 300,
+        "mfe": 2.0,
+        "mae": 3.0,
+        "invalidated": false,
+        "partition": "validation"
+      },
+      {
+        "id": "12",
+        "symbol": "SYNTHETIC_NOT_XAUUSD",
+        "period_seconds": 300,
+        "available_at": 16800,
+        "session": "fixture",
+        "regime": "fixture",
+        "direction": 1,
+        "status": "reaction",
+        "label_end": 18000,
+        "contact_at": 16800,
+        "reaction_at": 17100,
+        "time_to_reaction_seconds": 300,
+        "mfe": 2.0,
+        "mae": 3.0,
+        "invalidated": false,
+        "partition": "test"
+      },
+      {
+        "id": "13",
+        "symbol": "SYNTHETIC_NOT_XAUUSD",
+        "period_seconds": 300,
+        "available_at": 18300,
+        "session": "fixture",
+        "regime": "fixture",
+        "direction": 1,
+        "status": "reaction",
+        "label_end": 19500,
+        "contact_at": 18300,
+        "reaction_at": 18600,
+        "time_to_reaction_seconds": 300,
+        "mfe": 2.0,
+        "mae": 3.0,
+        "invalidated": false,
+        "partition": "test"
+      },
+      {
+        "id": "14",
+        "symbol": "SYNTHETIC_NOT_XAUUSD",
+        "period_seconds": 300,
+        "available_at": 19800,
+        "session": "fixture",
+        "regime": "fixture",
+        "direction": 1,
+        "status": "reaction",
+        "label_end": 21000,
+        "contact_at": 19800,
+        "reaction_at": 20100,
+        "time_to_reaction_seconds": 300,
+        "mfe": 2.0,
+        "mae": 3.0,
+        "invalidated": false,
+        "partition": "test"
+      }
+    ],
+    "limitations": [
+      "No tick-path/fill proof; spread approximation only",
+      "Wilson intervals descriptive; independence/stationarity not established",
+      "No calibrated confidence, profitability, missed-opportunity or trigger-lead-time estimate",
+      "Fixed chronological 60/20/20 partitions; no threshold optimization"
+    ],
+    "input_sha256": {
+      "/tmp/qsmc_research_gpgyj8wt/bars.csv": "d4f3c611415058cabf637c8a383a588868c33b3a823a0f47fc889122cf59fca7",
+      "/tmp/qsmc_research_gpgyj8wt/observations.csv": "233e2e52be3f29c92ad8a5e9316a4b7a920a1c0267dd2af0748143c78a5902a9"
+    }
+  }
+}

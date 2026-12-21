@@ -1,0 +1,16 @@
+{
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/audit",
+    "-p",
+    "test_zone_copy_transaction.py",
+    "-v"
+  ],
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": "test_allocation_failure_preserves_output_then_same_call_recovers (test_zone_copy_transaction.ZoneCopyTransaction.test_allocation_failure_preserves_output_then_same_call_recovers) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 2.055s\n\nOK\n"
+}

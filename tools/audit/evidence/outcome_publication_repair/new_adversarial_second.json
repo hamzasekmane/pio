@@ -1,0 +1,16 @@
+{
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/audit",
+    "-p",
+    "test_outcome_publication_contract.py",
+    "-v"
+  ],
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "test_all_outcome_pairs_unknown_casts_and_invalid_ready_payloads_fail_closed (test_outcome_publication_contract.OutcomePublicationContract.test_all_outcome_pairs_unknown_casts_and_invalid_ready_payloads_fail_closed) ... ok\ntest_legacy_publication_is_ineligible_even_with_valid_payload_and_retains_committed_display (test_outcome_publication_contract.OutcomePublicationContract.test_legacy_publication_is_ineligible_even_with_valid_payload_and_retains_committed_display) ... ok\ntest_publication_failure_after_successful_acquisition_preserves_outputs_and_allows_repeat (test_outcome_publication_contract.OutcomePublicationContract.test_publication_failure_after_successful_acquisition_preserves_outputs_and_allows_repeat) ... ok\ntest_repeated_rejection_preserves_whole_committed_snapshot_view_text_then_same_time_ready (test_outcome_publication_contract.OutcomePublicationContract.test_repeated_rejection_preserves_whole_committed_snapshot_view_text_then_same_time_ready) ... ok\ntest_snapshot_and_dashboard_after_actual_failed_acquisition_and_same_cutoff_recovery (test_outcome_publication_contract.OutcomePublicationContract.test_snapshot_and_dashboard_after_actual_failed_acquisition_and_same_cutoff_recovery) ... ok\ntest_tampered_snapshot_and_raw_view_cannot_escape_through_renderers (test_outcome_publication_contract.OutcomePublicationContract.test_tampered_snapshot_and_raw_view_cannot_escape_through_renderers) ... ok\ntest_unavailable_ignores_retained_payload_and_recovers_same_timestamp_without_stale_readiness (test_outcome_publication_contract.OutcomePublicationContract.test_unavailable_ignores_retained_payload_and_recovers_same_timestamp_without_stale_readiness) ... FAIL\n\n======================================================================\nFAIL: test_unavailable_ignores_retained_payload_and_recovers_same_timestamp_without_stale_readiness (test_outcome_publication_contract.OutcomePublicationContract.test_unavailable_ignores_retained_payload_and_recovers_same_timestamp_without_stale_readiness)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/user/pio/tools/audit/test_outcome_publication_contract.py\", line 43, in test_unavailable_ignores_retained_payload_and_recovers_same_timestamp_without_stale_readiness\n    self.check(r'''\n  File \"/home/user/pio/tools/audit/test_outcome_publication_contract.py\", line 25, in check\n    self.assertEqual(result['stdout'].strip(), '1', result['stdout'])\nAssertionError: '0' != '1'\n- 0\n+ 1\n : 0\n\n\n----------------------------------------------------------------------\nRan 7 tests in 16.826s\n\nFAILED (failures=1)\n"
+}

@@ -24,7 +24,7 @@ double o=price;double c=price+step;
 double h,l;
 if(c>=o){h=c+0.20;l=o-0.15;}else{h=o+0.15;l=c-0.20;}
 out[i].time=(datetime)(t0+i*300);out[i].high=h;out[i].low=l;
-out[i].close=c;out[i].open=o;out[i].volume=1;price=c;}}
+out[i].close=c;out[i].open=o;out[i].tick_volume=1;out[i].real_volume=0;out[i].spread=0;price=c;}}
 void OnStart(){
 MqlRates r[];FillSynth(r,160);int n=160;
 QSMC_EngineParams p;QSMC_DefaultEngineParams(p);
@@ -33,12 +33,12 @@ CQSMCEngine e1;
 // Process takes a CLOSED-BAR COUNT: i+1 so bar 0 is processed on the first
 // call (the old `Process(r,i,p)` started at closed=0 and failed immediately).
 for(int i=0;i<n;i++){if(!e1.Process(r,i+1,p)){PrintFormat("FAIL process stopped at bar %d",i);return;}}
-QSMC_MTFSnapshot mtf;QSMC_MTF::Evaluate(r,n,r,n,r,n,3,3,mtf);
+QSMC_MTFSnapshot mtf;QSMC_ContextOutcome mtf_outcome=QSMC_MTF::EvaluateOutcome(r,n,r,n,r,n,3,3,mtf);
 MqlRates noPeer[];
 QSMC_V170Snapshot v170;
-QSMC_V170::Evaluate(r,noPeer,n,0,14,e1.StructureBias(),e1.ZoneBias(),e1.LiquidityBias(),v170);
+QSMC_ContextOutcome context_outcome=QSMC_V170::EvaluateOutcome(r,noPeer,n,0,14,e1.StructureBias(),e1.ZoneBias(),e1.LiquidityBias(),v170);
 QSMC_DashboardSnapshot d;
-Expect(QSMC_Dashboard::Build(e1,mtf,v170,r,n,14,d),"dashboard_build: Build succeeds on synth(160)");
+Expect(QSMC_Dashboard::Build(e1,mtf,v170,r,n,14,d,mtf_outcome,context_outcome),"dashboard_build: Build succeeds on synth(160)");
 string out=QSMC_Dashboard::Render(d);
 
 // 1) all 12 numbered groups present, in order
@@ -139,7 +139,7 @@ Expect(StringFind(out,"POC="+DoubleToString(v170.volume_profile.poc,_Digits))>=0
 CQSMCEngine e2;
 for(int i=0;i<n;i++)if(!e2.Process(r,i+1,p)){Print("FAIL process e2");return;}
 QSMC_DashboardSnapshot d2;
-QSMC_Dashboard::Build(e2,mtf,v170,r,n,14,d2);
+QSMC_Dashboard::Build(e2,mtf,v170,r,n,14,d2,mtf_outcome,context_outcome);
 Expect(StringCompare(out,QSMC_Dashboard::Render(d2))==0,"dash_determinism: identical renders");
 
 // no lookahead: asof is the last bar; no signal event time exceeds it

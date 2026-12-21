@@ -1,0 +1,57 @@
+{
+  "verified_source_commit": "45d3b9459ebea0fdf9329d4d617ad85f760b441c",
+  "all142_worktree_and_commit_hashes_match": true,
+  "checks": [
+    {
+      "command": [
+        "git",
+        "branch",
+        "--show-current"
+      ],
+      "exit_code": 0,
+      "stdout": "arena/be515489-pio\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "45d3b9459ebea0fdf9329d4d617ad85f760b441c\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "log",
+        "--format=%H %P %s",
+        "-8"
+      ],
+      "exit_code": 0,
+      "stdout": "45d3b9459ebea0fdf9329d4d617ad85f760b441c 052343f6add50e911315a9f6222586da46d01e23 chore: identify 1.80 review candidate and pin complete host verification\n052343f6add50e911315a9f6222586da46d01e23 894221edca8f552cc2ed52eb347fb7f62c23c790 feat: export contemporaneous zones and measure purged analytical reactions\n894221edca8f552cc2ed52eb347fb7f62c23c790 c03c9448e550cb98c6f48d145d326cc53d0fcd85 fix: repair native fixture schemas and arrays and add continuation counterpart\nc03c9448e550cb98c6f48d145d326cc53d0fcd85 47ffa3cc6bb818bc1ce7c4f3f7d044cdef19cd82 feat: publish measured price behavior and bounded two-sided reference explanations\n47ffa3cc6bb818bc1ce7c4f3f7d044cdef19cd82 ac6b70f2ecfc54b1238fc87d76d7966f550f1e64 fix: make diagnostic zone copies allocation-safe and transactional\nac6b70f2ecfc54b1238fc87d76d7966f550f1e64 a315e0a6787c07b373c4291abd7110de1e1fa1f8 fix: retract stale trigger confirmations and permit deterministic reconfirmation\na315e0a6787c07b373c4291abd7110de1e1fa1f8 24f947cb8fd15015758adadda2ee9c1e59ee6346 chore: checkpoint surviving audited QSMC source without fabricating history\n24f947cb8fd15015758adadda2ee9c1e59ee6346  Merge pull request #3 from hamzasekmane/arena/dea643d7-pio\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "fsck",
+        "--no-reflogs"
+      ],
+      "exit_code": 0,
+      "stdout": "dangling blob 64b69f51187915d15b4670ea4f77f7dcb1fecdc8\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

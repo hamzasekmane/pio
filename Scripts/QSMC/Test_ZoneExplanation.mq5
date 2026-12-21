@@ -23,7 +23,7 @@ double o=price;double c=price+step;
 double h,l;
 if(c>=o){h=c+0.20;l=o-0.15;}else{h=o+0.15;l=c-0.20;}
 out[i].time=(datetime)(t0+i*300);out[i].high=h;out[i].low=l;
-out[i].close=c;out[i].open=o;out[i].volume=1;price=c;}}
+out[i].close=c;out[i].open=o;out[i].tick_volume=1;out[i].real_volume=0;out[i].spread=0;price=c;}}
 void FillStair(MqlRates &out[],int n,bool bull){
 ArrayResize(out,n);
 double price=2000.0;long t0=1743552000;
@@ -36,7 +36,7 @@ double o=price;double c=price+step;
 double h,l;
 if(c>=o){h=c+0.20;l=o-0.15;}else{h=o+0.15;l=c-0.20;}
 out[i].time=(datetime)(t0+i*3600);out[i].high=h;out[i].low=l;
-out[i].close=c;out[i].open=o;out[i].volume=1;price=c;}}
+out[i].close=c;out[i].open=o;out[i].tick_volume=1;out[i].real_volume=0;out[i].spread=0;price=c;}}
 void FillGrind(MqlRates &out[],int n){
 ArrayResize(out,n);
 double price=2000.0;long t0=1740960000;double top=0;
@@ -47,14 +47,14 @@ double h,l;
 if(c>=o){h=c+0.20;l=o-0.15;}else{h=o+0.15;l=c-0.20;}
 if(h>top)top=h;
 out[i].time=(datetime)(t0+i*300);out[i].high=h;out[i].low=l;
-out[i].close=c;out[i].open=o;out[i].volume=1;price=c;}
+out[i].close=c;out[i].open=o;out[i].tick_volume=1;out[i].real_volume=0;out[i].spread=0;price=c;}
 for(int i=88;i<n;i++){
 double o=price;double c=price+0.20;
 if(price<top-0.25&&top-0.25<=c)c=top-0.25;
 else if(price>=top-0.25&&price<top+0.0005)c=top+0.0005;
 double h=c+0.20;double l=o-0.15;
 out[i].time=(datetime)(t0+i*300);out[i].high=h;out[i].low=l;
-out[i].close=c;out[i].open=o;out[i].volume=1;price=c;}}
+out[i].close=c;out[i].open=o;out[i].tick_volume=1;out[i].real_volume=0;out[i].spread=0;price=c;}}
 void B(MqlRates &b,datetime t,double h,double l,double c){
 b.time=t;b.high=h;b.low=l;b.close=c;b.open=c;}
 void TestTextTables(){

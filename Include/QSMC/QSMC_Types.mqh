@@ -1,10 +1,11 @@
 #ifndef QSMC_TYPES_MQH
 #define QSMC_TYPES_MQH
-#define QSMC_VERSION "1.70-phase3"
+#define QSMC_VERSION "1.80-rc-unverified"
 #define QSMC_MAX_ZONES 256
 #define QSMC_MAX_SIGNALS 128
 #define QSMC_MAX_LIQUIDITY 256
 enum QSMC_Bias { QSMC_BIAS_BEAR=-1,QSMC_BIAS_NEUTRAL=0,QSMC_BIAS_BULL=1 };
+bool QSMC_ValidBias(const QSMC_Bias b){return b==QSMC_BIAS_BEAR||b==QSMC_BIAS_NEUTRAL||b==QSMC_BIAS_BULL;}
 enum QSMC_StructureEvent { QSMC_EVENT_NONE=0,QSMC_EVENT_BOS=1,QSMC_EVENT_CHOCH=2,QSMC_EVENT_MSS=3 };
 enum QSMC_SwingKind { QSMC_SWING_NONE=0,QSMC_SWING_HH,QSMC_SWING_HL,QSMC_SWING_LH,QSMC_SWING_LL };
 enum QSMC_ZoneKind { QSMC_ZONE_OB=1,QSMC_ZONE_FVG=2 };
@@ -27,4 +28,16 @@ struct QSMC_Signal {ulong id;QSMC_SignalState state;QSMC_Bias direction;datetime
 // the level+-touch_distance band. Touch for zone signals uses the bounds.
 double zone_low,zone_high;};
 struct QSMC_BarStamp {datetime time;double open;double high;double low;double close;long tick_volume;long volume;int spread;};
+
+bool QSMC_ValidSignalFacts(const QSMC_Signal &x){
+return x.id>0&&(x.direction==QSMC_BIAS_BULL||x.direction==QSMC_BIAS_BEAR)&&x.state>=QSMC_SIGNAL_DETECTED&&x.state<=QSMC_SIGNAL_COMPLETED&&x.kind>=QSMC_DETECT_NONE&&x.kind<=QSMC_DETECT_OB
+&&x.event_time>0&&x.available_time>=x.event_time&&x.last_update_time>=x.available_time
+&&MathIsValidNumber(x.level)&&MathIsValidNumber(x.distance)&&x.distance>=0&&MathIsValidNumber(x.invalidation)&&MathIsValidNumber(x.target)&&MathIsValidNumber(x.zone_low)&&MathIsValidNumber(x.zone_high)
+&&((x.zone_low==0&&x.zone_high==0)||(x.zone_low<x.zone_high&&x.level>=x.zone_low&&x.level<=x.zone_high));
+}
+bool QSMC_ValidZoneFacts(const QSMC_Zone &x){
+return x.id>0&&(x.kind==QSMC_ZONE_OB||x.kind==QSMC_ZONE_FVG)&&(x.direction==QSMC_BIAS_BULL||x.direction==QSMC_BIAS_BEAR)&&x.state>=QSMC_ZONE_ACTIVE&&x.state<=QSMC_ZONE_EXPIRED
+&&x.event_time>0&&x.available_time>=x.event_time&&x.validation_time>=x.available_time&&x.touch_count>=0
+&&MathIsValidNumber(x.low)&&MathIsValidNumber(x.high)&&x.low<x.high&&MathIsValidNumber(x.high-x.low)&&MathIsValidNumber(x.invalidation)&&MathIsValidNumber(x.temporal_strength)&&x.temporal_strength>=0&&x.temporal_strength<=1;
+}
 #endif

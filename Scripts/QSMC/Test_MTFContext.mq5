@@ -26,7 +26,7 @@ double o=price;double c=price+step;
 double h,l;
 if(c>=o){h=c+0.20;l=o-0.15;}else{h=o+0.15;l=c-0.20;}
 out[i].time=(datetime)(t0+i*300);out[i].high=h;out[i].low=l;
-out[i].close=c;out[i].open=o;out[i].volume=1;price=c;}}
+out[i].close=c;out[i].open=o;out[i].tick_volume=1;out[i].real_volume=0;out[i].spread=0;price=c;}}
 // Harness stair mirror: 8-bar impulse +-1.0 + 3-bar pullback +-0.6, 1-hour bars.
 void FillStair(MqlRates &out[],int n,bool bull){
 ArrayResize(out,n);
@@ -40,7 +40,7 @@ double o=price;double c=price+step;
 double h,l;
 if(c>=o){h=c+0.20;l=o-0.15;}else{h=o+0.15;l=c-0.20;}
 out[i].time=(datetime)(t0+i*3600);out[i].high=h;out[i].low=l;
-out[i].close=c;out[i].open=o;out[i].volume=1;price=c;}}
+out[i].close=c;out[i].open=o;out[i].tick_volume=1;out[i].real_volume=0;out[i].spread=0;price=c;}}
 // Harness synth_grind mirror: sawtooth [0,88) + park-and-jump grind so the
 // crossing bar lands inside the acceptance window (structure+liquidity BULL,
 // zone BEAR, confluence score 2).
@@ -54,14 +54,14 @@ double h,l;
 if(c>=o){h=c+0.20;l=o-0.15;}else{h=o+0.15;l=c-0.20;}
 if(h>top)top=h;
 out[i].time=(datetime)(t0+i*300);out[i].high=h;out[i].low=l;
-out[i].close=c;out[i].open=o;out[i].volume=1;price=c;}
+out[i].close=c;out[i].open=o;out[i].tick_volume=1;out[i].real_volume=0;out[i].spread=0;price=c;}
 for(int i=88;i<n;i++){
 double o=price;double c=price+0.20;
 if(price<top-0.25&&top-0.25<=c)c=top-0.25;
 else if(price>=top-0.25&&price<top+0.0005)c=top+0.0005;
 double h=c+0.20;double l=o-0.15;
 out[i].time=(datetime)(t0+i*300);out[i].high=h;out[i].low=l;
-out[i].close=c;out[i].open=o;out[i].volume=1;price=c;}}
+out[i].close=c;out[i].open=o;out[i].tick_volume=1;out[i].real_volume=0;out[i].spread=0;price=c;}}
 void TestStructureBias(){
 Print("--- MTF structure bias (causal per-frame pass) ---");
 MqlRates bull[],bear[],flat[],tiny[];
@@ -81,7 +81,7 @@ MqlRates wild[];
 ArrayResize(wild,121);
 ArrayCopy(wild,bull,0,0,120);
 wild[120].time=bull[119].time+3600;wild[120].high=9999;wild[120].low=1;
-wild[120].close=2;wild[120].open=5000;wild[120].volume=1;
+wild[120].close=2;wild[120].open=5000;wild[120].tick_volume=1;wild[120].real_volume=0;wild[120].spread=0;
 QSMC_Bias a1=QSMC_BIAS_NEUTRAL,a2=QSMC_BIAS_NEUTRAL;
 QSMC_MTF::StructureBias(bull,120,3,3,a1);
 QSMC_MTF::StructureBias(wild,120,3,3,a2);
@@ -102,9 +102,10 @@ QSMC_MTF::Evaluate(tiny,5,bull,120,bull,120,3,3,s);
 Expect(s.bias==QSMC_BIAS_BULL&&!s.d1.ready,"not-ready D1 excluded -> BULL");
 QSMC_MTF::Evaluate(flat,88,flat,88,flat,88,3,3,s);
 Expect(s.bias==QSMC_BIAS_NEUTRAL&&!s.conflict,"all frames abstain -> NEUTRAL");
-QSMC_MTF::Evaluate(tiny,5,tiny,5,tiny,5,3,3,s);
-Expect(s.bias==QSMC_BIAS_NEUTRAL&&!(s.d1.ready||s.h4.ready||s.h1.ready),
-"nothing ready -> NEUTRAL and evaluate reports not ready");}
+QSMC_MTFSnapshot previous=s;
+bool ready=QSMC_MTF::Evaluate(tiny,5,tiny,5,tiny,5,3,3,s);
+Expect(!ready&&s.bias==previous.bias&&s.d1.ready==previous.d1.ready&&s.h4.ready==previous.h4.ready&&s.h1.ready==previous.h1.ready&&s.asof==previous.asof,
+"nothing ready -> false and previous committed output retained");}
 void TestDecideReadiness(){
 Print("--- Decision higher-TF input + readiness census ---");
 QSMC_EngineParams p;QSMC_DefaultEngineParams(p);

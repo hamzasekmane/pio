@@ -23,20 +23,27 @@ namespace QSMC_Scenario {
 // mistyped scenario cannot silently pass).
 bool Run(const QSMC_ScenarioStep &steps[],const int nsteps,
          const QSMC_ScenarioExpectation &exps[],const int nexps,
-         const QSMC_EngineParams &p,QSMC_ScenarioResult &out){
-out.total=nexps;out.passed=0;out.failed=0;out.first_failure="";
-if(nsteps<1||nexps<1)return false;
-MqlRates r[];ArrayResize(r,nsteps);
+         const QSMC_EngineParams &p,QSMC_ScenarioResult &result){
+if(nsteps<1||nsteps>ArraySize(steps)||nexps<1||nexps>ArraySize(exps)||!QSMC_ValidateEngineParams(p))return false;
+for(int k=0;k<nexps;k++){
+if(exps[k].min_active< -1||exps[k].max_active< -1||exps[k].decision< -1||exps[k].decision>3||exps[k].last_event< -1||exps[k].last_event>3)return false;
+if(exps[k].min_active>=0&&exps[k].max_active>=0&&exps[k].min_active>exps[k].max_active)return false;
+}
+QSMC_ScenarioResult out;out.total=nexps;out.passed=0;out.failed=0;out.first_failure="";
+MqlRates r[];if(ArrayResize(r,nsteps)!=nsteps)return false;
 for(int i=0;i<nsteps;i++){
 r[i].time=steps[i].time;r[i].open=steps[i].o;r[i].high=steps[i].h;
 r[i].low=steps[i].l;r[i].close=steps[i].c;
-r[i].tick_volume=1;r[i].volume=0;r[i].spread=0;}
+r[i].tick_volume=1;r[i].real_volume=0;r[i].spread=0;}
+if(!QSMC_ValidateRates(r,nsteps))return false;
 CQSMCEngine e;
 bool touched[];
-ArrayResize(touched,nexps);
+if(ArrayResize(touched,nexps)!=nexps)return false;
 for(int k=0;k<nexps;k++)touched[k]=false;
 for(int s=0;s<nsteps;s++){
-if(!e.Process(r,s+1,p))continue;
+// A fresh engine receives one strictly new closed timestamp per step.
+// Rejection here is an evaluation failure, not an unmet expectation.
+if(!e.Process(r,s+1,p))return false;
 for(int k=0;k<nexps;k++){
 if(exps[k].step!=s)continue;
 touched[k]=true;
@@ -50,7 +57,7 @@ if(ok)out.passed++;
 else{out.failed++;if(StringLen(out.first_failure)==0)out.first_failure=exps[k].label+" ("+why+")";}
 }}
 for(int k=0;k<nexps;k++)if(!touched[k]){out.failed++;if(StringLen(out.first_failure)==0)out.first_failure=exps[k].label+" (step out of range)";}
-return true;
+result=out;return true;
 }
 }
 #endif

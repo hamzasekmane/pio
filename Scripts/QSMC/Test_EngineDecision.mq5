@@ -17,7 +17,7 @@ double o=price,c=price+step,h,l;
 if(c>=o){h=c+0.20;l=o-0.15;}else{h=o+0.15;l=c-0.20;}
 r[i].time=t0+i*300;
 r[i].open=o;r[i].high=h;r[i].low=l;r[i].close=c;
-r[i].tick_volume=100;r[i].volume=0;r[i].spread=1;
+r[i].tick_volume=100;r[i].real_volume=0;r[i].spread=1;
 price=c;
 }
 }

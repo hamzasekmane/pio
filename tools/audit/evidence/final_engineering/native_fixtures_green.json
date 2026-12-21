@@ -1,0 +1,6 @@
+{
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": "test_rate_only_fixtures_use_real_schema (test_native_fixture_contracts.NativeFixtureContracts.test_rate_only_fixtures_use_real_schema) ... ok\ntest_scenario_native_fixture_runs_unmodified_through_limited_bridge (test_native_fixture_contracts.NativeFixtureContracts.test_scenario_native_fixture_runs_unmodified_through_limited_bridge) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 1.568s\n\nOK\n",
+  "test_author_correction": "Seven native Expect calls, not eight; corrected counting predicate before green run. Production red had ten schema failures and bridge compile error."
+}

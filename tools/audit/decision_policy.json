@@ -1,0 +1,15 @@
+{
+  "decision_id": "MIG-AUTHORITY-A",
+  "approved_on": "2026-12-20",
+  "approved_by": "user in this conversation",
+  "status": "APPROVED",
+  "authority": "CQSMCEngine::Decide / QSMC_Decision::Assemble",
+  "policy": "2*structure + liquidity + zones + higher_tf; thresholds +/-3; preserve existing fallback ordering",
+  "tree_role": "QSMC_Tree::Decide is diagnostic only; CSvpTree is not an existing source API; do not promote either name to final authority",
+  "confirmed_trigger_score_contribution": 0,
+  "trigger_scoring_change_requires": "Separately validated model and explicit approval",
+  "input_contract": "Preserve every existing name and default",
+  "snapshot_contract": "One SAnalysisSnapshot evaluation object: registry consumes its input stage during causal processing; Engine decides once at publication; dashboard/chart/narrative consume its immutable published stage. No feedback of final decision into trigger scoring.",
+  "production_baseline": "24f947cb8fd15015758adadda2ee9c1e59ee6346",
+  "native_verification": "UNVERIFIED; no MetaTrader compilation or execution here"
+}

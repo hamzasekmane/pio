@@ -1,0 +1,2095 @@
+{
+  "source_files": 90,
+  "include_modules": 43,
+  "native_scripts": 46,
+  "missing_includes": [],
+  "include_cycles": [],
+  "forbidden_executable_identifiers": [],
+  "reachable_from_live_indicator": [
+    "Include/QSMC/QSMC_Analysis.mqh",
+    "Include/QSMC/QSMC_AnalysisSnapshot.mqh",
+    "Include/QSMC/QSMC_Buffer.mqh",
+    "Include/QSMC/QSMC_ContextData.mqh",
+    "Include/QSMC/QSMC_ContextOutcome.mqh",
+    "Include/QSMC/QSMC_Math.mqh",
+    "Include/QSMC/QSMC_RatesValidation.mqh",
+    "Include/QSMC/QSMC_SignalRegistry.mqh",
+    "Include/QSMC/QSMC_SvpAOI.mqh",
+    "Include/QSMC/QSMC_SvpAuction.mqh",
+    "Include/QSMC/QSMC_SvpChart.mqh",
+    "Include/QSMC/QSMC_SvpConfluence.mqh",
+    "Include/QSMC/QSMC_SvpCore.mqh",
+    "Include/QSMC/QSMC_SvpCtx.mqh",
+    "Include/QSMC/QSMC_SvpDashboard.mqh",
+    "Include/QSMC/QSMC_SvpDecision.mqh",
+    "Include/QSMC/QSMC_SvpDelta.mqh",
+    "Include/QSMC/QSMC_SvpEngine.mqh",
+    "Include/QSMC/QSMC_SvpFund.mqh",
+    "Include/QSMC/QSMC_SvpLiquidity.mqh",
+    "Include/QSMC/QSMC_SvpMO.mqh",
+    "Include/QSMC/QSMC_SvpMTF.mqh",
+    "Include/QSMC/QSMC_SvpNarrative.mqh",
+    "Include/QSMC/QSMC_SvpNodes.mqh",
+    "Include/QSMC/QSMC_SvpRegime.mqh",
+    "Include/QSMC/QSMC_SvpSMT.mqh",
+    "Include/QSMC/QSMC_SvpSession.mqh",
+    "Include/QSMC/QSMC_SvpSmcX.mqh",
+    "Include/QSMC/QSMC_SvpStrong.mqh",
+    "Include/QSMC/QSMC_SvpTemporalOB.mqh",
+    "Include/QSMC/QSMC_SvpTimeCycles.mqh",
+    "Include/QSMC/QSMC_SvpTree.mqh",
+    "Include/QSMC/QSMC_SvpV170.mqh",
+    "Include/QSMC/QSMC_SvpVolumeProfile.mqh",
+    "Include/QSMC/QSMC_SvpWyckoff.mqh",
+    "Include/QSMC/QSMC_SvpZones.mqh",
+    "Include/QSMC/QSMC_TransactionGuard.mqh",
+    "Include/QSMC/QSMC_Types.mqh",
+    "Indicators/QSMC_SmcVpEngine.mq5"
+  ],
+  "non_live_headers": [
+    "Include/QSMC/QSMC_SvpFast.mqh",
+    "Include/QSMC/QSMC_SvpMetrics.mqh",
+    "Include/QSMC/QSMC_SvpReplay.mqh",
+    "Include/QSMC/QSMC_SvpScenario.mqh",
+    "Include/QSMC/QSMC_SymbolProxy.mqh"
+  ],
+  "sources": [
+    {
+      "file": "Include/QSMC/QSMC_Analysis.mqh",
+      "sha256": "99fb8489d09f55497004d63e690c940a6d337ef2290058dcb5bf518cc9ed0691",
+      "includes": [
+        "Include/QSMC/QSMC_AnalysisSnapshot.mqh",
+        "Include/QSMC/QSMC_SvpEngine.mqh",
+        "Include/QSMC/QSMC_SvpV170.mqh",
+        "Include/QSMC/QSMC_SvpNarrative.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 11,
+          "source": "bool Build(CQSMCEngine &engine,const QSMC_MTFSnapshot &mtf,const QSMC_V170Snapshot &v170,"
+        },
+        {
+          "line": 79,
+          "source": "bool Build(CQSMCEngine &engine,const QSMC_MTFSnapshot &mtf,const QSMC_V170Snapshot &v170,"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_AnalysisSnapshot.mqh",
+      "sha256": "9368bf24cdb2c534592d87ef3fce680e58761f681653350fca3a8e3636b617df",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh",
+        "Include/QSMC/QSMC_SvpDecision.mqh",
+        "Include/QSMC/QSMC_SvpMTF.mqh",
+        "Include/QSMC/QSMC_SvpSession.mqh",
+        "Include/QSMC/QSMC_SvpRegime.mqh",
+        "Include/QSMC/QSMC_SvpVolumeProfile.mqh",
+        "Include/QSMC/QSMC_SvpAOI.mqh",
+        "Include/QSMC/QSMC_SvpSmcX.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 19,
+          "source": "void QSMC_ReferenceDistances(const QSMC_Signal &x,const double price,QSMC_SignalDistances &o){"
+        },
+        {
+          "line": 48,
+          "source": "bool QSMC_ValidPublishedContext(const QSMC_SessionLevels &s,const QSMC_VolumeProfile &v,const QSMC_Regime regime,const double ratio){"
+        },
+        {
+          "line": 58,
+          "source": "bool QSMC_ValidSnapshotFacts(const SAnalysisSnapshot &o){"
+        },
+        {
+          "line": 108,
+          "source": "void QSMC_ResetAnalysisSnapshot(SAnalysisSnapshot &o){"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_Buffer.mqh",
+      "sha256": "7cc2ab40bd2d87172d9fef126ba0580cdb19f1f8393b269163c8d72cd9e9aa60",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh",
+        "Include/QSMC/QSMC_Math.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 7,
+          "source": "bool SameBar(const QSMC_BarStamp &a,const QSMC_BarStamp &b){return a.time==b.time&&a.open==b.open&&a.high==b.high&&a.low==b.low&&a.close==b.close&&a.tick_volume==b.tick_volume&&a.volume==b.volume&&a.spread==b.spread;}"
+        },
+        {
+          "line": 8,
+          "source": "void SaveTail(const QSMC_BarStamp &bars[],int n){int from=MathMax(0,n-m_capacity);m_count=n-from;for(int i=0;i<m_count;i++)m_tail[i]=bars[from+i];m_last_time=bars[n-1].time;m_ready=true;}"
+        },
+        {
+          "line": 10,
+          "source": "bool CanCopyFrom(CQSMCIntegrity &other){return m_capacity==96&&other.m_capacity==96&&ArraySize(m_tail)>=96&&ArraySize(other.m_tail)>=96&&m_count>=0&&m_count<=96&&other.m_count>=0&&other.m_count<=96;}"
+        },
+        {
+          "line": 11,
+          "source": "bool CopyFrom(CQSMCIntegrity &other){"
+        },
+        {
+          "line": 16,
+          "source": "bool Observe(const QSMC_BarStamp &bars[],const int n,bool &reset_required,const int expected_period_seconds=0){if(n<1||n>ArraySize(bars)||expected_period_seconds<0||ArraySize(m_tail)<m_capacity)return false;"
+        },
+        {
+          "line": 32,
+          "source": "bool ValidState(){"
+        },
+        {
+          "line": 38,
+          "source": "bool TryInit(int capacity){"
+        },
+        {
+          "line": 44,
+          "source": "void Init(int capacity){TryInit(capacity);}"
+        },
+        {
+          "line": 45,
+          "source": "bool TryPush(double value){"
+        },
+        {
+          "line": 53,
+          "source": "void Push(double value){TryPush(value);}"
+        },
+        {
+          "line": 54,
+          "source": "int Size(){return ValidState()?m_count:0;}"
+        },
+        {
+          "line": 55,
+          "source": "bool TryAt(int i,double &out){"
+        },
+        {
+          "line": 63,
+          "source": "double At(int i){double out=0;TryAt(i,out);return out;}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_ContextData.mqh",
+      "sha256": "22235d69d3609f96573694cfe8ac51b6f1d5d830ae775f4e6a50fd0f4a7eb637",
+      "includes": [
+        "Include/QSMC/QSMC_RatesValidation.mqh",
+        "Include/QSMC/QSMC_ContextOutcome.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 9,
+          "source": "QSMC_ContextOutcome QSMC_AcquireClosedContext(const string symbol,const ENUM_TIMEFRAMES frame,const int closed_want,const datetime cutoff,MqlRates &out[],int &bars){"
+        },
+        {
+          "line": 35,
+          "source": "int QSMC_CopyClosedContext(const string symbol,const ENUM_TIMEFRAMES frame,const int closed_want,const datetime cutoff,MqlRates &out[]){"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_ContextOutcome.mqh",
+      "sha256": "c0a77e269508a1f85df3aa5c36ce3e0ac906b40bb0b69288952e9658f50e08a1",
+      "includes": [],
+      "declaration_lines": [
+        {
+          "line": 10,
+          "source": "bool QSMC_PublicationEligible(const QSMC_ContextOutcome outcome){return outcome==QSMC_CONTEXT_READY||outcome==QSMC_CONTEXT_UNAVAILABLE;}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_Math.mqh",
+      "sha256": "99076a0f9cac0a176870dbfb8728a4b400bb5d619cad91b417a2767728d937b9",
+      "includes": [
+        "Include/QSMC/QSMC_RatesValidation.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 5,
+          "source": "double Clamp(const double x,const double lo,const double hi){if(!MathIsValidNumber(x)||!MathIsValidNumber(lo)||!MathIsValidNumber(hi)||lo>hi)return 0;return MathMax(lo,MathMin(hi,x));}"
+        },
+        {
+          "line": 8,
+          "source": "double Lerp(const double a,const double b,const double t){"
+        },
+        {
+          "line": 14,
+          "source": "double Logistic(const double x){if(!MathIsValidNumber(x))return 0;if(x>36)return 1;if(x< -36)return 0;return 1.0/(1.0+MathExp(-x));}"
+        },
+        {
+          "line": 15,
+          "source": "double TrueRange(const double h,const double l,const double prev_close){if(!MathIsValidNumber(h)||!MathIsValidNumber(l)||!MathIsValidNumber(prev_close)||h<l||!MathIsValidNumber(h-l)||!MathIsValidNumber(h-prev_close)||!MathIsValidNumber(l-prev_close))return 0;return MathMax(h-l,MathMax(MathAbs(h-prev_close),MathAbs(l-prev_close)));}"
+        },
+        {
+          "line": 26,
+          "source": "bool ProfileGeometry(const double lo,const double hi,const int bins,double &step){"
+        },
+        {
+          "line": 38,
+          "source": "bool TypicalPrice(const MqlRates &b,double &out){"
+        },
+        {
+          "line": 44,
+          "source": "int BinIndex(const double p,const double lo,const double hi,const int bins){"
+        },
+        {
+          "line": 51,
+          "source": "bool ATR_SMA(const MqlRates &rates[],const int start,const int period,double &out){"
+        },
+        {
+          "line": 63,
+          "source": "double Percentile(double &values[],const int count,const double p){"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_RatesValidation.mqh",
+      "sha256": "fdf9ce7511e4ced3febf190c5e5ab1cc71e4cbe4a202a0bca1a5c1ecf200aa0c",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 6,
+          "source": "bool QSMC_ValidPrices(const MqlRates &b){"
+        },
+        {
+          "line": 13,
+          "source": "bool QSMC_ExactTickVolumes(const MqlRates &r[],const int n){"
+        },
+        {
+          "line": 17,
+          "source": "bool QSMC_ValidHourWindow(const int start,const int end){return start>=0&&start<24&&end>=0&&end<=24;}"
+        },
+        {
+          "line": 18,
+          "source": "bool QSMC_ValidRate(const MqlRates &b){"
+        },
+        {
+          "line": 21,
+          "source": "bool QSMC_ValidateRates(const MqlRates &r[],const int n,const int minimum=1){"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SignalRegistry.mqh",
+      "sha256": "aab2c0d25585e710fa394dbad818cf392404ad60f90b51698d198973917b8a9a",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh",
+        "Include/QSMC/QSMC_AnalysisSnapshot.mqh",
+        "Include/QSMC/QSMC_RatesValidation.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 9,
+          "source": "string QSMC_DetectionKindText(QSMC_DetectionKind k){"
+        },
+        {
+          "line": 23,
+          "source": "string QSMC_SignalStateText(QSMC_SignalState st){"
+        },
+        {
+          "line": 39,
+          "source": "string QSMC_RequiredConfirmationText(const QSMC_Signal &x){"
+        },
+        {
+          "line": 44,
+          "source": "string QSMC_ExplainSignal(const QSMC_Signal &x){"
+        },
+        {
+          "line": 58,
+          "source": "string QSMC_ExplainSignal(const QSMC_Signal &x,const QSMC_SignalDistances &d,const int digits){"
+        },
+        {
+          "line": 70,
+          "source": "void Transition(QSMC_Signal &x,QSMC_SignalState st,datetime t){x.state=st;"
+        },
+        {
+          "line": 78,
+          "source": "void CompactTerminal(){int w=0;for(int i=0;i<count;i++)if(s[i].state<QSMC_SIGNAL_INVALIDATED){if(w!=i)s[w]=s[i];w++;}count=w;}"
+        },
+        {
+          "line": 82,
+          "source": "bool StorageReady(){return count>=0&&count<=QSMC_MAX_SIGNALS&&ArraySize(s)>=QSMC_MAX_SIGNALS;}"
+        },
+        {
+          "line": 83,
+          "source": "bool CopyFrom(CQSMCSignalRegistry &other){"
+        },
+        {
+          "line": 114,
+          "source": "void Update(const MqlRates &bar,const MqlRates &previous,double approach_distance,double touch_distance){"
+        },
+        {
+          "line": 118,
+          "source": "bool CanUpdate(const SAnalysisSnapshot &evaluation){"
+        },
+        {
+          "line": 135,
+          "source": "void Update(const SAnalysisSnapshot &evaluation){"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpAOI.mqh",
+      "sha256": "2219a88ad55cbcfa39699ef361a096b2602e51f7309673ab4522badae07a906e",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 8,
+          "source": "bool Nearest(const QSMC_Zone &zones[],int n,double price,double scale,QSMC_AOIResult &o){"
+        },
+        {
+          "line": 26,
+          "source": "bool Reference(const QSMC_Zone &zones[],const int n,const double price,const QSMC_Bias direction,const datetime asof,QSMC_AOIResult &result){"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpAuction.mqh",
+      "sha256": "85a2b0eae38bdfc9729204cf8d8366031d35736d21ff6572bce79693a26a245d",
+      "includes": [
+        "Include/QSMC/QSMC_Math.mqh"
+      ],
+      "declaration_lines": []
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpChart.mqh",
+      "sha256": "1859ab8b4dd7ed431de78102e65098640f7ebaab33ebb8ef0198890a5c727c8f",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh",
+        "Include/QSMC/QSMC_AnalysisSnapshot.mqh",
+        "Include/QSMC/QSMC_SvpZones.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 7,
+          "source": "bool IsLiveZone(const QSMC_Zone &zone){return zone.state==QSMC_ZONE_ACTIVE||zone.state==QSMC_ZONE_TOUCHED;}"
+        },
+        {
+          "line": 22,
+          "source": "void SetPrefix(string p){if(StringLen(p)>0)prefix=p;}"
+        },
+        {
+          "line": 23,
+          "source": "bool DrawZone(ulong id,datetime t1,double p1,datetime t2,double p2,color c,bool historical=false,string tooltip=\"\"){"
+        },
+        {
+          "line": 37,
+          "source": "bool DrawLevel(const string tag,datetime t1,double p1,datetime t2,double p2,color c){if(StringLen(tag)<1||t1<=0||t2<t1||!MathIsValidNumber(p1)||!MathIsValidNumber(p2))return false;string name=prefix+\"L_\"+tag;if(ObjectFind(0,name)<0){if(!ObjectCreate(0,name,OBJ_TREND,0,t1,p1,t2,p2))return false;}else{ObjectMove(0,name,0,t1,p1);ObjectMove(0,name,1,t2,p2);}ObjectSetInteger(0,name,OBJPROP_COLOR,c);ObjectSetInteger(0,name,OBJPROP_RAY_RIGHT,false);ObjectSetInteger(0,name,OBJPROP_BACK,true);return true;}"
+        },
+        {
+          "line": 40,
+          "source": "bool Render(const SAnalysisSnapshot &snapshot,const bool show_historical,const int max_historical,const int extend_bars){"
+        },
+        {
+          "line": 67,
+          "source": "void Clear(){if(StringLen(prefix)>0)ObjectsDeleteAll(0,prefix);}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpConfluence.mqh",
+      "sha256": "b1930e462e5316b9d308a2152345fa5318795e702ae65bef362930b9687cd10a",
+      "includes": [
+        "Include/QSMC/QSMC_Math.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 9,
+          "source": "bool Evaluate(const QSMC_Bias &biases[],const double &weights[],int n,QSMC_Confluence &o){"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpCore.mqh",
+      "sha256": "160d6d2fcb1ef807a0d6bd680e65fb96e917049e4a146d7e0d1e4ffabeecc3c6",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh",
+        "Include/QSMC/QSMC_Math.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 7,
+          "source": "bool ConfirmSwing(const MqlRates &r[],int i,int left,int right,QSMC_Swing &out){int n=ArraySize(r);if(left<0||right<0||i<0||i>=n||i<left||right>=n-i)return false;"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpCtx.mqh",
+      "sha256": "b8563f14a77eec4b92d13e81a10d77d25aa983416aeae3cf6eff86d0ea270719",
+      "includes": [
+        "Include/QSMC/QSMC_RatesValidation.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 6,
+          "source": "bool InWindow(int h,int start,int end){if(h<0||h>23||!QSMC_ValidHourWindow(start,end))return false;if(start==end)return true;if(start<end)return h>=start&&h<end;return h>=start||h<end;}"
+        },
+        {
+          "line": 8,
+          "source": "bool Evaluate(const MqlRates &r[],int n,datetime anchor,int start_hour,int end_hour,QSMC_ContextResult &result){QSMC_ContextResult o;ZeroMemory(o);if(!QSMC_ValidateRates(r,n)||!QSMC_ExactTickVolumes(r,n))return false;o.kill_zone=false;o.server_hour=0;o.avwap=0;o.avwap_ready=false;if(n<1||anchor<0||!QSMC_ValidHourWindow(start_hour,end_hour))return false;MqlDateTime dt;if(!TimeToStruct(r[n-1].time,dt)||dt.hour<0||dt.hour>23)return false;o.server_hour=dt.hour;o.kill_zone=InWindow(dt.hour,start_hour,end_hour);double pv=0,v=0;for(int i=0;i<n;i++)if(r[i].time>=anchor){double typ=(r[i].high+r[i].low+r[i].close)/3.0;if(!MathIsValidNumber(typ)||!MathIsValidNumber(typ*(double)r[i].tick_volume)||!MathIsValidNumber(pv+typ*(double)r[i].tick_volume))return false;pv+=typ*(double)r[i].tick_volume;v+=(double)r[i].tick_volume;}if(v>0){o.avwap=pv/v;if(!MathIsValidNumber(o.avwap))return false;o.avwap_ready=true;}result=o;return true;}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpDashboard.mqh",
+      "sha256": "922c72d8f640316aa6828fd15f3849d5536e7827eb3331478b743a45a59fd2be",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh",
+        "Include/QSMC/QSMC_Analysis.mqh",
+        "Include/QSMC/QSMC_SignalRegistry.mqh",
+        "Include/QSMC/QSMC_SvpZones.mqh",
+        "Include/QSMC/QSMC_SvpEngine.mqh",
+        "Include/QSMC/QSMC_SvpMTF.mqh",
+        "Include/QSMC/QSMC_SvpV170.mqh",
+        "Include/QSMC/QSMC_SvpAOI.mqh",
+        "Include/QSMC/QSMC_Math.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 50,
+          "source": "string BiasText(QSMC_Bias b){return b==QSMC_BIAS_BULL?\"BULL\":(b==QSMC_BIAS_BEAR?\"BEAR\":\"NEUTRAL\");}"
+        },
+        {
+          "line": 51,
+          "source": "string EventText(QSMC_StructureEvent e){"
+        },
+        {
+          "line": 56,
+          "source": "string SwingKindText(QSMC_SwingKind k){"
+        },
+        {
+          "line": 64,
+          "source": "string RegimeText(QSMC_Regime r){"
+        },
+        {
+          "line": 71,
+          "source": "string OutputText(int o){"
+        },
+        {
+          "line": 78,
+          "source": "bool CopyZones(CQSMCEngine &engine,QSMC_Zone &out[]){"
+        },
+        {
+          "line": 85,
+          "source": "bool Build(const SAnalysisSnapshot &snapshot,QSMC_DashboardSnapshot &result){"
+        },
+        {
+          "line": 169,
+          "source": "bool Build(CQSMCEngine &engine,const QSMC_MTFSnapshot &mtf,const QSMC_V170Snapshot &v170,"
+        },
+        {
+          "line": 177,
+          "source": "bool Build(CQSMCEngine &engine,const QSMC_MTFSnapshot &mtf,const QSMC_V170Snapshot &v170,"
+        },
+        {
+          "line": 179,
+          "source": "bool ValidView(const QSMC_DashboardSnapshot &o){"
+        },
+        {
+          "line": 211,
+          "source": "string Render(const QSMC_DashboardSnapshot &o){"
+        },
+        {
+          "line": 261,
+          "source": "string Clip(const string text,const int limit){if(limit<4)return \"\";return StringLen(text)<=limit?text:StringSubstr(text,0,limit-3)+\"...\";}"
+        },
+        {
+          "line": 262,
+          "source": "string Frame(const string label,const QSMC_MTFLevel &level){return label+\"=\"+(level.ready?BiasText(level.bias):\"unavailable\");}"
+        },
+        {
+          "line": 264,
+          "source": "bool TryRender(const SAnalysisSnapshot &snapshot,string &result){"
+        },
+        {
+          "line": 284,
+          "source": "string Render(const SAnalysisSnapshot &snapshot){string text=\"\";if(!TryRender(snapshot,text))return \"QSMC: analysis unavailable\";return text;}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpDecision.mqh",
+      "sha256": "53c071c15251f9de5f425183c47c329d2ae087b17c83160c124ebe03305d9ea3",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 10,
+          "source": "int Assemble(QSMC_Bias structure,QSMC_Bias liquidity,QSMC_Bias zones,QSMC_Bias higher_tf,int &score){if(!QSMC_ValidBias(structure)||!QSMC_ValidBias(liquidity)||!QSMC_ValidBias(zones)||!QSMC_ValidBias(higher_tf))return 0;score=(int)structure*2+(int)liquidity+(int)zones+(int)higher_tf;if(score>=3)return 1;if(score<=-3)return -1;return 0;}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpDelta.mqh",
+      "sha256": "b01ee4a39980b12bca4a8ebd7c78f620a47d5347df29504dc576f88c55c0c400",
+      "includes": [
+        "Include/QSMC/QSMC_RatesValidation.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 7,
+          "source": "bool Estimate(const MqlRates &r[],int start,int count,QSMC_DeltaResult &result){QSMC_DeltaResult o;ZeroMemory(o);int n=ArraySize(r);if(count<1||start<0||start>n||count>n-start||!QSMC_ValidateRates(r,start+count)||!QSMC_ExactTickVolumes(r,start+count))return false;o.estimated_delta=0;o.cumulative_delta=0;o.absorption_score=0;o.bars=0;double absorbed=0,total=0;for(int i=start;i<start+count;i++){double range=r[i].high-r[i].low;if(range<=0)continue;double signed_fraction=2.0*((r[i].close-r[i].low)/range)-1.0;double d=signed_fraction*(double)r[i].tick_volume;o.estimated_delta+=d;o.cumulative_delta+=d;total+=(double)r[i].tick_volume;if(MathAbs(r[i].close-r[i].open)<=range*0.2)absorbed+=(double)r[i].tick_volume;}o.absorption_score=total>0?absorbed/total:0;o.bars=count;if(!MathIsValidNumber(o.estimated_delta)||!MathIsValidNumber(o.absorption_score))return false;result=o;return true;}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpEngine.mqh",
+      "sha256": "3c802989ae3ff3672547c7a69be59d2da96e5bae74f555ac42fbcbc2cc244fa7",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh",
+        "Include/QSMC/QSMC_TransactionGuard.mqh",
+        "Include/QSMC/QSMC_SvpCore.mqh",
+        "Include/QSMC/QSMC_SvpLiquidity.mqh",
+        "Include/QSMC/QSMC_SvpZones.mqh",
+        "Include/QSMC/QSMC_SignalRegistry.mqh",
+        "Include/QSMC/QSMC_SvpDecision.mqh",
+        "Include/QSMC/QSMC_SvpTemporalOB.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 17,
+          "source": "void QSMC_DefaultEngineParams(QSMC_EngineParams &p){p.swing_left=3;p.swing_right=3;p.period_seconds=300;p.signal_expiry_bars=24;p.equal_tolerance=0.10;p.approach_distance=0.20;p.point=0.01;p.temporal_half_life_seconds=7*86400;}"
+        },
+        {
+          "line": 20,
+          "source": "bool QSMC_ValidateEngineParams(const QSMC_EngineParams &p){"
+        },
+        {
+          "line": 32,
+          "source": "bool QSMC_TryTargetFor(const double level,const double invalidation,const QSMC_Bias dir,const double point,double &out){"
+        },
+        {
+          "line": 38,
+          "source": "double QSMC_TargetFor(const double level,const double invalidation,const QSMC_Bias dir,const double point){double out=0;QSMC_TryTargetFor(level,invalidation,dir,point,out);return out;}"
+        },
+        {
+          "line": 68,
+          "source": "bool CopyState(CQSMCEngine &other,const bool outward){"
+        },
+        {
+          "line": 78,
+          "source": "double CheckedTarget(double level,double invalidation,QSMC_Bias dir,double point){double value=0;if(!QSMC_TryTargetFor(level,invalidation,dir,point,value))m_evaluation_failed=true;return value;}"
+        },
+        {
+          "line": 83,
+          "source": "void ResetState(){"
+        },
+        {
+          "line": 99,
+          "source": "void Reset(){ResetState();}"
+        },
+        {
+          "line": 105,
+          "source": "double LastConfirmedHigh(){return m_prev_high_sw.event_time>0?m_prev_high_sw.price:0;}"
+        },
+        {
+          "line": 106,
+          "source": "double LastConfirmedLow(){return m_prev_low_sw.event_time>0?m_prev_low_sw.price:0;}"
+        },
+        {
+          "line": 107,
+          "source": "double ActiveHigh(){return m_last_high;}"
+        },
+        {
+          "line": 108,
+          "source": "double ActiveLow(){return m_last_low;}"
+        },
+        {
+          "line": 113,
+          "source": "double PriorDayHigh(){return m_pdh;}"
+        },
+        {
+          "line": 114,
+          "source": "double PriorDayLow(){return m_pdl;}"
+        },
+        {
+          "line": 116,
+          "source": "int SignalCount(){return m_signals.Count();}"
+        },
+        {
+          "line": 117,
+          "source": "int ZoneCount(){return m_zones.Count();}"
+        },
+        {
+          "line": 118,
+          "source": "int LevelCount(){return m_liquidity.Count();}"
+        },
+        {
+          "line": 142,
+          "source": "bool Process(const MqlRates &r[],const int closed,const QSMC_EngineParams &p){"
+        },
+        {
+          "line": 147,
+          "source": "bool Process(const MqlRates &r[],const int closed,const QSMC_EngineParams &p,SAnalysisSnapshot &evaluation){"
+        },
+        {
+          "line": 164,
+          "source": "bool Fork(CQSMCEngine &destination){return CopyState(destination,true);}"
+        },
+        {
+          "line": 165,
+          "source": "bool CanCommitFrom(CQSMCEngine &other){return m_zones.StorageReady()&&m_signals.StorageReady()&&m_liquidity.StorageReady()&&other.m_zones.StorageReady()&&other.m_signals.StorageReady()&&other.m_liquidity.StorageReady();}"
+        },
+        {
+          "line": 166,
+          "source": "bool CommitFrom(CQSMCEngine &source){return CopyState(source,false);}"
+        },
+        {
+          "line": 168,
+          "source": "bool ProcessWorking(const MqlRates &r[],const int closed,const QSMC_EngineParams &p,SAnalysisSnapshot &evaluation){"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpFast.mqh",
+      "sha256": "01a9dbb16d85f388f7c49d300920f3d66d68d5193b4b059ddfa9a14f1c4e8eb0",
+      "includes": [
+        "Include/QSMC/QSMC_RatesValidation.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 8,
+          "source": "void Reset(){last=0;}"
+        },
+        {
+          "line": 12,
+          "source": "int FirstUnprocessed(const MqlRates &r[],int n){"
+        },
+        {
+          "line": 18,
+          "source": "bool Commit(datetime t){if(t<=last)return false;last=t;return true;}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpFund.mqh",
+      "sha256": "5a4e9bea4311c86d4be0a8da5ecef43b386eca2072616bf6023c3cd49144faf7",
+      "includes": [],
+      "declaration_lines": [
+        {
+          "line": 8,
+          "source": "bool Evaluate(const QSMC_FundSnapshot &current,const QSMC_FundSnapshot &previous,datetime now,int max_age_seconds,QSMC_FundResult &o){"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpLiquidity.mqh",
+      "sha256": "69c4bb4179d9f9bcb2cd4e521b0c39a84094041f9156a0c4e8ea0ef44697e209",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh",
+        "Include/QSMC/QSMC_SvpSession.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 10,
+          "source": "bool PDH_PDL(const MqlRates &r[],int n,double &pdh,double &pdl){return QSMC_Session::PriorDay(r,n,pdh,pdl);}"
+        },
+        {
+          "line": 12,
+          "source": "bool EqualLevel(double a,double b,double tolerance){return MathIsValidNumber(a)&&MathIsValidNumber(b)&&MathIsValidNumber(tolerance)&&tolerance>=0&&MathIsValidNumber(a-b)&&MathAbs(a-b)<=tolerance;}"
+        },
+        {
+          "line": 16,
+          "source": "void CompactTerminal(){int w=0;for(int i=0;i<count;i++)if(a[i].state==QSMC_LIQ_ACTIVE){if(w!=i)a[w]=a[i];w++;}count=w;}"
+        },
+        {
+          "line": 20,
+          "source": "bool StorageReady(){return count>=0&&count<=QSMC_MAX_LIQUIDITY&&ArraySize(a)>=QSMC_MAX_LIQUIDITY;}"
+        },
+        {
+          "line": 21,
+          "source": "bool CopyFrom(CQSMCLiquidityBook &other){"
+        },
+        {
+          "line": 35,
+          "source": "void Invalidate(int index,datetime when){if(index>=0&&index<count&&a[index].state==QSMC_LIQ_ACTIVE&&when>=a[index].available_time&&when>=last_evaluation_time){a[index].state=QSMC_LIQ_INVALIDATED;a[index].transition_time=when;last_evaluation_time=when;}}"
+        },
+        {
+          "line": 36,
+          "source": "bool Process(int index,const MqlRates &bar,QSMC_SweepResult &event){event=QSMC_SWEEP_NONE;if(index<0||index>=count||!QSMC_ValidRate(bar)||bar.time<last_evaluation_time)return false;if(a[index].state!=QSMC_LIQ_ACTIVE||bar.time<a[index].available_time)return false;last_evaluation_time=bar.time;event=QSMC_Liquidity::ClassifySweep(bar,a[index].price,a[index].is_high);if(event==QSMC_SWEEP_NONE)return false;a[index].state=(event==QSMC_SWEEP_REJECTION?QSMC_LIQ_SWEPT:QSMC_LIQ_ACCEPTED);a[index].transition_time=bar.time;return true;}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpMO.mqh",
+      "sha256": "44327fd750162160fab9e5d75d93b23d900f5a6329a53ef513d43c538318ef96",
+      "includes": [
+        "Include/QSMC/QSMC_Math.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 6,
+          "source": "bool Get(const MqlRates &r[],int n,QSMC_MOResult &result){QSMC_MOResult o;ZeroMemory(o);if(!QSMC_ValidateRates(r,n))return false;o.midnight_open=0;o.distance=0;o.midnight_time=0;o.ready=false;if(n<1)return false;datetime d=QSMC_Math::DayStart(r[n-1].time);for(int i=n-1;i>=0;i--)if(r[i].time<d){o.midnight_open=r[i+1].open;o.midnight_time=r[i+1].time;o.ready=true;break;}if(o.ready)o.distance=r[n-1].close-o.midnight_open;if(!o.ready||!MathIsValidNumber(o.distance))return false;result=o;return true;}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpMTF.mqh",
+      "sha256": "9800e6ae08044c2abdf450772aabafd794d9a4119f03cf77cf8d97551d25bee4",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh",
+        "Include/QSMC/QSMC_ContextOutcome.mqh",
+        "Include/QSMC/QSMC_SvpCore.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 16,
+          "source": "bool Valid(const QSMC_MTFSnapshot &o){"
+        },
+        {
+          "line": 27,
+          "source": "bool StructureBias(const MqlRates &r[],const int n,const int swing_left,const int swing_right,QSMC_Bias &result){"
+        },
+        {
+          "line": 43,
+          "source": "QSMC_ContextOutcome BuildLevel(const MqlRates &r[],const int n,const int swing_left,const int swing_right,QSMC_MTFLevel &result){"
+        },
+        {
+          "line": 53,
+          "source": "void SetLevel(QSMC_MTFLevel &l,const MqlRates &r[],const int n,const int swing_left,const int swing_right){"
+        },
+        {
+          "line": 59,
+          "source": "QSMC_ContextOutcome AggregateOutcome(QSMC_MTFSnapshot &result){"
+        },
+        {
+          "line": 77,
+          "source": "bool PublicationValid(const QSMC_MTFSnapshot &o,const QSMC_ContextOutcome outcome,const datetime cutoff=0){"
+        },
+        {
+          "line": 88,
+          "source": "bool Aggregate(QSMC_MTFSnapshot &o){return AggregateOutcome(o)==QSMC_CONTEXT_READY;}"
+        },
+        {
+          "line": 89,
+          "source": "QSMC_ContextOutcome Evaluate5Outcome(const MqlRates &d1[],const int nd1,const MqlRates &h4[],const int nh4,const MqlRates &h1[],const int nh1,const MqlRates &m15[],const int nm15,const MqlRates &m5v[],const int nm5,const int swing_left,const int swing_right,QSMC_MTFSnapshot &result){"
+        },
+        {
+          "line": 99,
+          "source": "QSMC_ContextOutcome EvaluateOutcome(const MqlRates &d1[],const int nd1,const MqlRates &h4[],const int nh4,const MqlRates &h1[],const int nh1,const int swing_left,const int swing_right,QSMC_MTFSnapshot &result){"
+        },
+        {
+          "line": 102,
+          "source": "bool Evaluate(const MqlRates &d1[],const int nd1,const MqlRates &h4[],const int nh4,const MqlRates &h1[],const int nh1,const int swing_left,const int swing_right,QSMC_MTFSnapshot &o){return EvaluateOutcome(d1,nd1,h4,nh4,h1,nh1,swing_left,swing_right,o)==QSMC_CONTEXT_READY;}"
+        },
+        {
+          "line": 103,
+          "source": "bool Evaluate5(const MqlRates &d1[],const int nd1,const MqlRates &h4[],const int nh4,const MqlRates &h1[],const int nh1,const MqlRates &m15[],const int nm15,const MqlRates &m5v[],const int nm5,const int swing_left,const int swing_right,QSMC_MTFSnapshot &o){return Evaluate5Outcome(d1,nd1,h4,nh4,h1,nh1,m15,nm15,m5v,nm5,swing_left,swing_right,o)==QSMC_CONTEXT_READY;}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpMetrics.mqh",
+      "sha256": "e2b799ed9d65e38fe050d4dd05d4669ffc0dfb196c29334d16e5fdf3ae716e3a",
+      "includes": [],
+      "declaration_lines": [
+        {
+          "line": 9,
+          "source": "bool Normalize(const double &raw[],int n,double &out[]){if(n<1||ArraySize(raw)<n)return false;double sum=0;for(int i=0;i<n;i++){if(!MathIsValidNumber(raw[i])||!MathIsValidNumber(sum+MathAbs(raw[i])))return false;sum+=MathAbs(raw[i]);}if(ArrayResize(out,n)!=n)return false;for(int i=0;i<n;i++)out[i]=sum>0?MathAbs(raw[i])/sum:0;return true;}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpNarrative.mqh",
+      "sha256": "151dc9f028fead794bdd0a262f146e979f04ced946387a976687e4c6c32e9359",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh",
+        "Include/QSMC/QSMC_TransactionGuard.mqh",
+        "Include/QSMC/QSMC_AnalysisSnapshot.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 8,
+          "source": "string ReferenceLine(const SAnalysisSnapshot &o,const QSMC_Bias direction){"
+        },
+        {
+          "line": 20,
+          "source": "string LiquidityReferences(const SAnalysisSnapshot &o){"
+        },
+        {
+          "line": 32,
+          "source": "string Build(const SAnalysisSnapshot &o){"
+        },
+        {
+          "line": 51,
+          "source": "string Build(QSMC_Bias bias,QSMC_StructureEvent structure,bool liquidity_sweep,bool near_zone,bool expanding){if(!QSMC_ValidBias(bias)||structure<QSMC_EVENT_NONE||structure>QSMC_EVENT_MSS)return \"\";string s=(bias==QSMC_BIAS_BULL?\"Bullish context\":(bias==QSMC_BIAS_BEAR?\"Bearish context\":\"Neutral context\"));if(structure==QSMC_EVENT_BOS)s+=\"; structure BOS\";else if(structure==QSMC_EVENT_CHOCH)s+=\"; structure CHoCH\";else if(structure==QSMC_EVENT_MSS)s+=\"; structure MSS\";if(liquidity_sweep)s+=\"; liquidity event\";if(near_zone)s+=\"; price near active zone\";s+=(expanding?\"; expansion regime\":\"; no confirmed expansion\");return s;}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpNodes.mqh",
+      "sha256": "fd34f5dc79ec0b830db81eafaade4de2894c2b99855928f2292340e3299a7bd9",
+      "includes": [
+        "Include/QSMC/QSMC_Math.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 8,
+          "source": "bool Build(const MqlRates &r[],int n,int bins,QSMC_NodeResult &o){"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpRegime.mqh",
+      "sha256": "0cd50c29d51caf7fa6533162731307ecd3bd4271b0d7ba32ed327a19e5227014",
+      "includes": [
+        "Include/QSMC/QSMC_Math.mqh"
+      ],
+      "declaration_lines": []
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpReplay.mqh",
+      "sha256": "b3104543d431a4ac46ee6a461145ed0f655a461b5fabcc64680df4c6caca589d",
+      "includes": [
+        "Include/QSMC/QSMC_RatesValidation.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 8,
+          "source": "void Begin(){cursor=0;previous=0;valid=true;}"
+        },
+        {
+          "line": 12,
+          "source": "bool Next(const MqlRates &r[],int n,int &index){"
+        },
+        {
+          "line": 22,
+          "source": "bool IsValid(){return valid;}"
+        },
+        {
+          "line": 23,
+          "source": "int Position(){return cursor;}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpSMT.mqh",
+      "sha256": "beb43152eb033df00ee7636b7cd964963b7c2fc40ca18c4c9d533e88991ab63f",
+      "includes": [
+        "Include/QSMC/QSMC_RatesValidation.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 7,
+          "source": "bool Compare(const MqlRates &primary[],const MqlRates &peer[],int lookback,QSMC_SMTResult &result){QSMC_SMTResult o;ZeroMemory(o);if(!QSMC_ValidateRates(primary,ArraySize(primary))||!QSMC_ValidateRates(peer,ArraySize(peer)))return false;o.available=false;o.bullish_divergence=false;o.bearish_divergence=false;o.event_time=0;o.primary_change=0;o.peer_change=0;int np=ArraySize(primary),nq=ArraySize(peer);if(lookback<1||np<=lookback||nq<2)return false;int p=np-1;datetime t=primary[p].time;int q=-1;for(int j=nq-1;j>=0;j--)if(peer[j].time==t){q=j;break;}if(q<lookback||primary[p-lookback].close==0||peer[q-lookback].close==0)return false;o.primary_change=primary[p].close/primary[p-lookback].close-1;o.peer_change=peer[q].close/peer[q-lookback].close-1;if(!MathIsValidNumber(o.primary_change)||!MathIsValidNumber(o.peer_change)||(o.primary_change==0&&primary[p].close!=primary[p-lookback].close)||(o.peer_change==0&&peer[q].close!=peer[q-lookback].close))return false;o.event_time=t;o.available=true;o.bullish_divergence=o.primary_change<0&&o.peer_change>0;o.bearish_divergence=o.primary_change>0&&o.peer_change<0;result=o;return true;}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpScenario.mqh",
+      "sha256": "40194e153baa1796f7e10a74136f071668cb26cca7079018004a2dfc93aa7d6f",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh",
+        "Include/QSMC/QSMC_SvpEngine.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 24,
+          "source": "bool Run(const QSMC_ScenarioStep &steps[],const int nsteps,"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpSession.mqh",
+      "sha256": "746796b46739a64b1f07b03aee383938cadc5024ff7434e73e1836f7d54ae3c9",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh",
+        "Include/QSMC/QSMC_Math.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 8,
+          "source": "bool InHours(int h,int start,int end){if(h<0||h>23||!QSMC_ValidHourWindow(start,end))return false;if(start==end)return true;if(start<end)return h>=start&&h<end;return h>=start||h<end;}"
+        },
+        {
+          "line": 14,
+          "source": "bool PriorDay(const MqlRates &r[],int n,double &pdh,double &pdl){"
+        },
+        {
+          "line": 24,
+          "source": "bool Build(const MqlRates &r[],int n,int asia_start,int asia_end,int london_start,int london_end,int ny_start,int ny_end,QSMC_SessionLevels &result){QSMC_SessionLevels o;ZeroMemory(o);if(!QSMC_ValidateRates(r,n,2))return false;if(!QSMC_ValidHourWindow(asia_start,asia_end)||!QSMC_ValidHourWindow(london_start,london_end)||!QSMC_ValidHourWindow(ny_start,ny_end))return false;ZeroMemory(o);datetime day=QSMC_Math::DayStart(r[n-1].time);o.day_start=day;o.asia_high=o.london_high=o.ny_high=-DBL_MAX;o.asia_low=o.london_low=o.ny_low=DBL_MAX;o.pdh=-DBL_MAX;o.pdl=DBL_MAX;for(int i=0;i<n;i++){if(r[i].time<day)continue;MqlDateTime dt;if(!TimeToStruct(r[i].time,dt)||dt.hour<0||dt.hour>23)return false;if(InHours(dt.hour,asia_start,asia_end)){o.asia_high=MathMax(o.asia_high,r[i].high);o.asia_low=MathMin(o.asia_low,r[i].low);o.asia_ready=true;}if(InHours(dt.hour,london_start,london_end)){o.london_high=MathMax(o.london_high,r[i].high);o.london_low=MathMin(o.london_low,r[i].low);o.london_ready=true;}if(InHours(dt.hour,ny_start,ny_end)){o.ny_high=MathMax(o.ny_high,r[i].high);o.ny_low=MathMin(o.ny_low,r[i].low);o.ny_ready=true;}}o.prior_day_ready=PriorDay(r,n,o.pdh,o.pdl);"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpSmcX.mqh",
+      "sha256": "fb254a91810dff4eb668ed637594726851ffdc44a59b54e6229dbba14633618e",
+      "includes": [
+        "Include/QSMC/QSMC_Math.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 7,
+          "source": "bool Valid(const QSMC_Features &f){"
+        },
+        {
+          "line": 17,
+          "source": "bool Empty(const QSMC_Features &f){return Valid(f)&&f.return_atr==0&&f.acceleration_atr==0&&f.close_location==0&&f.range_percentile==0&&f.body_ratio==0&&f.upper_wick_ratio==0&&f.lower_wick_ratio==0&&f.efficiency==0&&f.pressure_bars==0;}"
+        },
+        {
+          "line": 20,
+          "source": "bool Extract(const MqlRates &r[],int n,double atr,QSMC_Features &result){"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpStrong.mqh",
+      "sha256": "f49a3c2ed8c907e0e9fff666ebe5ea31fb68676a17345ca210c7460695209476",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 6,
+          "source": "double Score(double displacement_atr,int retests,bool fresh){if(!MathIsValidNumber(displacement_atr)||displacement_atr<0||retests<0)return 0;double d=MathMax(0,MathMin(3,displacement_atr))/3.0;double r=1.0/(1.0+MathMax(0,retests));return MathMax(0,MathMin(1,(0.75*d+0.25*r)*(fresh?1.0:0.8)));}"
+        },
+        {
+          "line": 7,
+          "source": "bool IsStrong(double score,double threshold){return MathIsValidNumber(score)&&MathIsValidNumber(threshold)&&score>=0&&score<=1&&threshold>=0&&threshold<=1&&score>=threshold;}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpTemporalOB.mqh",
+      "sha256": "142f7a497faf6dd41bf140444c9bfff6da1fc95ee3e7422d84130cd09df071b0",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 7,
+          "source": "bool TryAgeWeight(datetime event_time,datetime asof,double half_life_seconds,double &out){"
+        },
+        {
+          "line": 13,
+          "source": "double AgeWeight(datetime event_time,datetime asof,double half_life_seconds){double out=0;TryAgeWeight(event_time,asof,half_life_seconds,out);return out;}"
+        },
+        {
+          "line": 14,
+          "source": "void ApplyDecay(QSMC_Zone &zone,datetime asof,double half_life_seconds){"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpTimeCycles.mqh",
+      "sha256": "7fb6c39eebdb4a1376c959ec6b802adb3ef51f731ec64697a7ec185d34244742",
+      "includes": [
+        "Include/QSMC/QSMC_RatesValidation.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 7,
+          "source": "int Build(const MqlRates &r[],int n,QSMC_TimeBucket &result[]){QSMC_TimeBucket out[24];if(!QSMC_ValidateRates(r,n))return 0;for(int h=0;h<24;h++){out[h].hour=h;out[h].samples=0;out[h].mean_range=0;out[h].mean_tick_volume=0;}for(int i=0;i<n;i++){MqlDateTime dt;if(!TimeToStruct(r[i].time,dt)||dt.hour<0||dt.hour>23)return 0;int h=dt.hour;if(!MathIsValidNumber(out[h].mean_range+(r[i].high-r[i].low)))return 0;out[h].samples++;out[h].mean_range+=r[i].high-r[i].low;out[h].mean_tick_volume+=(double)r[i].tick_volume;}for(int h=0;h<24;h++)if(out[h].samples>0){out[h].mean_range/=out[h].samples;out[h].mean_tick_volume/=out[h].samples;}if(ArrayResize(result,24)!=24)return 0;for(int h=0;h<24;h++)result[h]=out[h];return 24;}"
+        },
+        {
+          "line": 8,
+          "source": "bool Get(const QSMC_TimeBucket &buckets[],int hour,QSMC_TimeBucket &out){if(hour<0||hour>23||hour>=ArraySize(buckets)||buckets[hour].samples<=0||!MathIsValidNumber(buckets[hour].mean_range)||buckets[hour].mean_range<0||!MathIsValidNumber(buckets[hour].mean_tick_volume)||buckets[hour].mean_tick_volume<0)return false;out=buckets[hour];return true;}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpTree.mqh",
+      "sha256": "95e30ac1fef93a3cc4b3419e090a8c713d4ce7f6b2e260613a771de8dfbdf35d",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh"
+      ],
+      "declaration_lines": []
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpV170.mqh",
+      "sha256": "7af138ae5e02ebb2f8a1a839eac658e1de818572c9b9dd6b2ed0068eb7cfa2ef",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh",
+        "Include/QSMC/QSMC_ContextOutcome.mqh",
+        "Include/QSMC/QSMC_Math.mqh",
+        "Include/QSMC/QSMC_SvpSession.mqh",
+        "Include/QSMC/QSMC_SvpRegime.mqh",
+        "Include/QSMC/QSMC_SvpDelta.mqh",
+        "Include/QSMC/QSMC_SvpAuction.mqh",
+        "Include/QSMC/QSMC_SvpWyckoff.mqh",
+        "Include/QSMC/QSMC_SvpSMT.mqh",
+        "Include/QSMC/QSMC_SvpTimeCycles.mqh",
+        "Include/QSMC/QSMC_SvpNodes.mqh",
+        "Include/QSMC/QSMC_SvpMO.mqh",
+        "Include/QSMC/QSMC_SvpCtx.mqh",
+        "Include/QSMC/QSMC_SvpSmcX.mqh",
+        "Include/QSMC/QSMC_SvpConfluence.mqh",
+        "Include/QSMC/QSMC_SvpNarrative.mqh",
+        "Include/QSMC/QSMC_SvpFund.mqh",
+        "Include/QSMC/QSMC_SvpStrong.mqh",
+        "Include/QSMC/QSMC_SvpVolumeProfile.mqh",
+        "Include/QSMC/QSMC_SvpDecision.mqh",
+        "Include/QSMC/QSMC_SvpTree.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 28,
+          "source": "bool Finite(const QSMC_V170Snapshot &o){"
+        },
+        {
+          "line": 67,
+          "source": "QSMC_ContextOutcome EvaluateOutcome(const MqlRates &r[],const MqlRates &peer[],int n,int peer_n,int atr_period,QSMC_Bias structure_bias,QSMC_Bias zone_bias,QSMC_Bias liquidity_bias,QSMC_V170Snapshot &result){"
+        },
+        {
+          "line": 119,
+          "source": "bool Evaluate(const MqlRates &r[],const MqlRates &peer[],int n,int peer_n,int atr_period,QSMC_Bias structure_bias,QSMC_Bias zone_bias,QSMC_Bias liquidity_bias,QSMC_V170Snapshot &result){return EvaluateOutcome(r,peer,n,peer_n,atr_period,structure_bias,zone_bias,liquidity_bias,result)==QSMC_CONTEXT_READY;}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpVolumeProfile.mqh",
+      "sha256": "622ec48997fe9eeedbc5f679d1073c034220774137c8aea8593e2687f67ff6e5",
+      "includes": [
+        "Include/QSMC/QSMC_Math.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 8,
+          "source": "bool Build(const MqlRates &r[],int n,int bins,double value_fraction,QSMC_VolumeProfile &o){"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpWyckoff.mqh",
+      "sha256": "7116811a2b660d5f867e3bd6d6d46c7fd8535adeb8cd0d3ab0124310300e499d",
+      "includes": [
+        "Include/QSMC/QSMC_Math.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 8,
+          "source": "bool Detect(const MqlRates &r[],int n,int window,double tolerance,QSMC_WyckoffResult &result){QSMC_WyckoffResult o;ZeroMemory(o);if(!QSMC_ValidateRates(r,n))return false;o.phase=QSMC_WYCKOFF_UNKNOWN;o.accumulation_bias=false;o.distribution_bias=false;o.range_position=0;if(!MathIsValidNumber(tolerance)||tolerance<0||window<4||n<=window)return false;int s=n-window;double hi=-DBL_MAX,lo=DBL_MAX;for(int i=s;i<n-1;i++){hi=MathMax(hi,r[i].high);lo=MathMin(lo,r[i].low);}double span=hi-lo;if(!MathIsValidNumber(span)||span<=0||!MathIsValidNumber(lo-tolerance)||!MathIsValidNumber(hi+tolerance))return false;o.range_position=(r[n-1].close-lo)/span;if(!MathIsValidNumber(o.range_position))return false;bool spring=r[n-1].low<lo-tolerance&&r[n-1].close>lo;bool upthrust=r[n-1].high>hi+tolerance&&r[n-1].close<hi;bool up=r[n-1].close>hi,down=r[n-1].close<lo;if(spring){o.phase=QSMC_WYCKOFF_C;o.accumulation_bias=true;}else if(upthrust){o.phase=QSMC_WYCKOFF_C;o.distribution_bias=true;}else if(up){o.phase=QSMC_WYCKOFF_D;o.accumulation_bias=true;}else if(down){o.phase=QSMC_WYCKOFF_D;o.distribution_bias=true;}else if(o.range_position>0.75){o.phase=QSMC_WYCKOFF_B;o.distribution_bias=true;}else if(o.range_position<0.25){o.phase=QSMC_WYCKOFF_B;o.accumulation_bias=true;}else o.phase=QSMC_WYCKOFF_A;result=o;return true;}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SvpZones.mqh",
+      "sha256": "71b7d61157b92a562e77339b61963bbed945fdd41ee8043cc65f92e69e2a3b49",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh",
+        "Include/QSMC/QSMC_RatesValidation.mqh",
+        "Include/QSMC/QSMC_SvpTemporalOB.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 8,
+          "source": "string QSMC_ZoneKindText(QSMC_ZoneKind k){"
+        },
+        {
+          "line": 14,
+          "source": "string QSMC_ZoneStateText(QSMC_ZoneState st){"
+        },
+        {
+          "line": 23,
+          "source": "string QSMC_ExplainZone(const QSMC_Zone &x){"
+        },
+        {
+          "line": 39,
+          "source": "void CompactTerminal(){int w=0;for(int i=0;i<count;i++)if(z[i].state<QSMC_ZONE_MITIGATED){if(w!=i)z[w]=z[i];w++;}count=w;}"
+        },
+        {
+          "line": 43,
+          "source": "bool StorageReady(){return count>=0&&count<=QSMC_MAX_ZONES&&ArraySize(z)>=QSMC_MAX_ZONES;}"
+        },
+        {
+          "line": 44,
+          "source": "bool CopyFrom(CQSMCZones &other){"
+        },
+        {
+          "line": 52,
+          "source": "bool CanDecay(const datetime asof,const double half_life_seconds){"
+        },
+        {
+          "line": 57,
+          "source": "void Decay(const datetime asof,const double half_life_seconds){"
+        },
+        {
+          "line": 64,
+          "source": "bool Add(QSMC_ZoneKind kind,QSMC_Bias dir,datetime event_t,datetime available_t,double low,double high,double invalid,datetime expiry=0){"
+        },
+        {
+          "line": 75,
+          "source": "void Update(const MqlRates &bar){if(!QSMC_ValidRate(bar)||bar.time<=last_evaluation_time||bar.time<last_decay_time)return;last_evaluation_time=bar.time;for(int i=0;i<count;i++){if(z[i].state>=QSMC_ZONE_MITIGATED||bar.time<=z[i].available_time)continue;if((z[i].direction==QSMC_BIAS_BULL&&bar.close<z[i].invalidation)||(z[i].direction==QSMC_BIAS_BEAR&&bar.close>z[i].invalidation)){z[i].state=QSMC_ZONE_INVALID;z[i].invalidated_time=bar.time;z[i].validation_time=bar.time;continue;}if(z[i].expiry_time>0&&bar.time>=z[i].expiry_time){z[i].state=QSMC_ZONE_EXPIRED;z[i].expired_time=bar.time;z[i].validation_time=bar.time;continue;}bool overlap=bar.low<=z[i].high&&bar.high>=z[i].low;if(overlap){z[i].touch_count++;if(z[i].first_touch_time==0)z[i].first_touch_time=bar.time;z[i].state=(z[i].state==QSMC_ZONE_ACTIVE?QSMC_ZONE_TOUCHED:QSMC_ZONE_MITIGATED);if(z[i].state==QSMC_ZONE_MITIGATED)z[i].mitigated_time=bar.time;z[i].validation_time=bar.time;}}}"
+        },
+        {
+          "line": 79,
+          "source": "bool DetectFVG(const MqlRates &r[],int i,QSMC_Zone &o){if(i<2||i>=ArraySize(r)||!QSMC_ValidateRates(r,i+1))return false;bool bull=r[i].low>r[i-2].high,bear=r[i].high<r[i-2].low;if(!bull&&!bear)return false;"
+        },
+        {
+          "line": 83,
+          "source": "bool DetectOB(const MqlRates &r[],int i,int lookback,QSMC_Zone &o){if(lookback<1||i<0||i>=ArraySize(r)||lookback>=i||!QSMC_ValidateRates(r,i+1))return false;double hh=-DBL_MAX,ll=DBL_MAX;for(int k=i-lookback;k<i;k++){hh=MathMax(hh,r[k].high);ll=MathMin(ll,r[k].low);}bool bull=r[i].close>hh,bear=r[i].close<ll;if(!bull&&!bear)return false;for(int k=i-1;k>=i-lookback;k--){bool opposite=bull?r[k].close<r[k].open:r[k].close>r[k].open;if(opposite){if(r[k].high<=r[k].low)return false;ZeroMemory(o);o.temporal_strength=1;o.kind=QSMC_ZONE_OB;o.direction=bull?QSMC_BIAS_BULL:QSMC_BIAS_BEAR;o.low=r[k].low;o.high=r[k].high;o.event_time=r[k].time;o.available_time=r[i].time;o.validation_time=r[i].time;o.invalidation=bull?r[k].low:r[k].high;o.state=QSMC_ZONE_ACTIVE;return true;}}return false;}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_SymbolProxy.mqh",
+      "sha256": "f61357f3a93b4d44188b4cf56338fba050077167fc0d8d21b72724ab6e30a80c",
+      "includes": [],
+      "declaration_lines": [
+        {
+          "line": 5,
+          "source": "string Resolve(const string &candidates[],int n){for(int i=0;i<n&&i<ArraySize(candidates);i++){string s=candidates[i];if(s!=\"\"&&SymbolInfoInteger(s,SYMBOL_EXIST))return s;}return \"\";}"
+        }
+      ]
+    },
+    {
+      "file": "Include/QSMC/QSMC_TransactionGuard.mqh",
+      "sha256": "befaf0d3e23d6b9e47a17bcd659ab7c3369ce9d8e76914083311fd90bb97ca1a",
+      "includes": [],
+      "declaration_lines": []
+    },
+    {
+      "file": "Include/QSMC/QSMC_Types.mqh",
+      "sha256": "76e1ed188a9465ede3f08370565d69bc9e9b37cdec7426ce20a28066732d3c96",
+      "includes": [],
+      "declaration_lines": [
+        {
+          "line": 8,
+          "source": "bool QSMC_ValidBias(const QSMC_Bias b){return b==QSMC_BIAS_BEAR||b==QSMC_BIAS_NEUTRAL||b==QSMC_BIAS_BULL;}"
+        },
+        {
+          "line": 32,
+          "source": "bool QSMC_ValidSignalFacts(const QSMC_Signal &x){"
+        },
+        {
+          "line": 38,
+          "source": "bool QSMC_ValidZoneFacts(const QSMC_Zone &x){"
+        }
+      ]
+    },
+    {
+      "file": "Indicators/QSMC_SmcVpEngine.mq5",
+      "sha256": "201cc80de04ca7da89ae7a128d5e0e66a52e95c17c4b8ba8e8f6065ef78e92b7",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh",
+        "Include/QSMC/QSMC_Buffer.mqh",
+        "Include/QSMC/QSMC_SvpEngine.mqh",
+        "Include/QSMC/QSMC_SvpMTF.mqh",
+        "Include/QSMC/QSMC_SvpDashboard.mqh",
+        "Include/QSMC/QSMC_SvpTemporalOB.mqh",
+        "Include/QSMC/QSMC_SvpV170.mqh",
+        "Include/QSMC/QSMC_Math.mqh",
+        "Include/QSMC/QSMC_SvpChart.mqh",
+        "Include/QSMC/QSMC_Analysis.mqh",
+        "Include/QSMC/QSMC_ContextData.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 46,
+          "source": "void QSMC_InputEngineParams(QSMC_EngineParams &p){"
+        },
+        {
+          "line": 55,
+          "source": "int OnInit(){"
+        },
+        {
+          "line": 64,
+          "source": "void OnDeinit(const int reason){ChartObjects.Clear();Comment(\"\");ChartRedraw(0);}"
+        },
+        {
+          "line": 68,
+          "source": "int OnCalculate(const int rates_total,const int prev_calculated,const datetime &time[],const double &open[],const double &high[],const double &low[],const double &close[],const long &tick_volume[],const long &volume[],const int &spread[]){if(rates_total<MathMax((long)ATRPeriod+2,(long)SwingLeft+SwingRight+4))return prev_calculated;"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Benchmark_TreeReview.mq5",
+      "sha256": "24993ceed228c8f194ec7ff6beaced636596e1337ae74dde07e3ebe864c1bc41",
+      "includes": [
+        "Include/QSMC/QSMC_Buffer.mqh",
+        "Include/QSMC/QSMC_SvpEngine.mqh",
+        "Include/QSMC/QSMC_SvpMTF.mqh",
+        "Include/QSMC/QSMC_SvpV170.mqh",
+        "Include/QSMC/QSMC_SvpDashboard.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 11,
+          "source": "void Duration(string symbol,string stage,ulong begin,int bars){"
+        },
+        {
+          "line": 15,
+          "source": "bool LoadTF(string symbol,ENUM_TIMEFRAMES tf,MqlRates &r[]){"
+        },
+        {
+          "line": 20,
+          "source": "void Run(string symbol){"
+        },
+        {
+          "line": 64,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Export_ResearchObservations.mq5",
+      "sha256": "3f20ce462646fda1232afc928166884829444b28eea5bef493f7aed6f32daeac",
+      "includes": [
+        "Include/QSMC/QSMC_Analysis.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 6,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_ATR.mq5",
+      "sha256": "6eb2cf6b4b073f422ca0c7c81a1cb20511d176b67228d37a52366337ed9e0e01",
+      "includes": [
+        "Include/QSMC/QSMC_Math.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 2,
+          "source": "void OnStart(){MqlRates r[];ArrayResize(r,4);r[0].close=10;r[1].high=13;r[1].low=11;r[1].close=12;r[2].high=15;r[2].low=11;r[2].close=14;r[3].high=14;r[3].low=12;r[3].close=13;double a=0;if(!QSMC_Math::ATR_SMA(r,1,2,a)){Print(\"FAIL insufficient/index\");return;}double tr1=3.0,tr2=4.0,expected=3.5;if(MathAbs(a-expected)>1e-9)PrintFormat(\"FAIL ATR %.5f expected %.5f\",a,expected);else Print(\"PASS ATR previous-close indexing and SMA expected 3.5\");double tr=QSMC_Math::TrueRange(14,12,14);if(MathAbs(tr-2)>1e-9)Print(\"FAIL true range\");else Print(\"PASS true range\");}"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_AdvancedSelfTest.mq5",
+      "sha256": "884053e448b5c3bfb1f9ed730062e465dfdd6b291534a79838e1c37aa0d70ec2",
+      "includes": [
+        "Include/QSMC/QSMC_SvpV170.mqh",
+        "Include/QSMC/QSMC_SvpChart.mqh",
+        "Include/QSMC/QSMC_SvpAOI.mqh",
+        "Include/QSMC/QSMC_SvpFast.mqh",
+        "Include/QSMC/QSMC_SvpMetrics.mqh",
+        "Include/QSMC/QSMC_SvpReplay.mqh",
+        "Include/QSMC/QSMC_SymbolProxy.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 8,
+          "source": "void OnStart(){MqlRates r[],peer[];ArrayResize(r,60);ArrayResize(peer,60);for(int i=0;i<60;i++){r[i].time=D'2025.01.01 00:00'+i*3600;r[i].open=100+i*0.1;r[i].high=r[i].open+1+(i%3)*0.1;r[i].low=r[i].open-0.8;r[i].close=r[i].open+0.1;r[i].tick_volume=100+i;peer[i]=r[i];peer[i].close=100-i*0.05;peer[i].high=peer[i].close+1;peer[i].low=peer[i].close-1;}"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_AnalysisSnapshot.mq5",
+      "sha256": "c25fe7f8b44f0866fe6f0e9943ff0c71c21fd1634fb47369d9e7f5ef1bb9f756",
+      "includes": [
+        "Include/QSMC/QSMC_Analysis.mqh",
+        "Include/QSMC/QSMC_SvpDashboard.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 5,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_ArithmeticApiTransactions.mq5",
+      "sha256": "dbf27177b6b33184c29ae152c43524904b63fe4453dca34ac7830e061b4fdbb6",
+      "includes": [
+        "Include/QSMC/QSMC_SvpDashboard.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 5,
+          "source": "void SafetyAssert(bool ok,string name){if(!ok){safety_failures++;Print(\"FAIL \",name);}}"
+        },
+        {
+          "line": 6,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_AuditIntegrity.mq5",
+      "sha256": "1f174d9494d91e6fa227f83801a3446d92fd322857b9266a4ba8330a8932d5dd",
+      "includes": [
+        "Include/QSMC/QSMC_Buffer.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 2,
+          "source": "void Put(QSMC_BarStamp &b,datetime t,int n){b.time=t;b.open=n;b.high=n+1;b.low=n-1;b.close=n;b.tick_volume=n;b.volume=n*2;b.spread=1;}"
+        },
+        {
+          "line": 3,
+          "source": "void OnStart(){bool reset=false;CQSMCIntegrity q;QSMC_BarStamp a[];ArrayResize(a,4);for(int i=0;i<4;i++)Put(a[i],D'2025.02.03 10:00'+i*60,i);q.Observe(a,4,reset,60);QSMC_BarStamp del[];ArrayResize(del,3);del[0]=a[0];del[1]=a[1];del[2]=a[3];q.Observe(del,3,reset,60);if(!reset)Print(\"FAIL deleted timestamp in overlap\");else Print(\"PASS deleted timestamp in overlap detected\");q.Reset();for(int k=0;k<4;k++)Put(a[k],D'2025.02.03 10:00'+k*60,k);q.Observe(a,4,reset,60);a[2].time+=30;q.Observe(a,4,reset,60);if(!reset)Print(\"FAIL changed retained timestamp\");else Print(\"PASS changed retained timestamp detected\");"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_AuditLiquidity.mq5",
+      "sha256": "f5b2c29dfcbd6e77dbe45b580657ac97980c4f329f8eb3549bf1ce9175a2e1ac",
+      "includes": [
+        "Include/QSMC/QSMC_SvpLiquidity.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 2,
+          "source": "void OnStart(){CQSMCLiquidityBook q;ulong id=q.Add(100,true,100,120,0.5);ulong same=q.Add(100.2,true,130,140,0.5);if(id!=same||q.Count()!=1||q.Get(0).touches!=2)Print(\"FAIL active equal swing merge\");else Print(\"PASS repeated active swing maps to stable level id\");QSMC_SweepResult e;MqlRates b;b.time=150;b.high=101;b.low=99;b.close=99.5;if(!q.Process(0,b,e)||e!=QSMC_SWEEP_REJECTION)Print(\"FAIL rejection classification\");if(q.Process(0,b,e))Print(\"FAIL repeat event\");q.Clear();ulong replay_id=q.Add(100,true,100,120,0.5);if(replay_id!=id)Print(\"FAIL deterministic replay identity\");else Print(\"PASS replay-stable id\");q.Invalidate(0,140);b.time=150;b.high=101;b.close=99.5;if(q.Process(0,b,e)||q.Get(0).state!=QSMC_LIQ_INVALIDATED)Print(\"FAIL invalidated level processed\");else Print(\"PASS invalidated level cannot emit\");if(q.Get(99).id!=0)Print(\"FAIL bounds guard\");ulong fresh=q.Add(100,true,200,220,0.5);if(fresh==replay_id||fresh==0)Print(\"FAIL independent recreated level identity\");else Print(\"PASS new level after terminal old level gets new id\");"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_AuditSignalEdges.mq5",
+      "sha256": "7a60a7d5faa66104a7c8812f23fd03f993e5802f8c9206ed2a4e350c717cc72e",
+      "includes": [
+        "Include/QSMC/QSMC_SignalRegistry.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 2,
+          "source": "void B(MqlRates &x,datetime t,double h,double l,double c){x.time=t;x.high=h;x.low=l;x.close=c;}"
+        },
+        {
+          "line": 3,
+          "source": "void OnStart(){CQSMCSignalRegistry q;q.Register(QSMC_BIAS_BULL,90,100,10,8,1000,12);MqlRates x,p;B(x,160,10,9,9.5);B(p,100,10,9,9);q.Update(x,p,1,0.1);if(q.Get(0).state!=QSMC_SIGNAL_APPROACHING)Print(\"FAIL approach\");B(x,220,10.2,9.8,10);q.Update(x,p,1,0.2);if(q.Get(0).touch_time!=220)Print(\"FAIL touch time\");B(x,280,10.4,9.9,10.1);q.Update(x,p,1,0.2);if(q.Get(0).state!=QSMC_SIGNAL_WAITING_CONFIRMATION)Print(\"FAIL waiting\");B(p,280,10.4,9.9,10.1);B(x,340,11,10,10.8);q.Update(x,p,1,0.2);if(q.Get(0).confirmation_time!=340)Print(\"FAIL confirmation time\");B(x,400,13,7,10.5);q.Update(x,p,1,0.2);if(q.Get(0).state!=QSMC_SIGNAL_INVALIDATED||q.Get(0).termination_time!=400)Print(\"FAIL dual-hit invalidation priority\");else Print(\"PASS dual target/invalidation chooses conservative invalidation\");B(x,460,14,9,13);q.Update(x,p,1,0.2);if(q.Get(0).state!=QSMC_SIGNAL_INVALIDATED||q.Get(0).termination_time!=400)Print(\"FAIL terminal state changed\");else Print(\"PASS terminal state immutable\");"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_CapacityEviction.mq5",
+      "sha256": "351c78d2c6be714c8dd14c88624b4c969d5db92a5ef12421cc414a57dbefa574",
+      "includes": [
+        "Include/QSMC/QSMC_SignalRegistry.mqh",
+        "Include/QSMC/QSMC_SvpZones.mqh",
+        "Include/QSMC/QSMC_SvpLiquidity.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 4,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_ChartZones.mq5",
+      "sha256": "8a519a39325ba187bcf9d765333b1c86a8cab93ea7bcdac09bdea149743a4fc1",
+      "includes": [
+        "Include/QSMC/QSMC_SvpChart.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 4,
+          "source": "void Expect(bool condition,string label){Print(condition?\"PASS \":\"FAIL \",label);}"
+        },
+        {
+          "line": 5,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_Core.mq5",
+      "sha256": "b5c5fd02eb8753d2ba1a65e4436fa5b9db629dded26c52eca0fa339469e1f30b",
+      "includes": [
+        "Include/QSMC/QSMC_SvpCore.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 2,
+          "source": "void OnStart(){MqlRates b;b.time=100;b.close=111;QSMC_StructureEvidence e; e=QSMC_Core::EvaluateBreaks(b,110,90,80,70,QSMC_BIAS_BULL);if(e.selected.event!=QSMC_EVENT_BOS||e.selected.bias!=QSMC_BIAS_BULL)Print(\"FAIL bullish BOS\");else Print(\"PASS bullish BOS\");b.close=79;e=QSMC_Core::EvaluateBreaks(b,110,90,80,70,QSMC_BIAS_BEAR);if(e.selected.event!=QSMC_EVENT_BOS||e.selected.bias!=QSMC_BIAS_BEAR)Print(\"FAIL bearish BOS\");else Print(\"PASS bearish BOS\");b.close=111;e=QSMC_Core::EvaluateBreaks(b,110,90,80,70,QSMC_BIAS_BEAR);if(e.selected.event!=QSMC_EVENT_MSS)Print(\"FAIL bullish MSS\");else Print(\"PASS bullish MSS\");b.close=79;e=QSMC_Core::EvaluateBreaks(b,110,90,80,70,QSMC_BIAS_BULL);if(e.selected.event!=QSMC_EVENT_MSS)Print(\"FAIL bearish MSS\");else Print(\"PASS bearish MSS\");b.close=95;b.high=115;b.low=75;e=QSMC_Core::EvaluateBreaks(b,110,90,80,70,QSMC_BIAS_NEUTRAL);if(e.selected.event!=QSMC_EVENT_NONE||!e.broke_high||!e.broke_low)Print(\"FAIL simultaneous ambiguity evidence\");else Print(\"PASS simultaneous break preserved, no arbitrary bias\");b.close=111;e=QSMC_Core::EvaluateBreaks(b,110,90,80,70,QSMC_BIAS_NEUTRAL);if(e.selected.event!=QSMC_EVENT_CHOCH)Print(\"FAIL neutral transition classification\");else Print(\"PASS neutral transition classified CHoCH\");}"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_Dashboard.mq5",
+      "sha256": "234430ce4c375de48dce869e426478b89d2358dd644fa87f9cb41a00f8a40b21",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh",
+        "Include/QSMC/QSMC_SvpEngine.mqh",
+        "Include/QSMC/QSMC_SvpMTF.mqh",
+        "Include/QSMC/QSMC_SvpV170.mqh",
+        "Include/QSMC/QSMC_SvpDashboard.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 11,
+          "source": "void Expect(bool ok,string label){if(!ok){g_failed=true;Print(\"FAIL: \",label);}else Print(\"PASS: \",label);}"
+        },
+        {
+          "line": 13,
+          "source": "void FillSynth(MqlRates &out[],int n){"
+        },
+        {
+          "line": 28,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_DayBoundary.mq5",
+      "sha256": "1746b773cb1d3a935ce707de034ed9dc83f9eec7e669cbce6e2af378714a9fe6",
+      "includes": [
+        "Include/QSMC/QSMC_Math.mqh",
+        "Include/QSMC/QSMC_SvpSession.mqh",
+        "Include/QSMC/QSMC_SvpMO.mqh",
+        "Include/QSMC/QSMC_SvpCtx.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 11,
+          "source": "void Expect(bool c,string l){if(c)Print(\"PASS \",l);else Print(\"FAIL \",l);}"
+        },
+        {
+          "line": 12,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_DecisionPolicy.mq5",
+      "sha256": "fec1cd990d71022cddc5a1d4eab4c2300b4ea67d29ff24a4b74076995fb33b1e",
+      "includes": [
+        "Include/QSMC/QSMC_SvpTree.mqh",
+        "Include/QSMC/QSMC_SvpDecision.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 5,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_DistanceReferences.mq5",
+      "sha256": "29337997ec37b464223b6205162a69683d6ffac48a5bf6568df61b142d131b64",
+      "includes": [
+        "Include/QSMC/QSMC_SignalRegistry.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 3,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_DuplicateBar.mq5",
+      "sha256": "d8e40493c09b372202c01623920223f1f015a42e4303b2fe046994961d8b3fae",
+      "includes": [
+        "Include/QSMC/QSMC_Buffer.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 2,
+          "source": "void OnStart(){CQSMCIntegrity q;QSMC_BarStamp a[];ArrayResize(a,2);for(int i=0;i<2;i++){a[i].time=100+i*60;a[i].open=1;a[i].high=2;a[i].low=0;a[i].close=1;a[i].tick_volume=1;a[i].volume=1;a[i].spread=0;}bool reset=false;q.Observe(a,2,reset,60);q.Observe(a,2,reset,60);if(!reset)Print(\"PASS unchanged repeated snapshot does not replay\");else Print(\"FAIL unchanged repeated snapshot requested replay\");}"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_EngineDecision.mq5",
+      "sha256": "23ddcc5e1bbeccf048481d0c3381d46ab1811935d89bf62018883d8f6f1f71e7",
+      "includes": [
+        "Include/QSMC/QSMC_SvpEngine.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 6,
+          "source": "void Fill(MqlRates &r[],int n){"
+        },
+        {
+          "line": 24,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_EngineNoLookahead.mq5",
+      "sha256": "fa74d2cc7aacd22db278c96adc88a1a292a8f136b4b29c08b6dd5df311d40039",
+      "includes": [
+        "Include/QSMC/QSMC_SvpEngine.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 5,
+          "source": "void Fill(MqlRates &r[],int n){"
+        },
+        {
+          "line": 23,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_EngineReplayDeterminism.mq5",
+      "sha256": "22be6c87d19f8a3c0e59d84b1bce0b5e38b8e9a0e1a95a55389bc5c8fe7c9fdc",
+      "includes": [
+        "Include/QSMC/QSMC_SvpEngine.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 5,
+          "source": "void Fill(MqlRates &r[],int n){"
+        },
+        {
+          "line": 23,
+          "source": "string Snap(CQSMCEngine &e){"
+        },
+        {
+          "line": 44,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_EngineSwingTiming.mq5",
+      "sha256": "13e47ca7cd92e3b6609b6213391abee2dc6341a239a8bba256949b6ac23f10b5",
+      "includes": [
+        "Include/QSMC/QSMC_SvpCore.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 2,
+          "source": "void OnStart(){MqlRates r[];ArrayResize(r,4);for(int i=0;i<4;i++){r[i].time=100+i*60;r[i].high=7+i;r[i].low=2+i;r[i].close=4+i;}r[1].high=20;r[2].high=9;r[3].high=10;QSMC_Swing s;if(!QSMC_Core::ConfirmSwing(r,1,1,2,s))Print(\"FAIL pivot not confirmed when right bars available\");else if(s.event_time!=160||s.available_time!=280)Print(\"FAIL pivot event/availability timestamp\");else Print(\"PASS swing event time distinct from confirmation availability\");MqlRates short_history[];ArrayResize(short_history,3);for(int j=0;j<3;j++)short_history[j]=r[j];if(QSMC_Core::ConfirmSwing(short_history,1,1,2,s))Print(\"FAIL pivot used unavailable future bar\");else Print(\"PASS no swing before right-side bars exist\");}"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_IntegrityCases.mq5",
+      "sha256": "9b680e09f9df2afeb919b0b9ecdbb12c0bff313fe116dd244070d9b0f578836d",
+      "includes": [
+        "Include/QSMC/QSMC_Buffer.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 2,
+          "source": "void Fill(QSMC_BarStamp &b,datetime t,double c){b.time=t;b.open=c;b.high=c+1;b.low=c-1;b.close=c;b.tick_volume=10;b.volume=9;b.spread=2;}"
+        },
+        {
+          "line": 3,
+          "source": "void OnStart(){CQSMCIntegrity q;bool reset;QSMC_BarStamp a[];ArrayResize(a,3);for(int i=0;i<3;i++)Fill(a[i],D'2025.01.06 10:00'+i*60,10+i);q.Observe(a,3,reset,60);q.Observe(a,3,reset,60);if(reset)Print(\"FAIL repeated unchanged\");else Print(\"PASS repeated unchanged snapshot\");QSMC_BarStamp b[];ArrayResize(b,4);for(int j=0;j<3;j++)b[j]=a[j];Fill(b[3],a[2].time+60,13);q.Observe(b,4,reset,60);if(reset)Print(\"FAIL normal new bar\");else Print(\"PASS new closed bar incremental\");b[0].close=8;q.Observe(b,4,reset,60);if(!reset)Print(\"FAIL old edit\");else Print(\"PASS modified retained history reset\");q.Reset();q.Observe(b,4,reset,60);QSMC_BarStamp rewind[];ArrayResize(rewind,2);rewind[0]=b[0];rewind[1]=b[1];q.Observe(rewind,2,reset,60);if(!reset)Print(\"FAIL rewind\");else Print(\"PASS rewound history reset\");q.Reset();ArrayResize(a,1);Fill(a[0],D'2025.01.10 16:00',1);q.Observe(a,1,reset,60);ArrayResize(a,2);Fill(a[1],D'2025.01.13 09:00',2);q.Observe(a,2,reset,60);if(reset)Print(\"FAIL weekend closure\");else Print(\"PASS weekend closure accepted\");q.Reset();Fill(a[0],D'2025.01.06 10:00',1);q.Observe(a,1,reset,60);Fill(a[1],D'2025.01.06 10:05',2);q.Observe(a,2,reset,60);if(!reset)Print(\"FAIL genuine missing intraday bars\");else Print(\"PASS missing intraday bars detected\");"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_IntegrityRolling96.mq5",
+      "sha256": "366156095f9fad9479c1c30adcaa7e38147f89ceda7080c461e6bb4f79b2b71e",
+      "includes": [
+        "Include/QSMC/QSMC_Buffer.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 2,
+          "source": "void Fill(QSMC_BarStamp &b,int index){b.time=(datetime)(D'2025.01.06 00:00'+index*60);b.open=index;b.high=index+2;b.low=index-1;b.close=index+1;b.tick_volume=index;b.volume=index*2;b.spread=1;}"
+        },
+        {
+          "line": 3,
+          "source": "void OnStart(){CQSMCIntegrity q;QSMC_BarStamp w[];ArrayResize(w,120);bool reset=false;for(int i=0;i<120;i++)Fill(w[i],i);q.Observe(w,120,reset,60);if(reset)Print(\"FAIL initial 120\");for(int step=120;step<150;step++){for(int j=0;j<120;j++)Fill(w[j],step-119+j);q.Observe(w,120,reset,60);if(reset){PrintFormat(\"FAIL rolling step %d reset\",step);return;}}Print(\"PASS 150 bars and continuous 120-bar rolling window without reset\");w[110].close+=0.5;q.Observe(w,120,reset,60);if(!reset)Print(\"FAIL retained-overlap edit missed\");else Print(\"PASS edit inside actual overlap detected\");q.Reset();QSMC_BarStamp old[];ArrayResize(old,5);for(int k=0;k<5;k++)Fill(old[k],k);q.Observe(old,5,reset,60);for(int k=0;k<120;k++)Fill(w[k],k+105);q.Observe(w,120,reset,60);if(reset)Print(\"FAIL bounded tail advanced by more than its overlap\");else Print(\"PASS no false reset when old endpoint falls outside new 96-bar tail\");}"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_Liquidity.mq5",
+      "sha256": "4182689d4a4c6840218d2ce54673d9a3da65ca895a0967be40de5e76e9617e5f",
+      "includes": [
+        "Include/QSMC/QSMC_SvpLiquidity.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 2,
+          "source": "void OnStart(){MqlRates b;b.high=101;b.low=98;b.close=99;if(QSMC_Liquidity::ClassifySweep(b,100,true)!=QSMC_SWEEP_REJECTION)Print(\"FAIL rejection\");else Print(\"PASS rejection sweep\");b.close=101;if(QSMC_Liquidity::ClassifySweep(b,100,true)!=QSMC_SWEEP_ACCEPTANCE)Print(\"FAIL acceptance\");else Print(\"PASS acceptance sweep\");}"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_LiquidityLifecycle.mq5",
+      "sha256": "820d11286f3c0e3e17907eae70639d677a4a0f6c873d4eba88d06fc659bdd2a4",
+      "includes": [
+        "Include/QSMC/QSMC_SvpLiquidity.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 2,
+          "source": "void OnStart(){CQSMCLiquidityBook q;ulong id=q.Add(100,true,100,160);QSMC_SweepResult e;MqlRates b;b.time=160;b.high=101;b.low=98;b.close=99;if(!q.Process(0,b,e)||e!=QSMC_SWEEP_REJECTION)Print(\"FAIL first wick rejection\");else Print(\"PASS first rejection transition\");if(q.Get(0).id!=id||q.Get(0).state!=QSMC_LIQ_SWEPT)Print(\"FAIL stable swept identity\");if(q.Process(0,b,e)||e!=QSMC_SWEEP_NONE)Print(\"FAIL duplicate sweep\");else Print(\"PASS one sweep per level\");q.Add(100,true,200,220);b.time=220;b.high=102;b.close=101;if(!q.Process(1,b,e)||e!=QSMC_SWEEP_ACCEPTANCE||q.Get(1).state!=QSMC_LIQ_ACCEPTED)Print(\"FAIL close-through acceptance\");else Print(\"PASS accepted lifecycle\");}"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_LiquidityRetention.mq5",
+      "sha256": "5e76b1edccd75a84e4a13bb697efdd15f05469aa4d805c260b623ff40e5ce359",
+      "includes": [
+        "Include/QSMC/QSMC_SvpLiquidity.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 4,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_MTFContext.mq5",
+      "sha256": "5c13f06e28d7e11727ae292e2c89e7e8351068a85bb32821d00345b2cdea6cd2",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh",
+        "Include/QSMC/QSMC_SvpCore.mqh",
+        "Include/QSMC/QSMC_SvpMTF.mqh",
+        "Include/QSMC/QSMC_SvpEngine.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 12,
+          "source": "void Expect(bool ok,string label){"
+        },
+        {
+          "line": 15,
+          "source": "void FillSynth(MqlRates &out[],int n){"
+        },
+        {
+          "line": 31,
+          "source": "void FillStair(MqlRates &out[],int n,bool bull){"
+        },
+        {
+          "line": 47,
+          "source": "void FillGrind(MqlRates &out[],int n){"
+        },
+        {
+          "line": 65,
+          "source": "void TestStructureBias(){"
+        },
+        {
+          "line": 89,
+          "source": "void TestAgreement(){"
+        },
+        {
+          "line": 109,
+          "source": "void TestDecideReadiness(){"
+        },
+        {
+          "line": 148,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_ParameterValidation.mq5",
+      "sha256": "6f8baa97755df619bd7ecfe74d91bbbe29c3e26230c3707f270a92b8a977fda6",
+      "includes": [
+        "Include/QSMC/QSMC_SvpEngine.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 4,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_PercentileRawSafety.mq5",
+      "sha256": "98c974d539f357f3bb78d7bd0b9466cd1046b63bf82c2c7b3f27a1904e7272b5",
+      "includes": [
+        "Include/QSMC/QSMC_Math.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 4,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_PriorDay.mq5",
+      "sha256": "cf92f4cbc73f466b07549f3081f91d929ad843f0508087a755d7bb98ae2be756",
+      "includes": [
+        "Include/QSMC/QSMC_SvpEngine.mqh",
+        "Include/QSMC/QSMC_SvpSession.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 11,
+          "source": "void Expect(bool c,string l){if(c)Print(\"PASS \",l);else Print(\"FAIL \",l);}"
+        },
+        {
+          "line": 13,
+          "source": "void Day1(MqlRates &out[],int n){"
+        },
+        {
+          "line": 22,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_ProductContinuation.mq5",
+      "sha256": "4f8f94e5eaecbcfdb6876f1dbe7228c071e204fe1a1f1547d0a50def3c8b13aa",
+      "includes": [
+        "Include/QSMC/QSMC_SvpDashboard.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 3,
+          "source": "void Check(bool value,string label){Print(value?\"PASS \":\"FAIL \",label);}"
+        },
+        {
+          "line": 5,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_RawDataSafety.mq5",
+      "sha256": "ca7de94b82e86dbf6c34269510a20a52207d648e36f33f0e2a9911b12a832ffe",
+      "includes": [
+        "Include/QSMC/QSMC_Analysis.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 3,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_RegistryRawSafety.mq5",
+      "sha256": "b1939584173c3112dcb59a78185b7ee6ba7b41406b34ed7d2a3f85893e204dc1",
+      "includes": [
+        "Include/QSMC/QSMC_SignalRegistry.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 4,
+          "source": "void RawBar(MqlRates &b,datetime t,double price){ZeroMemory(b);b.time=t;b.open=price;b.high=price+1;b.low=price-1;b.close=price;b.tick_volume=1;}"
+        },
+        {
+          "line": 5,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_Replay_Integrity.mq5",
+      "sha256": "09a9390fe286964e20621f9ba404afed9415a337075287cd453493cfba6fe41e",
+      "includes": [
+        "Include/QSMC/QSMC_Buffer.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 2,
+          "source": "void Fill(QSMC_BarStamp &b,datetime t,double c){b.time=t;b.open=c;b.high=c+1;b.low=c-1;b.close=c;b.tick_volume=10;b.volume=10;b.spread=2;}"
+        },
+        {
+          "line": 3,
+          "source": "void OnStart(){CQSMCIntegrity x;QSMC_BarStamp a[];ArrayResize(a,3);for(int i=0;i<3;i++)Fill(a[i],100+i*60,10+i);bool reset=false;x.Observe(a,3,reset,60);if(reset)Print(\"FAIL initial\");QSMC_BarStamp b[];ArrayResize(b,4);for(int j=0;j<3;j++)b[j]=a[j];Fill(b[3],400,13);x.Observe(b,4,reset,60);if(!reset)Print(\"FAIL short missing-bar gap\");else Print(\"PASS short missing-bar gap\");x.Reset();x.Observe(a,3,reset,60);a[1].close=99;x.Observe(a,3,reset,60);if(!reset)Print(\"FAIL retained revision\");else Print(\"PASS retained revision\");}"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_SMT.mq5",
+      "sha256": "f7902aa5fc3decb22e101eee769b472d91ae73cc9ad7f9cb3a2cd8dea7095bb8",
+      "includes": [
+        "Include/QSMC/QSMC_SvpSMT.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 8,
+          "source": "void Expect(bool c,string l){if(c)Print(\"PASS \",l);else Print(\"FAIL \",l);}"
+        },
+        {
+          "line": 9,
+          "source": "void FillCloses(MqlRates &a,const double &cl[],datetime t0){"
+        },
+        {
+          "line": 14,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_Scenario.mq5",
+      "sha256": "99368f176d49951af35c9b2c330478e74b7c9eae6351d6fef4985658c7a42208",
+      "includes": [
+        "Include/QSMC/QSMC_SvpScenario.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 16,
+          "source": "void Expect(bool cond,string label){if(cond)Print(\"PASS \",label);else Print(\"FAIL \",label);}"
+        },
+        {
+          "line": 17,
+          "source": "void FillSynth(MqlRates &out[],int n){"
+        },
+        {
+          "line": 32,
+          "source": "void ToSteps(const MqlRates &r[],const int n,QSMC_ScenarioStep &steps[]){"
+        },
+        {
+          "line": 35,
+          "source": "void SetExp(QSMC_ScenarioExpectation &e,int step,int mn,int mx,int dec,int ev,string label){"
+        },
+        {
+          "line": 37,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_SessionLevels.mq5",
+      "sha256": "6982cbf526bf8e0b7044d478ae588a014a616c1097f981fd1422c62fad1a2317",
+      "includes": [
+        "Include/QSMC/QSMC_SvpSession.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 2,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_SignalExplanation.mq5",
+      "sha256": "a410bdba9f4f653a80b86595a66daf3f9b87e892084331ad567ca8d912098acf",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh",
+        "Include/QSMC/QSMC_SignalRegistry.mqh",
+        "Include/QSMC/QSMC_SvpEngine.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 10,
+          "source": "void Expect(bool ok,string label){"
+        },
+        {
+          "line": 12,
+          "source": "void FillSynth(MqlRates &out[],int n){"
+        },
+        {
+          "line": 27,
+          "source": "void FillStair(MqlRates &out[],int n,bool bull){"
+        },
+        {
+          "line": 40,
+          "source": "void FillGrind(MqlRates &out[],int n){"
+        },
+        {
+          "line": 60,
+          "source": "void FillReject(MqlRates &out[]){"
+        },
+        {
+          "line": 64,
+          "source": "bool HasKind(CQSMCEngine &e,QSMC_DetectionKind k){"
+        },
+        {
+          "line": 67,
+          "source": "void TestTextTables(){"
+        },
+        {
+          "line": 81,
+          "source": "void TestRegistryPayload(){"
+        },
+        {
+          "line": 122,
+          "source": "void CheckEngine(CQSMCEngine &e,bool &has_confirm,bool &ok){"
+        },
+        {
+          "line": 146,
+          "source": "void TestEnginePayload(){"
+        },
+        {
+          "line": 177,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_SignalLifecycle.mq5",
+      "sha256": "2303768fdb986a57bde451df9517593dfd2d4aed8d6068716de2dec725f1c804",
+      "includes": [
+        "Include/QSMC/QSMC_SignalRegistry.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 2,
+          "source": "void MakeBar(MqlRates &b,datetime t,double h,double l,double c){b.time=t;b.high=h;b.low=l;b.close=c;}"
+        },
+        {
+          "line": 3,
+          "source": "void OnStart(){CQSMCSignalRegistry q;ulong id=q.Register(QSMC_BIAS_BULL,90,100,10,8,1000,12);MqlRates b,p;if(q.Register(QSMC_BIAS_BULL,90,100,10,8,1000,12)!=id||q.Count()!=1)Print(\"FAIL stable signal identity\");MakeBar(b,100,10.2,9.8,10);MakeBar(p,40,10,9,9.5);q.Update(b,p,1,0.2);if(q.Get(0).state!=QSMC_SIGNAL_DETECTED)Print(\"FAIL same-bar guard\");MakeBar(b,160,10,9.5,9.5);q.Update(b,p,1,0.2);if(q.Get(0).state!=QSMC_SIGNAL_APPROACHING)Print(\"FAIL approach\");MakeBar(b,220,10.2,9.8,10);q.Update(b,p,1,0.2);if(q.Get(0).state!=QSMC_SIGNAL_ZONE_TOUCHED||q.Get(0).touch_time!=220)Print(\"FAIL touch\");q.Update(b,p,1,0.2);if(q.Get(0).state!=QSMC_SIGNAL_ZONE_TOUCHED)Print(\"FAIL duplicate transition\");MakeBar(b,280,10.5,9.9,10.1);q.Update(b,p,1,0.2);if(q.Get(0).state!=QSMC_SIGNAL_WAITING_CONFIRMATION)Print(\"FAIL waiting\");MakeBar(p,280,10.5,9.9,10.1);MakeBar(b,340,11,10,10.8);q.Update(b,p,1,0.2);if(q.Get(0).state!=QSMC_SIGNAL_CONFIRMED||q.Get(0).confirmation_time!=340||q.Get(0).touch_time!=220)Print(\"FAIL confirmation/touch timestamps\");MakeBar(b,400,12.1,11,12);q.Update(b,p,1,0.2);if(q.Get(0).state!=QSMC_SIGNAL_COMPLETED||q.Get(0).termination_time!=400)Print(\"FAIL target completion timestamp\");else Print(\"PASS staged lifecycle and target completion\");"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_SignalWatchTouch.mq5",
+      "sha256": "29a73f745ce183f7e6a474548dc05b9fbe8f050e87add71423f8a01457cc4ec0",
+      "includes": [
+        "Include/QSMC/QSMC_SignalRegistry.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 2,
+          "source": "void B(MqlRates &x,datetime t,double h,double l,double c){x.time=t;x.high=h;x.low=l;x.close=c;}"
+        },
+        {
+          "line": 3,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_TreeReview.mq5",
+      "sha256": "0de285a6e79186ef4ed12337484302b1a3a78bc4ceee5eeba044b4d3713489f7",
+      "includes": [
+        "Include/QSMC/QSMC_SvpTree.mqh",
+        "Include/QSMC/QSMC_SvpEngine.mqh",
+        "Include/QSMC/QSMC_SvpV170.mqh",
+        "Include/QSMC/QSMC_SvpDashboard.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 9,
+          "source": "void Check(bool ok,string label){Print(ok?\"PASS \":\"FAIL \",label);if(!ok)failures++;}"
+        },
+        {
+          "line": 10,
+          "source": "void Put(MqlRates &b,datetime t,double h,double l,double c){ZeroMemory(b);b.time=t;b.high=h;b.low=l;b.open=c;b.close=c;b.tick_volume=1;}"
+        },
+        {
+          "line": 11,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_V170Evaluate.mq5",
+      "sha256": "ada46c6703ac8392c77bd74688fa075c6e22346565de0139fe3fede16bfc419e",
+      "includes": [
+        "Include/QSMC/QSMC_SvpV170.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 8,
+          "source": "void Expect(bool c,string l){if(c)Print(\"PASS \",l);else Print(\"FAIL \",l);}"
+        },
+        {
+          "line": 9,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_V170Subsystems.mq5",
+      "sha256": "a0c025a4de6fa59337adb1a9467462f4f0f9728e19697df1b597c4271551bb5c",
+      "includes": [
+        "Include/QSMC/QSMC_SvpAuction.mqh",
+        "Include/QSMC/QSMC_SvpWyckoff.mqh",
+        "Include/QSMC/QSMC_SvpDelta.mqh",
+        "Include/QSMC/QSMC_SvpTimeCycles.mqh",
+        "Include/QSMC/QSMC_SvpNodes.mqh",
+        "Include/QSMC/QSMC_SvpMO.mqh",
+        "Include/QSMC/QSMC_SvpCtx.mqh",
+        "Include/QSMC/QSMC_SvpSmcX.mqh",
+        "Include/QSMC/QSMC_SvpConfluence.mqh",
+        "Include/QSMC/QSMC_SvpNarrative.mqh",
+        "Include/QSMC/QSMC_SvpFund.mqh",
+        "Include/QSMC/QSMC_SvpStrong.mqh",
+        "Include/QSMC/QSMC_SvpVolumeProfile.mqh",
+        "Include/QSMC/QSMC_SvpTree.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 22,
+          "source": "void Expect(bool c,string l){if(c)Print(\"PASS \",l);else Print(\"FAIL \",l);}"
+        },
+        {
+          "line": 23,
+          "source": "void Bar_(MqlRates &b,double o,double h,double l,double c,long tv){"
+        },
+        {
+          "line": 26,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_ZoneExplanation.mq5",
+      "sha256": "54a4b4f5b2ca9a49aad0691d812206b808aa4f2fdaa4b247ec9f34d5b09dc1a0",
+      "includes": [
+        "Include/QSMC/QSMC_Types.mqh",
+        "Include/QSMC/QSMC_SvpZones.mqh",
+        "Include/QSMC/QSMC_SvpEngine.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 10,
+          "source": "void Expect(bool ok,string label){"
+        },
+        {
+          "line": 12,
+          "source": "void FillSynth(MqlRates &out[],int n){"
+        },
+        {
+          "line": 27,
+          "source": "void FillStair(MqlRates &out[],int n,bool bull){"
+        },
+        {
+          "line": 40,
+          "source": "void FillGrind(MqlRates &out[],int n){"
+        },
+        {
+          "line": 58,
+          "source": "void B(MqlRates &b,datetime t,double h,double l,double c){"
+        },
+        {
+          "line": 60,
+          "source": "void TestTextTables(){"
+        },
+        {
+          "line": 71,
+          "source": "void TestStagedLifecycle(){"
+        },
+        {
+          "line": 103,
+          "source": "bool HasZoneState(CQSMCEngine &e,QSMC_ZoneState st){"
+        },
+        {
+          "line": 106,
+          "source": "void CheckZoneEngine(CQSMCEngine &e,const QSMC_EngineParams &p,"
+        },
+        {
+          "line": 130,
+          "source": "void TestEnginePayloads(){"
+        },
+        {
+          "line": 157,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_Zones_Lifecycle.mq5",
+      "sha256": "1abe6eb74572a9ab83ab727957c6e75dc7028ed727466218b8854bc4a4e4c3d9",
+      "includes": [
+        "Include/QSMC/QSMC_SvpZones.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 2,
+          "source": "void OnStart(){"
+        }
+      ]
+    },
+    {
+      "file": "Scripts/QSMC/Test_Zones_TemporalOB.mq5",
+      "sha256": "5b5f4343b998e3ee6ddce47d03bd636d939e011d7b2eae5ec24e6a32a63ee23d",
+      "includes": [
+        "Include/QSMC/QSMC_SvpZones.mqh",
+        "Include/QSMC/QSMC_SvpTemporalOB.mqh"
+      ],
+      "declaration_lines": [
+        {
+          "line": 3,
+          "source": "void OnStart(){MqlRates r[];ArrayResize(r,3);r[0].time=100;r[0].high=10;r[0].low=8;r[1].time=200;r[1].high=12;r[1].low=9;r[2].time=300;r[2].high=13;r[2].low=11;QSMC_Zone z;if(!QSMC_Zones::DetectFVG(r,2,z)||z.available_time!=300)Print(\"FAIL causal FVG\");else Print(\"PASS causal FVG availability\");CQSMCZones zones;zones.Add(z.kind,z.direction,z.event_time,z.available_time,z.low,z.high,z.invalidation);ulong id=zones.Get(0).id;zones.Add(z.kind,z.direction,z.event_time,z.available_time,z.low,z.high,z.invalidation);if(zones.Count()!=1||zones.Get(0).id!=id)Print(\"FAIL stable zone identity/dedup\");else Print(\"PASS stable identity and duplicate suppression\");QSMC_Zone age=zones.Get(0);QSMC_TemporalOB::ApplyDecay(age,age.event_time+86400,3600);if(age.state!=QSMC_ZONE_ACTIVE||age.temporal_strength>=0.125)Print(\"FAIL age separate from price mitigation\");else Print(\"PASS temporal weakening kept separate\");if(MathAbs(QSMC_TemporalOB::AgeWeight(100,200,100)-0.5)>0.0001)Print(\"FAIL half-life\");else Print(\"PASS elapsed-time half-life\");}"
+        }
+      ]
+    }
+  ],
+  "native_tools": {
+    "metaeditor": null,
+    "metaeditor64": null,
+    "terminal64": null,
+    "wine": null
+  }
+}

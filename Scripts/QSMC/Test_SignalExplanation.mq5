@@ -23,7 +23,7 @@ double o=price;double c=price+step;
 double h,l;
 if(c>=o){h=c+0.20;l=o-0.15;}else{h=o+0.15;l=c-0.20;}
 out[i].time=(datetime)(t0+i*300);out[i].high=h;out[i].low=l;
-out[i].close=c;out[i].open=o;out[i].volume=1;price=c;}}
+out[i].close=c;out[i].open=o;out[i].tick_volume=1;out[i].real_volume=0;out[i].spread=0;price=c;}}
 void FillStair(MqlRates &out[],int n,bool bull){
 ArrayResize(out,n);
 double price=2000.0;long t0=1743552000;
@@ -36,7 +36,7 @@ double o=price;double c=price+step;
 double h,l;
 if(c>=o){h=c+0.20;l=o-0.15;}else{h=o+0.15;l=c-0.20;}
 out[i].time=(datetime)(t0+i*3600);out[i].high=h;out[i].low=l;
-out[i].close=c;out[i].open=o;out[i].volume=1;price=c;}}
+out[i].close=c;out[i].open=o;out[i].tick_volume=1;out[i].real_volume=0;out[i].spread=0;price=c;}}
 void FillGrind(MqlRates &out[],int n){
 ArrayResize(out,n);
 double price=2000.0;long t0=1740960000;double top=0;
@@ -47,20 +47,20 @@ double h,l;
 if(c>=o){h=c+0.20;l=o-0.15;}else{h=o+0.15;l=c-0.20;}
 if(h>top)top=h;
 out[i].time=(datetime)(t0+i*300);out[i].high=h;out[i].low=l;
-out[i].close=c;out[i].open=o;out[i].volume=1;price=c;}
+out[i].close=c;out[i].open=o;out[i].tick_volume=1;out[i].real_volume=0;out[i].spread=0;price=c;}
 for(int i=88;i<n;i++){
 double o=price;double c=price+0.20;
 if(price<top-0.25&&top-0.25<=c)c=top-0.25;
 else if(price>=top-0.25&&price<top+0.0005)c=top+0.0005;
 double h=c+0.20;double l=o-0.15;
 out[i].time=(datetime)(t0+i*300);out[i].high=h;out[i].low=l;
-out[i].close=c;out[i].open=o;out[i].volume=1;price=c;}}
+out[i].close=c;out[i].open=o;out[i].tick_volume=1;out[i].real_volume=0;out[i].spread=0;price=c;}}
 // synth(88) + one wick-pierce bar: high above the active top level, close
 // below - the SWEEP_REJECTION detection path.
 void FillReject(MqlRates &out[]){
 FillSynth(out,89);
 out[88].time=out[87].time+300;out[88].high=2011.3;out[88].low=2010.4;
-out[88].close=2010.7;out[88].open=2010.5;out[88].volume=1;}
+out[88].close=2010.7;out[88].open=2010.5;out[88].tick_volume=1;out[88].real_volume=0;out[88].spread=0;}
 bool HasKind(CQSMCEngine &e,QSMC_DetectionKind k){
 for(int i=0;i<e.SignalCount();i++)if(e.SignalAt(i).kind==k)return true;
 return false;}

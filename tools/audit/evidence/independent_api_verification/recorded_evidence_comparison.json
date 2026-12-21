@@ -1,0 +1,197 @@
+{
+  "v170_small_allocations": {
+    "before": {
+      "head": "f78ad0fe1dc6328409c328088a1e0a33a56a06b2",
+      "focused_exit": 1,
+      "full_exits": [],
+      "source_mismatch": {
+        "Include/QSMC/QSMC_Buffer.mqh": {
+          "recorded": "633fe1ce7696fd03f295101a355693611a83bb98551c604d4427f41b5cc0876c",
+          "current": "7cc2ab40bd2d87172d9fef126ba0580cdb19f1f8393b269163c8d72cd9e9aa60"
+        },
+        "Include/QSMC/QSMC_ContextData.mqh": {
+          "recorded": "07a8090662979deb1a627ab59f3f262eb91056972fa86370f429945e946182cc",
+          "current": "22235d69d3609f96573694cfe8ac51b6f1d5d830ae775f4e6a50fd0f4a7eb637"
+        },
+        "Include/QSMC/QSMC_SvpMTF.mqh": {
+          "recorded": "53a3c1a4ae7e1003f5cd39ccd2e83821c969e52438b1e1a9c8fb6d4cb66701fd",
+          "current": "3c669d290b51086a99bfc82d074a86a082502f464c4bbc54d07d37c49b4106ed"
+        },
+        "Include/QSMC/QSMC_SvpV170.mqh": {
+          "recorded": "6146368e4da944a8408e3b72624596a767fd920b2d9906a2851feb3ca5387f5f",
+          "current": "28c1f058014f5d5a646bf82a93b764ae8da5a9aad34a2b104deef42b0f228402"
+        },
+        "Indicators/QSMC_SmcVpEngine.mq5": {
+          "recorded": "2c3b1e80f41ef2a487c8382a497829a22b8d8bad9456d350839d6e98816cccde",
+          "current": "997ef78ada643b54ea1f76c097a10a0983802b85ac27d85cf5ebb29d0238b1c2"
+        },
+        "Scripts/QSMC/Test_MTFContext.mq5": {
+          "recorded": "9ef4e52873d2849c84f1e4f1c171a990ff5452e4b606ba3a7c144f4e30484f21",
+          "current": "d364b018ccde954987d86728e3c19fc77074e7c5f0637877791ea983d6218aca"
+        }
+      }
+    },
+    "after": {
+      "head": "f78ad0fe1dc6328409c328088a1e0a33a56a06b2",
+      "focused_exit": 0,
+      "full_exits": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source_mismatch": {
+        "Include/QSMC/QSMC_Buffer.mqh": {
+          "recorded": "633fe1ce7696fd03f295101a355693611a83bb98551c604d4427f41b5cc0876c",
+          "current": "7cc2ab40bd2d87172d9fef126ba0580cdb19f1f8393b269163c8d72cd9e9aa60"
+        },
+        "Include/QSMC/QSMC_ContextData.mqh": {
+          "recorded": "07a8090662979deb1a627ab59f3f262eb91056972fa86370f429945e946182cc",
+          "current": "22235d69d3609f96573694cfe8ac51b6f1d5d830ae775f4e6a50fd0f4a7eb637"
+        },
+        "Include/QSMC/QSMC_SvpMTF.mqh": {
+          "recorded": "53a3c1a4ae7e1003f5cd39ccd2e83821c969e52438b1e1a9c8fb6d4cb66701fd",
+          "current": "3c669d290b51086a99bfc82d074a86a082502f464c4bbc54d07d37c49b4106ed"
+        },
+        "Include/QSMC/QSMC_SvpV170.mqh": {
+          "recorded": "f69cf351432b72854ea45fda9c47ba402902dfe729c5944ab6f182d545a4dbff",
+          "current": "28c1f058014f5d5a646bf82a93b764ae8da5a9aad34a2b104deef42b0f228402"
+        },
+        "Indicators/QSMC_SmcVpEngine.mq5": {
+          "recorded": "2c3b1e80f41ef2a487c8382a497829a22b8d8bad9456d350839d6e98816cccde",
+          "current": "997ef78ada643b54ea1f76c097a10a0983802b85ac27d85cf5ebb29d0238b1c2"
+        },
+        "Scripts/QSMC/Test_MTFContext.mq5": {
+          "recorded": "9ef4e52873d2849c84f1e4f1c171a990ff5452e4b606ba3a7c144f4e30484f21",
+          "current": "d364b018ccde954987d86728e3c19fc77074e7c5f0637877791ea983d6218aca"
+        }
+      }
+    }
+  },
+  "explicit_context_outcomes": {
+    "before": {
+      "head": "3bf5d5f91a1ab70d892263c08c6b51e5f64a031d",
+      "focused_exit": 1,
+      "full_exits": [],
+      "source_mismatch": {
+        "Include/QSMC/QSMC_Buffer.mqh": {
+          "recorded": "633fe1ce7696fd03f295101a355693611a83bb98551c604d4427f41b5cc0876c",
+          "current": "7cc2ab40bd2d87172d9fef126ba0580cdb19f1f8393b269163c8d72cd9e9aa60"
+        },
+        "Include/QSMC/QSMC_ContextData.mqh": {
+          "recorded": "07a8090662979deb1a627ab59f3f262eb91056972fa86370f429945e946182cc",
+          "current": "22235d69d3609f96573694cfe8ac51b6f1d5d830ae775f4e6a50fd0f4a7eb637"
+        },
+        "Include/QSMC/QSMC_SvpMTF.mqh": {
+          "recorded": "53a3c1a4ae7e1003f5cd39ccd2e83821c969e52438b1e1a9c8fb6d4cb66701fd",
+          "current": "3c669d290b51086a99bfc82d074a86a082502f464c4bbc54d07d37c49b4106ed"
+        },
+        "Include/QSMC/QSMC_SvpV170.mqh": {
+          "recorded": "f69cf351432b72854ea45fda9c47ba402902dfe729c5944ab6f182d545a4dbff",
+          "current": "28c1f058014f5d5a646bf82a93b764ae8da5a9aad34a2b104deef42b0f228402"
+        },
+        "Indicators/QSMC_SmcVpEngine.mq5": {
+          "recorded": "2c3b1e80f41ef2a487c8382a497829a22b8d8bad9456d350839d6e98816cccde",
+          "current": "997ef78ada643b54ea1f76c097a10a0983802b85ac27d85cf5ebb29d0238b1c2"
+        },
+        "Scripts/QSMC/Test_MTFContext.mq5": {
+          "recorded": "9ef4e52873d2849c84f1e4f1c171a990ff5452e4b606ba3a7c144f4e30484f21",
+          "current": "d364b018ccde954987d86728e3c19fc77074e7c5f0637877791ea983d6218aca"
+        }
+      }
+    },
+    "after": {
+      "head": "3bf5d5f91a1ab70d892263c08c6b51e5f64a031d",
+      "focused_exit": 0,
+      "full_exits": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source_mismatch": {
+        "Include/QSMC/QSMC_Buffer.mqh": {
+          "recorded": "633fe1ce7696fd03f295101a355693611a83bb98551c604d4427f41b5cc0876c",
+          "current": "7cc2ab40bd2d87172d9fef126ba0580cdb19f1f8393b269163c8d72cd9e9aa60"
+        },
+        "Include/QSMC/QSMC_SvpMTF.mqh": {
+          "recorded": "53a3c1a4ae7e1003f5cd39ccd2e83821c969e52438b1e1a9c8fb6d4cb66701fd",
+          "current": "3c669d290b51086a99bfc82d074a86a082502f464c4bbc54d07d37c49b4106ed"
+        },
+        "Indicators/QSMC_SmcVpEngine.mq5": {
+          "recorded": "6dd7dd747f2370424077ed21e6dc4efd9dd8e988f7c90697e6df38b900c6f2b6",
+          "current": "997ef78ada643b54ea1f76c097a10a0983802b85ac27d85cf5ebb29d0238b1c2"
+        },
+        "Scripts/QSMC/Test_MTFContext.mq5": {
+          "recorded": "9ef4e52873d2849c84f1e4f1c171a990ff5452e4b606ba3a7c144f4e30484f21",
+          "current": "d364b018ccde954987d86728e3c19fc77074e7c5f0637877791ea983d6218aca"
+        }
+      }
+    }
+  },
+  "direct_mtf_acquisition_staging": {
+    "before": {
+      "head": "609dd57f02966aa2ff918052a3d785f314b95c5a",
+      "focused_exit": 1,
+      "full_exits": [],
+      "source_mismatch": {
+        "Include/QSMC/QSMC_Buffer.mqh": {
+          "recorded": "633fe1ce7696fd03f295101a355693611a83bb98551c604d4427f41b5cc0876c",
+          "current": "7cc2ab40bd2d87172d9fef126ba0580cdb19f1f8393b269163c8d72cd9e9aa60"
+        },
+        "Include/QSMC/QSMC_SvpMTF.mqh": {
+          "recorded": "53a3c1a4ae7e1003f5cd39ccd2e83821c969e52438b1e1a9c8fb6d4cb66701fd",
+          "current": "3c669d290b51086a99bfc82d074a86a082502f464c4bbc54d07d37c49b4106ed"
+        },
+        "Indicators/QSMC_SmcVpEngine.mq5": {
+          "recorded": "6dd7dd747f2370424077ed21e6dc4efd9dd8e988f7c90697e6df38b900c6f2b6",
+          "current": "997ef78ada643b54ea1f76c097a10a0983802b85ac27d85cf5ebb29d0238b1c2"
+        },
+        "Scripts/QSMC/Test_MTFContext.mq5": {
+          "recorded": "9ef4e52873d2849c84f1e4f1c171a990ff5452e4b606ba3a7c144f4e30484f21",
+          "current": "d364b018ccde954987d86728e3c19fc77074e7c5f0637877791ea983d6218aca"
+        }
+      }
+    },
+    "after": {
+      "head": "609dd57f02966aa2ff918052a3d785f314b95c5a",
+      "focused_exit": 0,
+      "full_exits": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source_mismatch": {
+        "Include/QSMC/QSMC_Buffer.mqh": {
+          "recorded": "633fe1ce7696fd03f295101a355693611a83bb98551c604d4427f41b5cc0876c",
+          "current": "7cc2ab40bd2d87172d9fef126ba0580cdb19f1f8393b269163c8d72cd9e9aa60"
+        }
+      }
+    }
+  },
+  "ring_double_safety": {
+    "before": {
+      "head": "48efddced5dd84a4c40963d23d6ccac2f606fdf9",
+      "focused_exit": 1,
+      "full_exits": [],
+      "source_mismatch": {
+        "Include/QSMC/QSMC_Buffer.mqh": {
+          "recorded": "633fe1ce7696fd03f295101a355693611a83bb98551c604d4427f41b5cc0876c",
+          "current": "7cc2ab40bd2d87172d9fef126ba0580cdb19f1f8393b269163c8d72cd9e9aa60"
+        }
+      }
+    },
+    "after": {
+      "head": "48efddced5dd84a4c40963d23d6ccac2f606fdf9",
+      "focused_exit": 0,
+      "full_exits": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source_mismatch": {}
+    }
+  }
+}

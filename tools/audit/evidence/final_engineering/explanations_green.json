@@ -1,0 +1,5 @@
+{
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": "test_behavior_is_causal_scaled_mirrored_and_transactional (test_market_explanations.MarketExplanations.test_behavior_is_causal_scaled_mirrored_and_transactional) ... ok\ntest_side_reference_selection_no_future_terminal_or_invalid_leak (test_market_explanations.MarketExplanations.test_side_reference_selection_no_future_terminal_or_invalid_leak) ... ok\ntest_snapshot_narrative_references_and_no_stale_features (test_market_explanations.MarketExplanations.test_snapshot_narrative_references_and_no_stale_features) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 4.339s\n\nOK\n"
+}

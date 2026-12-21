@@ -1,0 +1,17 @@
+{
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/audit",
+    "-p",
+    "test_final_publication_acceptance.py",
+    "-v"
+  ],
+  "exit_code": 0,
+  "seconds": 15.944380760192871,
+  "stdout": "",
+  "stderr": "test_independent_transition_ledger_separates_acceptance_from_retained_display (test_final_publication_acceptance.FinalPublicationAcceptance.test_independent_transition_ledger_separates_acceptance_from_retained_display) ... ok\ntest_invalid_outcomes_legacy_and_both_typed_text_surfaces_refuse_new_publication (test_final_publication_acceptance.FinalPublicationAcceptance.test_invalid_outcomes_legacy_and_both_typed_text_surfaces_refuse_new_publication) ... ok\ntest_leaf_outcomes_retries_and_unavailable_forwarding_not_validity_inference (test_final_publication_acceptance.FinalPublicationAcceptance.test_leaf_outcomes_retries_and_unavailable_forwarding_not_validity_inference) ... ok\ntest_raw_unavailable_dashboard_cannot_render_retained_duplicate_htf_facts (test_final_publication_acceptance.FinalPublicationAcceptance.test_raw_unavailable_dashboard_cannot_render_retained_duplicate_htf_facts) ... ok\ntest_repeated_preparation_and_final_precommit_faults_preserve_shell_then_retry_at_t (test_final_publication_acceptance.FinalPublicationAcceptance.test_repeated_preparation_and_final_precommit_faults_preserve_shell_then_retry_at_t) ... ok\ntest_unavailable_snapshot_cannot_hide_pending_state_from_public_views (test_final_publication_acceptance.FinalPublicationAcceptance.test_unavailable_snapshot_cannot_hide_pending_state_from_public_views) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 15.861s\n\nOK\n"
+}

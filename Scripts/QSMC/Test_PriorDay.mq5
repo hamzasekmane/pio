@@ -10,7 +10,7 @@
 #include <QSMC/QSMC_SvpSession.mqh>
 void Expect(bool c,string l){if(c)Print("PASS ",l);else Print("FAIL ",l);}
 // day 1: 30 bars, oracle high 102.0 (bar 10) / low 98.2 (bar 11)
-void Day1(MqlRates &out,int n){
+void Day1(MqlRates &out[],int n){
 ArrayResize(out,n);datetime t0=1740960000;
 for(int i=0;i<n;i++){double c=100.0+(i%2==0?0.2:-0.2);double h=c+0.3,l=c-0.3;
 if(i==10)h=102.0;if(i==11)l=98.2;
@@ -18,7 +18,7 @@ if(i==13)h=102.0; // second bar at the max: no confirmable swing at 102,
                    // so the PDH is not already a liquidity level and the
                    // sweep registers a real DETECT_PDH (no dedup collision)
 out[i].time=(datetime)(t0+i*300);out[i].open=c-0.1;out[i].close=c;
-out[i].high=h;out[i].low=l;out[i].tick_volume=1;out[i].volume=0;out[i].spread=0;}}
+out[i].high=h;out[i].low=l;out[i].tick_volume=1;out[i].real_volume=0;out[i].spread=0;}}
 void OnStart(){
 // --- unit: failed scans leave out-params untouched (the M-7 contract)
 MqlRates one[];ArrayResize(one,1);
@@ -52,11 +52,11 @@ datetime t2=(datetime)(1740960000+86400);
 for(int i=0;i<5;i++){double c=100.5+0.1*i;
 all[30+i].time=(datetime)(t2+i*300);all[30+i].open=c-0.1;all[30+i].close=c;
 all[30+i].high=c+0.4;all[30+i].low=c-0.4;
-all[30+i].tick_volume=1;all[30+i].volume=0;all[30+i].spread=0;}
+all[30+i].tick_volume=1;all[30+i].real_volume=0;all[30+i].spread=0;}
 // sweep: high 103 > pdh 102, close 101 < 102 -> rejection, BEAR
 all[35].time=(datetime)(t2+5*300);all[35].open=100.9;all[35].close=101.0;
 all[35].high=103.0;all[35].low=99.5;
-all[35].tick_volume=1;all[35].volume=0;all[35].spread=0;
+all[35].tick_volume=1;all[35].real_volume=0;all[35].spread=0;
 Expect(e.Process(all,36,p),"phase B processes day 2");
 // independent oracle over the day-1 bars
 double oh=0,ol=0;

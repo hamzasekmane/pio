@@ -1,0 +1,20 @@
+{
+  "branch": "arena/be515489-pio",
+  "parent": "24f947cb8fd15015758adadda2ee9c1e59ee6346",
+  "verified_previous_tested_files": 132,
+  "mismatches": [],
+  "historical_objects": {
+    "a8e63fb": {
+      "exit_code": 128,
+      "stderr": "fatal: Not a valid object name a8e63fb^{commit}\n"
+    },
+    "c3deeba": {
+      "exit_code": 128,
+      "stderr": "fatal: Not a valid object name c3deeba^{commit}\n"
+    },
+    "15178e3": {
+      "exit_code": 128,
+      "stderr": "fatal: Not a valid object name 15178e3^{commit}\n"
+    }
+  }
+}
