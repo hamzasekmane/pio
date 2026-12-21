@@ -1,0 +1,16 @@
+{
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/audit",
+    "-p",
+    "test_native_compile_feedback.py",
+    "-v"
+  ],
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": "test_checker_accepts_global_inputs_and_ignores_literals_comments (test_native_compile_feedback.NativeCompileFeedback.test_checker_accepts_global_inputs_and_ignores_literals_comments) ... ok\ntest_checker_rejects_reserved_input_in_local_scope (test_native_compile_feedback.NativeCompileFeedback.test_checker_rejects_reserved_input_in_local_scope) ... ok\ntest_registry_wrapper_does_not_use_mql_reserved_identifier (test_native_compile_feedback.NativeCompileFeedback.test_registry_wrapper_does_not_use_mql_reserved_identifier) ... ok\ntest_renamed_wrapper_matches_typed_update_and_duplicate_retry (test_native_compile_feedback.NativeCompileFeedback.test_renamed_wrapper_matches_typed_update_and_duplicate_retry) ... ok\ntest_zone_end_has_explicit_datetime_conversion_after_overflow_guard (test_native_compile_feedback.NativeCompileFeedback.test_zone_end_has_explicit_datetime_conversion_after_overflow_guard) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 2.406s\n\nOK\n"
+}

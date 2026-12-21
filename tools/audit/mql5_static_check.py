@@ -9,7 +9,9 @@ MetaEditor toolchain). Goes beyond bracket balance:
                        types (structs, class members, MqlRates/MqlDateTime);
   4. duplicate definitions of the same function name+arity;
   5. include hygiene - every .mqh has an include guard, every #include
-                       resolves to a real file.
+                       resolves to a real file;
+  6. reserved input - the input keyword cannot be used inside a local/class/
+                       namespace scope (C++ host tests do not enforce this).
 
 Ambiguous calls (same bare name, different arities, multiple definitions)
 are reported as SKIPPED, not failed - they are checked only when all
@@ -301,6 +303,23 @@ def main():
 
     def fail(msg):
         fails.append(msg)
+
+    # MQL5's `input` is a reserved declaration modifier, not a local name.
+    # Work on noise-stripped text so strings/comments containing braces or the
+    # word input cannot affect scope depth. This is a targeted guard, not a
+    # complete MQL keyword/parser implementation or native compiler substitute.
+    for p, t in texts.items():
+        depth = 0
+        for token in re.finditer(r'\binput\b|[{}]', t):
+            word = token.group()
+            if word == '{':
+                depth += 1
+            elif word == '}':
+                depth -= 1
+            elif depth > 0:
+                rel = str(p.relative_to(ROOT))
+                line = t[:token.start()].count('\n') + 1
+                fail(f"{rel}:{line}: reserved 'input' is only allowed at global scope")
 
     # 1/2. arity + namespaced calls
     bare = {}

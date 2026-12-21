@@ -10,7 +10,12 @@ bool IsLiveZone(const QSMC_Zone &zone){return zone.state==QSMC_ZONE_ACTIVE||zone
 datetime ZoneEnd(const QSMC_Zone &zone,const datetime asof,const int period_seconds,const int extend_bars){
 if(!QSMC_ValidZoneFacts(zone)||asof<zone.available_time||period_seconds<=0||extend_bars<0)return 0;
 datetime end=zone.validation_time;int seconds=period_seconds;
-if(IsLiveZone(zone)){long delta=(long)seconds*(long)extend_bars;if(asof>9223372036854775807-delta)return 0;end=asof+delta;}
+if(IsLiveZone(zone)){
+long delta=(long)seconds*(long)extend_bars;
+if(asof>9223372036854775807-delta)return 0;
+// The guarded sum is representable; make the MQL5 type conversion explicit.
+end=(datetime)(asof+delta);
+}
 if(end<=zone.available_time){if(zone.available_time>9223372036854775807-seconds)return 0;end=zone.available_time+seconds;}
 return end;}
 }

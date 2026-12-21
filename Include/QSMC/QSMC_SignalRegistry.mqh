@@ -112,8 +112,8 @@ if(count>=QSMC_MAX_SIGNALS){CompactTerminal();if(count>=QSMC_MAX_SIGNALS)return 
 // confirmation is NOT MTF/scenario validation and is NEVER added to the score.
 // Compatibility wrapper; new evaluation path passes the shared snapshot.
 void Update(const MqlRates &bar,const MqlRates &previous,double approach_distance,double touch_distance){
-SAnalysisSnapshot input;QSMC_ResetAnalysisSnapshot(input);input.bar=bar;input.previous=previous;
-input.approach_distance=approach_distance;input.touch_distance=touch_distance;Update(input);
+SAnalysisSnapshot evaluation;QSMC_ResetAnalysisSnapshot(evaluation);evaluation.bar=bar;evaluation.previous=previous;
+evaluation.approach_distance=approach_distance;evaluation.touch_distance=touch_distance;Update(evaluation);
 }
 bool CanUpdate(const SAnalysisSnapshot &evaluation){
 // Published evaluations are immutable; never mutate causal state from a view.

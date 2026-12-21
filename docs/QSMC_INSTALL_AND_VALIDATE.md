@@ -72,6 +72,14 @@ is explicitly shown as pending, not invented neutrality.
 
 Requirements: Python 3.10+, g++, git. No third-party Python packages needed.
 
+The historical evidence-integrity tests also require the recorded baseline Git
+object `24f947cb8fd15015758adadda2ee9c1e59ee6346`. In a shallow checkout where
+`git cat-file -e 24f947cb8fd15015758adadda2ee9c1e59ee6346^{commit}` fails, fetch
+that actual object before running the suite:
+`git fetch --no-tags origin 24f947cb8fd15015758adadda2ee9c1e59ee6346`.
+This neither switches branches nor replaces working files; it is not permission
+to regenerate frozen evidence or waive provenance assertions.
+
 ```sh
 python3 -m unittest discover -s tools/audit -p 'test_*.py' -v
 python3 tools/audit/qsmc_reference_harness.py

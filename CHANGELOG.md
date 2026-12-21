@@ -1,3 +1,13 @@
+## Post-merge native compilation correction
+
+- Resolve the five reported Registry compiler errors by renaming the reserved
+  local `input` identifier; preserve identical wrapper behavior.
+- Make the guarded chart end-time conversion to datetime explicit to address
+  the reported warning. No change to extension/overflow policy.
+- Add focused source/host regressions and a targeted static reserved-keyword
+  guard. Native recompilation after the correction remains UNVERIFIED; see
+  `docs/QSMC_NATIVE_COMPILE_FEEDBACK.md` for evidence and recompile instructions.
+
 # Engineering continuation — 2026-12-20 · 1.80 RC, NOT production-ready
 
 - Reconstructed a new real content baseline while preserving all surviving work
