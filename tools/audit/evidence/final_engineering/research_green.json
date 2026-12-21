@@ -1,0 +1,6 @@
+{
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": "test_contact_bar_excursion_not_counted_and_later_reaction_is (test_reaction_research.ReactionResearch.test_contact_bar_excursion_not_counted_and_later_reaction_is) ... ok\ntest_quote_spread_controls_contact_and_bearish_excursions (test_reaction_research.ReactionResearch.test_quote_spread_controls_contact_and_bearish_excursions) ... ok\ntest_rejects_bad_data_duplicates_and_mixed_timeframes (test_reaction_research.ReactionResearch.test_rejects_bad_data_duplicates_and_mixed_timeframes) ... ok\ntest_replay_future_independence_overlap_and_split_purge (test_reaction_research.ReactionResearch.test_replay_future_independence_overlap_and_split_purge) ... ok\ntest_unknown_contact_path_and_invalidation_precedence (test_reaction_research.ReactionResearch.test_unknown_contact_path_and_invalidation_precedence) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nOK\n",
+  "fixture_correction": "14 observations ensure forward windows straddle chronological split; 15 observations aligned exactly and needed no purge."
+}

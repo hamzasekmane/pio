@@ -1,0 +1,26 @@
+{
+  "scope": "Synthetic 1500-bar C++ bridge -O0; NOT native MT5 performance and NOT full live acquisition/chart/terminal cost",
+  "rows": [
+    {
+      "success": true,
+      "engine_ms": 193.425,
+      "context_snapshot_text_ms": 1.63243,
+      "text_characters": 1190
+    },
+    {
+      "success": true,
+      "engine_ms": 193.258,
+      "context_snapshot_text_ms": 1.42989,
+      "text_characters": 1190
+    },
+    {
+      "success": true,
+      "engine_ms": 192.437,
+      "context_snapshot_text_ms": 1.46181,
+      "text_characters": 1190
+    }
+  ],
+  "fixture_cpp": "\nint main(){std::vector<MqlRates> r(1500),peer;double price=2900;for(int i=0;i<1500;i++){auto &b=r[i];b.time=1740960000+i*300;b.open=price;b.close=price+((i/8)%2?-.8:1.0);b.high=std::max(b.open,b.close)+.2;b.low=std::min(b.open,b.close)-.15;b.tick_volume=100;b.spread=20;price=b.close;}\nQSMC_EngineParams p;QSMC_DefaultEngineParams(p);bool ok=true;\nfor(int run=0;run<3;run++){CQSMCEngine e;auto start=std::chrono::steady_clock::now();ok=ok&&e.Process(r,1500,p);\nauto built=std::chrono::steady_clock::now();QSMC_V170Snapshot v{};QSMC_MTFSnapshot m{};auto status=QSMC_V170::EvaluateOutcome(r,peer,1500,0,14,e.StructureBias(),e.ZoneBias(),e.LiquidityBias(),v);\nSAnalysisSnapshot s;QSMC_ResetAnalysisSnapshot(s);string text;\nok=ok&&QSMC_Analysis::Build(e,m,v,r,1500,14,p,\"XAUUSD_SYNTHETIC\",2,.01,s,QSMC_CONTEXT_UNAVAILABLE,status)&&QSMC_Dashboard::TryRender(s,text);\nauto end=std::chrono::steady_clock::now();std::cout<<ok<<\" \"<<std::chrono::duration<double,std::milli>(built-start).count()<<\" \"<<std::chrono::duration<double,std::milli>(end-built).count()<<\" \"<<text.size()<<\"\\n\";}}\n",
+  "entry": "Include/QSMC/QSMC_SvpDashboard.mqh",
+  "source_sha256": "922c72d8f640316aa6828fd15f3849d5536e7827eb3331478b743a45a59fd2be"
+}

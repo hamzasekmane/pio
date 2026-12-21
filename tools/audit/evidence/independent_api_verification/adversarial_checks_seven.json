@@ -1,0 +1,17 @@
+{
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/audit",
+    "-p",
+    "test_independent_api_verification.py",
+    "-v"
+  ],
+  "exit_code": 1,
+  "seconds": 12.039366245269775,
+  "stdout": "",
+  "stderr": "test_acquisition_absence_error_matrix_preserves_entire_committed_state (test_independent_api_verification.IndependentAPIVerification.test_acquisition_absence_error_matrix_preserves_entire_committed_state) ... ok\ntest_each_mtf_frame_rejects_late_invalid_data_without_partial_commit (test_independent_api_verification.IndependentAPIVerification.test_each_mtf_frame_rejects_late_invalid_data_without_partial_commit) ... ok\ntest_every_reached_v170_resize_and_copy_failure_is_non_destructive (test_independent_api_verification.IndependentAPIVerification.test_every_reached_v170_resize_and_copy_failure_is_non_destructive) ... ok\ntest_partial_mtf_rebuild_drops_previously_ready_non_neutral_missing_frames (test_independent_api_verification.IndependentAPIVerification.test_partial_mtf_rebuild_drops_previously_ready_non_neutral_missing_frames) ... ok\ntest_rejected_retained_v170_payload_cannot_reenter_direct_publication (test_independent_api_verification.IndependentAPIVerification.test_rejected_retained_v170_payload_cannot_reenter_direct_publication) ... FAIL\ntest_ring_randomized_order_matches_independent_fifo_including_capacity_ceiling (test_independent_api_verification.IndependentAPIVerification.test_ring_randomized_order_matches_independent_fifo_including_capacity_ceiling) ... ok\ntest_unavailable_retained_mtf_aggregate_cannot_reenter_direct_publication (test_independent_api_verification.IndependentAPIVerification.test_unavailable_retained_mtf_aggregate_cannot_reenter_direct_publication) ... FAIL\n\n======================================================================\nFAIL: test_rejected_retained_v170_payload_cannot_reenter_direct_publication (test_independent_api_verification.IndependentAPIVerification.test_rejected_retained_v170_payload_cannot_reenter_direct_publication)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/user/pio/tools/audit/test_independent_api_verification.py\", line 108, in test_rejected_retained_v170_payload_cannot_reenter_direct_publication\n    self.assertEqual(r['stdout'].strip(), '1 1 0 0',\nAssertionError: '1 1 1 1' != '1 1 0 0'\n- 1 1 1 1\n+ 1 1 0 0\n : Rejected retained payload was accepted by payload-only publication APIs\n\n======================================================================\nFAIL: test_unavailable_retained_mtf_aggregate_cannot_reenter_direct_publication (test_independent_api_verification.IndependentAPIVerification.test_unavailable_retained_mtf_aggregate_cannot_reenter_direct_publication)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/user/pio/tools/audit/test_independent_api_verification.py\", line 119, in test_unavailable_retained_mtf_aggregate_cannot_reenter_direct_publication\n    self.assertEqual(r['stdout'].strip(), '1 1 0 0',\nAssertionError: '1 1 1 1' != '1 1 0 0'\n- 1 1 1 1\n+ 1 1 0 0\n : Unavailable retained aggregate was republished with ready frames\n\n----------------------------------------------------------------------\nRan 7 tests in 11.981s\n\nFAILED (failures=2)\n"
+}

@@ -1,0 +1,31 @@
+{
+  "old_tests_and_policy_and_authority_sources_unchanged": true,
+  "files_checked": 39,
+  "inputs_equal_available_base": true,
+  "input_count": 14,
+  "inputs": [
+    "input int SwingLeft=3;",
+    "input int SwingRight=3;",
+    "input int ATRPeriod=14;",
+    "input double EqualLevelTolerancePoints=10;",
+    "input double ApproachDistancePoints=20;",
+    "input int SignalExpiryBars=24;",
+    "input int MTFContextBars=120;",
+    "input bool AlertOnDecisionChange=false;",
+    "input string PeerSymbol=\"\";",
+    "input bool ShowChartObjects=true;",
+    "input bool ShowHistoricalZones=true;",
+    "input int MaxHistoricalZones=30;",
+    "input int ZoneExtendBars=12;",
+    "input double TemporalHalfLifeDays=7.0;"
+  ],
+  "engine_vectors": 405,
+  "disagreements": 24,
+  "native_script_count": 44,
+  "native_tools_on_path": {
+    "metaeditor": null,
+    "metaeditor64": null,
+    "terminal64": null,
+    "wine": null
+  }
+}

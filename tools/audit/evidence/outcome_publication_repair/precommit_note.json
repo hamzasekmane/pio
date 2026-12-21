@@ -1,0 +1,4 @@
+{
+  "event": "First staged whitespace check rejected the raw diff evidence file itself (blank diff context lines contain a space). No repair commit was created by that failed chain.",
+  "resolution": "Preserved exact diff content inside repair.patch.json, then reran staged whitespace check. Production source/test files unchanged."
+}

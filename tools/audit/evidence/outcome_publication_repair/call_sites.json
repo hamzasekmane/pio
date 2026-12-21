@@ -1,0 +1,128 @@
+[
+  {
+    "file": "Include/QSMC/QSMC_SvpDashboard.mqh",
+    "line": 171,
+    "callee": "QSMC_Analysis::Build",
+    "arity": 13,
+    "arguments": "engine,mtf,v170,tail,tail_n,atr_period,p,_Symbol,_Digits,_Point,snapshot,mtf_outcome,v170_outcome"
+  },
+  {
+    "file": "Indicators/QSMC_SmcVpEngine.mq5",
+    "line": 139,
+    "callee": "QSMC_Analysis::Build",
+    "arity": 13,
+    "arguments": "Working,PendingMTF,PendingV170,tail,tail_count,ATRPeriod,p,_Symbol,_Digits,_Point,analysis,mtf_outcome,context_outcome"
+  },
+  {
+    "file": "Indicators/QSMC_SmcVpEngine.mq5",
+    "line": 139,
+    "callee": "QSMC_Dashboard::Build",
+    "arity": 2,
+    "arguments": "analysis,validated_view"
+  },
+  {
+    "file": "Indicators/QSMC_SmcVpEngine.mq5",
+    "line": 141,
+    "callee": "QSMC_Dashboard::TryRender",
+    "arity": 2,
+    "arguments": "analysis,dashboard_text"
+  },
+  {
+    "file": "Scripts/QSMC/Benchmark_TreeReview.mq5",
+    "line": 43,
+    "callee": "QSMC_Dashboard::Build",
+    "arity": 9,
+    "arguments": "engine,mtf,v,tail,612,14,dashboard,mtf_outcome,context_outcome"
+  },
+  {
+    "file": "Scripts/QSMC/Benchmark_TreeReview.mq5",
+    "line": 45,
+    "callee": "QSMC_Dashboard::Render",
+    "arity": 1,
+    "arguments": "dashboard"
+  },
+  {
+    "file": "Scripts/QSMC/Test_Dashboard.mq5",
+    "line": 41,
+    "callee": "QSMC_Dashboard::Build",
+    "arity": 9,
+    "arguments": "e1,mtf,v170,r,n,14,d,mtf_outcome,context_outcome"
+  },
+  {
+    "file": "Scripts/QSMC/Test_Dashboard.mq5",
+    "line": 42,
+    "callee": "QSMC_Dashboard::Render",
+    "arity": 1,
+    "arguments": "d"
+  },
+  {
+    "file": "Scripts/QSMC/Test_Dashboard.mq5",
+    "line": 142,
+    "callee": "QSMC_Dashboard::Build",
+    "arity": 9,
+    "arguments": "e2,mtf,v170,r,n,14,d2,mtf_outcome,context_outcome"
+  },
+  {
+    "file": "Scripts/QSMC/Test_Dashboard.mq5",
+    "line": 143,
+    "callee": "QSMC_Dashboard::Render",
+    "arity": 1,
+    "arguments": "d2"
+  },
+  {
+    "file": "Scripts/QSMC/Test_AnalysisSnapshot.mq5",
+    "line": 12,
+    "callee": "QSMC_Analysis::Build",
+    "arity": 13,
+    "arguments": "engine,mtf,context,bars,40,14,p,_Symbol,_Digits,_Point,snapshot,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_UNAVAILABLE"
+  },
+  {
+    "file": "Scripts/QSMC/Test_AnalysisSnapshot.mq5",
+    "line": 16,
+    "callee": "QSMC_Dashboard::Build",
+    "arity": 2,
+    "arguments": "snapshot,view"
+  },
+  {
+    "file": "Scripts/QSMC/Test_AnalysisSnapshot.mq5",
+    "line": 19,
+    "callee": "QSMC_Analysis::Build",
+    "arity": 13,
+    "arguments": "engine,mtf,context,bars,0,14,p,_Symbol,_Digits,_Point,snapshot,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_UNAVAILABLE"
+  },
+  {
+    "file": "Scripts/QSMC/Test_ArithmeticApiTransactions.mq5",
+    "line": 21,
+    "callee": "QSMC_Analysis::Build",
+    "arity": 13,
+    "arguments": "engine,mtf,context,r,41,14,p,\"\",5,.01,snapshot,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_UNAVAILABLE"
+  },
+  {
+    "file": "Scripts/QSMC/Test_ArithmeticApiTransactions.mq5",
+    "line": 22,
+    "callee": "QSMC_Dashboard::Render",
+    "arity": 1,
+    "arguments": "snapshot"
+  },
+  {
+    "file": "Scripts/QSMC/Test_ArithmeticApiTransactions.mq5",
+    "line": 24,
+    "callee": "QSMC_Analysis::Build",
+    "arity": 13,
+    "arguments": "engine,mtf,context,r,41,14,p,\"\",5,.01,snapshot,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_READY"
+  },
+  {
+    "file": "Scripts/QSMC/Test_ArithmeticApiTransactions.mq5",
+    "line": 24,
+    "callee": "QSMC_Dashboard::Render",
+    "arity": 1,
+    "arguments": "snapshot"
+  },
+  {
+    "file": "Scripts/QSMC/Test_ArithmeticApiTransactions.mq5",
+    "line": 25,
+    "callee": "QSMC_Analysis::Build",
+    "arity": 13,
+    "arguments": "engine,mtf,context,r,41,14,p,\"\",5,.01,snapshot,QSMC_CONTEXT_UNAVAILABLE,QSMC_CONTEXT_UNAVAILABLE"
+  }
+]

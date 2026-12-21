@@ -1,0 +1,45 @@
+{
+  "initial_hashed_files_unchanged": 130,
+  "commands": [
+    {
+      "command": [
+        "git",
+        "branch",
+        "--show-current"
+      ],
+      "exit_code": 0,
+      "stdout": "arena/be515489-pio\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "24f947cb8fd15015758adadda2ee9c1e59ee6346\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "status",
+        "--short"
+      ],
+      "exit_code": 0,
+      "stdout": " M Include/QSMC/QSMC_Buffer.mqh\n M Include/QSMC/QSMC_Math.mqh\n M Include/QSMC/QSMC_SignalRegistry.mqh\n M Include/QSMC/QSMC_SvpAOI.mqh\n M Include/QSMC/QSMC_SvpAuction.mqh\n M Include/QSMC/QSMC_SvpChart.mqh\n M Include/QSMC/QSMC_SvpConfluence.mqh\n M Include/QSMC/QSMC_SvpCore.mqh\n M Include/QSMC/QSMC_SvpCtx.mqh\n M Include/QSMC/QSMC_SvpDashboard.mqh\n M Include/QSMC/QSMC_SvpDecision.mqh\n M Include/QSMC/QSMC_SvpDelta.mqh\n M Include/QSMC/QSMC_SvpEngine.mqh\n M Include/QSMC/QSMC_SvpFast.mqh\n M Include/QSMC/QSMC_SvpFund.mqh\n M Include/QSMC/QSMC_SvpLiquidity.mqh\n M Include/QSMC/QSMC_SvpMO.mqh\n M Include/QSMC/QSMC_SvpMTF.mqh\n M Include/QSMC/QSMC_SvpMetrics.mqh\n M Include/QSMC/QSMC_SvpNarrative.mqh\n M Include/QSMC/QSMC_SvpNodes.mqh\n M Include/QSMC/QSMC_SvpRegime.mqh\n M Include/QSMC/QSMC_SvpReplay.mqh\n M Include/QSMC/QSMC_SvpSMT.mqh\n M Include/QSMC/QSMC_SvpScenario.mqh\n M Include/QSMC/QSMC_SvpSession.mqh\n M Include/QSMC/QSMC_SvpSmcX.mqh\n M Include/QSMC/QSMC_SvpStrong.mqh\n M Include/QSMC/QSMC_SvpTemporalOB.mqh\n M Include/QSMC/QSMC_SvpTimeCycles.mqh\n M Include/QSMC/QSMC_SvpTree.mqh\n M Include/QSMC/QSMC_SvpV170.mqh\n M Include/QSMC/QSMC_SvpVolumeProfile.mqh\n M Include/QSMC/QSMC_SvpWyckoff.mqh\n M Include/QSMC/QSMC_SvpZones.mqh\n M Include/QSMC/QSMC_Types.mqh\n M Indicators/QSMC_SmcVpEngine.mq5\n M README.md\n M Scripts/QSMC/Test_AdvancedSelfTest.mq5\n M Scripts/QSMC/Test_MTFContext.mq5\n M Scripts/QSMC/Test_V170Subsystems.mq5\n M tools/audit/mql5_static_check.py\n M tools/audit/tree_review.py\n?? CHANGELOG.md\n?? Include/QSMC/QSMC_Analysis.mqh\n?? Include/QSMC/QSMC_AnalysisSnapshot.mqh\n?? Include/QSMC/QSMC_ContextData.mqh\n?? Include/QSMC/QSMC_ContextOutcome.mqh\n?? Include/QSMC/QSMC_RatesValidation.mqh\n?? Include/QSMC/QSMC_TransactionGuard.mqh\n?? Scripts/QSMC/Test_AnalysisSnapshot.mq5\n?? Scripts/QSMC/Test_ArithmeticApiTransactions.mq5\n?? Scripts/QSMC/Test_DecisionPolicy.mq5\n?? Scripts/QSMC/Test_DistanceReferences.mq5\n?? Scripts/QSMC/Test_LiquidityRetention.mq5\n?? Scripts/QSMC/Test_ParameterValidation.mq5\n?? Scripts/QSMC/Test_PercentileRawSafety.mq5\n?? Scripts/QSMC/Test_RawDataSafety.mq5\n?? Scripts/QSMC/Test_RegistryRawSafety.mq5\n?? docs/QSMC_v1.80_API_Blocker_Closure.md\n?? docs/QSMC_v1.80_API_Blocker_Independent_Verification.md\n?? docs/QSMC_v1.80_API_Safety_Inventory.md\n?? docs/QSMC_v1.80_Architecture.md\n?? docs/QSMC_v1.80_Correctness_Checkpoint.md\n?? docs/QSMC_v1.80_Definition_of_Done.md\n?? docs/QSMC_v1.80_Direct_API_Safety.md\n?? docs/QSMC_v1.80_Phase2_Log.md\n?? docs/QSMC_v1.80_Review.md\n?? docs/QSMC_v1.80_Safety_Continuation.md\n?? docs/QSMC_v1.80_Transactional_Audit.md\n?? tools/audit/decision_policy.json\n?? tools/audit/decision_policy_baseline.json\n?? tools/audit/evidence/\n?? tools/audit/mql_shell_stubs.hpp\n?? tools/audit/mql_subset_adapter.py\n?? tools/audit/phase2_results.json\n?? tools/audit/record_correctness.py\n?? tools/audit/review.json\n?? tools/audit/review_v180.py\n?? tools/audit/test_aoi_confluence_arithmetic.py\n?? tools/audit/test_calculation_freshness.py\n?? tools/audit/test_context_evaluation_transactions.py\n?? tools/audit/test_context_outcomes.py\n?? tools/audit/test_context_sync.py\n?? tools/audit/test_cursor_replay_safety.py\n?? tools/audit/test_decision_policy.py\n?? tools/audit/test_detector_arithmetic.py\n?? tools/audit/test_detector_books_api.py\n?? tools/audit/test_diagnostic_detector_api.py\n?? tools/audit/test_distance_references.py\n?? tools/audit/test_engine_transactions.py\n?? tools/audit/test_health_metrics_safety.py\n?? tools/audit/test_independent_api_verification.py\n?? tools/audit/test_mtf_acquisition_transactions.py\n?? tools/audit/test_parameter_validation.py\n?? tools/audit/test_percentile_raw_api.py\n?? tools/audit/test_phase2_source.py\n?? tools/audit/test_precision_boundaries.py\n?? tools/audit/test_profile_arithmetic.py\n?? tools/audit/test_publication_transactions.py\n?? tools/audit/test_raw_data.py\n?? tools/audit/test_registry_raw_api.py\n?? tools/audit/test_review_v180.py\n?? tools/audit/test_ring_double_safety.py\n?? tools/audit/test_scalar_auxiliary_safety.py\n?? tools/audit/test_scenario_api_safety.py\n?? tools/audit/test_static_snapshot_type.py\n?? tools/audit/test_structure_detector_api.py\n?? tools/audit/test_transaction_fault_matrix.py\n?? tools/audit/test_v170_small_allocations.py\n?? tools/audit/test_view_reuse_safety.py\n?? tools/audit/transaction_state_adapter.py\n",
+      "stderr": ""
+    }
+  ]
+}

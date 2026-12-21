@@ -14,7 +14,7 @@
 // mirror-verified only (never claimed as an executed MQL5 test).
 #include <QSMC/QSMC_SvpScenario.mqh>
 void Expect(bool cond,string label){if(cond)Print("PASS ",label);else Print("FAIL ",label);}
-void FillSynth(MqlRates &out,int n){
+void FillSynth(MqlRates &out[],int n){
 ArrayResize(out,n);
 double price=2000.0;long t0=1740960000;
 for(int i=0;i<n;i++){
@@ -28,7 +28,7 @@ double o=price;double c=price+step;
 double h,l;
 if(c>=o){h=c+0.20;l=o-0.15;}else{h=o+0.15;l=c-0.20;}
 out[i].time=(datetime)(t0+i*300);out[i].high=h;out[i].low=l;
-out[i].close=c;out[i].open=o;out[i].volume=1;price=c;}}
+out[i].close=c;out[i].open=o;out[i].tick_volume=1;out[i].real_volume=0;out[i].spread=0;price=c;}}
 void ToSteps(const MqlRates &r[],const int n,QSMC_ScenarioStep &steps[]){
 ArrayResize(steps,n);
 for(int i=0;i<n;i++){steps[i].time=r[i].time;steps[i].o=r[i].open;steps[i].h=r[i].high;steps[i].l=r[i].low;steps[i].c=r[i].close;}}
@@ -51,22 +51,22 @@ Expect(res.failed==0&&res.passed==5,"lifecycle: 5/5 expectations pass");
 if(res.failed>0)Print("first_failure: ",res.first_failure);
 // 2) no-lookahead truncation: exact step-119 state must be reproducible
 // from steps[0..119] alone (future bars cannot change the past).
-QSMC_ScenarioExpectation tight;
-SetExp(tight,119,23,23,2,2,"trunc_exact_119");
+QSMC_ScenarioExpectation tight[1];
+SetExp(tight[0],119,23,23,2,2,"trunc_exact_119");
 QSMC_ScenarioResult rf,rt;
-Expect(QSMC_Scenario::Run(steps,130,&tight,1,p,rf),"tight run on full steps");
+Expect(QSMC_Scenario::Run(steps,130,tight,1,p,rf),"tight run on full steps");
 Expect(rf.failed==0,"tight full: act=23 dec=BUY ev=CHOCH");
 QSMC_ScenarioStep prefix[];
 ArrayResize(prefix,120);
 for(int i=0;i<120;i++)prefix[i]=steps[i];
-Expect(QSMC_Scenario::Run(prefix,120,&tight,1,p,rt),"tight run on truncated steps[0..119]");
+Expect(QSMC_Scenario::Run(prefix,120,tight,1,p,rt),"tight run on truncated steps[0..119]");
 Expect(rt.failed==0,"truncation: future bars do not change the past");
 if(rt.failed>0)Print("trunc first_failure: ",rt.first_failure);
 // 3) out-of-range expectation must FAIL (not silently pass)
-QSMC_ScenarioExpectation bogus;
-SetExp(bogus,999,0,0,0,-1,"out_of_range");
+QSMC_ScenarioExpectation bogus[1];
+SetExp(bogus[0],999,0,0,0,-1,"out_of_range");
 QSMC_ScenarioResult rb;
-QSMC_Scenario::Run(steps,130,&bogus,1,p,rb);
+QSMC_Scenario::Run(steps,130,bogus,1,p,rb);
 Expect(rb.failed==1,"out-of-range expectation is reported as failed");
 Print("Test_Scenario complete");
 }

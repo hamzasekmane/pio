@@ -127,7 +127,7 @@ RET_TYPES = ("bool", "int", "double", "datetime", "string", "void", "ulong",
              "long", "short", "char", "uint", "color", "float", "ushort",
              "byte", "unsigned")
 # custom project return types (QSMC_Bias StructureBias(), QSMC_SwingKind ...)
-RET_PATTERN = (r'(?:' + '|'.join(RET_TYPES) + r'|QSMC_\w+|CQSMC\w+)')
+RET_PATTERN = (r'(?:' + '|'.join(RET_TYPES) + r'|QSMC_\w+|CQSMC\w+|SAnalysisSnapshot)')
 
 
 def collect(path, text, defs, ns_defs, structs, classes, guards, includes):
@@ -145,7 +145,7 @@ def collect(path, text, defs, ns_defs, structs, classes, guards, includes):
         includes.append((rel, m.group(1), 'sys'))
 
     # structs (fields at depth 1)
-    for m in re.finditer(r'\bstruct\s+(QSMC_\w+|CQSMC\w+)\s*\{', text):
+    for m in re.finditer(r'\bstruct\s+(QSMC_\w+|CQSMC\w+|SAnalysisSnapshot)\s*\{', text):
         name = m.group(1)
         body, end = brace_body(text, m.end() - 1)
         fields = set()
@@ -181,7 +181,7 @@ def collect(path, text, defs, ns_defs, structs, classes, guards, includes):
     ns_spans = []
     pos = 0
     while True:
-        m = re.search(r'\bnamespace\s+(QSMC_\w+|CQSMC\w+)\s*\{', text[pos:])
+        m = re.search(r'\bnamespace\s+(QSMC_\w+|CQSMC\w+|SAnalysisSnapshot)\s*\{', text[pos:])
         if not m:
             break
         start = pos + m.end() - 1
@@ -263,7 +263,7 @@ def brace_body(text, open_idx):
 def collect_calls(text):
     """Yield (name, ns, argstr, pos) for every call-like construct."""
     for m in re.finditer(
-            r'(?:(QSMC_\w+|CQSMC\w+)::)?([A-Za-z_]\w*)\s*\(', text):
+            r'(?:(QSMC_\w+|CQSMC\w+|SAnalysisSnapshot)::)?([A-Za-z_]\w*)\s*\(', text):
         ns, name = m.group(1), m.group(2)
         if name in CONTROL or name in RET_TYPES:
             continue
@@ -349,10 +349,10 @@ def main():
 
     # 3. struct/class field chains on typed variables
     decl_re = re.compile(
-        r'\b(QSMC_\w+|CQSMC\w+|MqlRates|MqlDateTime)\s+&?\s*'
+        r'\b(QSMC_\w+|CQSMC\w+|SAnalysisSnapshot|MqlRates|MqlDateTime)\s+&?\s*'
         r'([A-Za-z_]\w*)\s*(?:\[\s*\])?\s*[=;,)[]')
     type_re = re.compile(
-        r'\b(QSMC_\w+|CQSMC\w+|MqlRates|MqlDateTime)\b')
+        r'\b(QSMC_\w+|CQSMC\w+|SAnalysisSnapshot|MqlRates|MqlDateTime)\b')
     for p, t in texts.items():
         rel = str(p.relative_to(ROOT))
         # variable -> type via NEAREST PRECEDING declaration (locals and
@@ -365,7 +365,7 @@ def main():
                 continue
             decls.append((m.start(), m.group(2), m.group(1)))
         for m in re.finditer(
-                r'[(,]\s*(?:const\s+)?(QSMC_\w+|CQSMC\w+|MqlRates)'
+                r'[(,]\s*(?:const\s+)?(QSMC_\w+|CQSMC\w+|SAnalysisSnapshot|MqlRates)'
                 r'\s+&?\s*([A-Za-z_]\w*)\s*(?:\[\s*\])?\s*[)=,]', t):
             decls.append((m.start(), m.group(2), m.group(1)))
         decls.sort()

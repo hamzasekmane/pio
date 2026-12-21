@@ -1,0 +1,19 @@
+{
+  "tools/audit/evidence/final_publication_acceptance/baseline_checks.json": "2b885b0c261048f3b748cf64698139615938e30f60c9d7e04f2a1fcb93d8fcdf",
+  "tools/audit/evidence/final_publication_acceptance/final_checks.json": "3fe3afd1f702a839c2677d87024da715d87aca14db4ffca5507b5d4446557139",
+  "tools/audit/evidence/final_publication_acceptance/final_repository.json": "d1c46971e4f64654a7702a7693e9aaddcae31c70c2d8ced185cc468fc16c2840",
+  "tools/audit/evidence/final_publication_acceptance/initial_repository.json": "d05d51788ea5771ddbdb6a0a76062319fbe8a17a00d16ad8899d57caff50650c",
+  "tools/audit/evidence/final_publication_acceptance/initial_sha256.json": "0b08002fc1f904a2444360a4bd070b2a11409a1323ca96d1f53dea8ec02ddca9",
+  "tools/audit/evidence/final_publication_acceptance/minimal_consistency_corrections.json": "7a8b3ffa27184f35bf739b10c39d3a32bc150ae5ae0d26480cac1c4b6de557c6",
+  "tools/audit/evidence/final_publication_acceptance/new_challenges_after.json": "4fd4814e4c9ea5548b9cc43bf8cb9686d5df5953a4932a426291f23d26830384",
+  "tools/audit/evidence/final_publication_acceptance/new_challenges_before.json": "44076c82393f9af3ebf6836dbab04a0e36468114560e6ec722e120f02725a293",
+  "tools/audit/evidence/final_publication_acceptance/preservation.json": "c6bec2e874bbb8cde3d4f7b137c01f3583495577e97dde86266ef1a7234621d8",
+  "tools/audit/evidence/final_publication_acceptance/repair_hash_comparison.json": "313f74b3116c77ffd2d18c7f9d094c8c17c5d8f8ded988cdbe4199e41ea88fc6",
+  "tools/audit/evidence/final_publication_acceptance/repository_surface_inventory.json": "edc902e4340d0984bea759ddc29aacb899cd34db31dab7362ce6c2ce9178c78a",
+  "tools/audit/evidence/final_publication_acceptance/reviewed_public_routes.json": "f3c3be4b0ac8b58f148e0e2bbf080aac6516f90b78834f5e198ec36deaed3291",
+  "tools/audit/evidence/final_publication_acceptance/supplied_before_to_current_diffs.json": "d526af8bb2520741a3d703df08a804ef0ff950af9540698c18f9fb4f79f62340",
+  "tools/audit/evidence/final_publication_acceptance/tested_sha256.json": "e388e83e68b0f2f311c4e6d7ce523acb85a185033a591eff35e1382ce6c52c3b",
+  "tools/audit/evidence/final_publication_acceptance/tested_tree_stability.json": "de5857620810d34e461017b404fddbf53b331aca4abc6e8cd6ac80da517e4fd5",
+  "tools/audit/evidence/final_publication_acceptance/tracked_worktree_diff.json": "d0e97122abce176118fbffe7e353a6efd398ef4d5621e27b6ba870e9c16429ab",
+  "docs/QSMC_v1.80_Final_Publication_Contract_Acceptance_Audit.md": "d074c32040fcefac184464b3d966320ce097e12b8660bdbc2b57cb164d359671"
+}

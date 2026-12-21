@@ -1,0 +1,10 @@
+{
+  "tested_sha256.json": {
+    "recorded_count": 131,
+    "mismatches": {}
+  },
+  "final_artifact_sha256.json": {
+    "recorded_count": 27,
+    "mismatches": {}
+  }
+}

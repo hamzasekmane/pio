@@ -1,60 +1,59 @@
-# QSMC v1.70 — Smart Money Concepts / Volume Profile (analysis-only)
+# QSMC 1.80 RC — XAUUSD analytical market context for MetaTrader 5
 
-Deterministic, analysis-only MQL5 indicator + module library: liquidity
-levels (equal highs/lows, PDH/PDL), structure breaks (BOS/CHoCH/MSS),
-FVG/OB zones with temporal decay, sweep detection, and the V170 context
-stack (sessions, regime, auction, Wyckoff, delta proxy, SMT divergence,
-time cycles, nodes/volume profile, confluence → tree decision → narrative).
-**No `OnTick`, no `OrderSend`, no position management anywhere** — outputs
-are chart/dashboard signals only.
+**Analysis-only research/review candidate. Not production-ready.**
+Native MT5 compilation, runtime/visual/resource behavior, native performance and
+empirical XAUUSD usefulness are **UNVERIFIED**. No profitability, calibrated
+probability or top/bottom prediction accuracy is claimed.
 
-## Layout
+QSMC combines causal structure, liquidity, FVG/OB reference zones, local trigger
+lifecycle, MTF context and tick-volume value references. Engine.Decide/Assemble
+is the **sole final scenario authority**, distributed through SAnalysisSnapshot.
+Tree remains diagnostic; confirmed triggers remain **NOT SCORED**.
+There is no automatic trade execution or position management.
 
-| Path | Contents |
-|---|---|
-| `Include/QSMC/` | All logic (`QSMC_Svp*.mqh`, engine, registry, dashboard) |
-| `Indicators/QSMC_SmcVpEngine.mq5` | Single chart-window entry point |
-| `Scripts/QSMC/` | 32 print-based MQL5 test scripts (`PASS`/`FAIL` lines) |
-| `tools/audit/` | Executable evidence: reference harness + semantic checker |
-| `docs/` | Phase reports 0–10, Completion Report, Definition of Done, audit closure matrix |
+## Current continuation
 
-## Evidence (run these; they are the machine-checked half of "done")
+- Surviving audited source checkpointed in real Git history without inventing
+  the missing historical commits or discarding untracked work.
+- Outcome-aware, staged publication with explicit READY/UNAVAILABLE/REJECTED
+  semantics, retained-display/acceptance separation and same-time retries.
+- Trigger retreat, confirmation retraction and same-identity reconfirmation.
+- Closed-bar pressure/acceleration/wick/efficiency measurements, separate bullish
+  and bearish reference areas and snapshot-derived explanations.
+- Bounded live Dashboard summary, with detailed diagnostic views retained.
+- Native observation-export utility and reproducible analytical reaction labels
+  with spread handling, censoring and purged chronological partitions.
+- Existing 14 indicator Inputs/defaults and 405 frozen Engine policy cases kept.
 
-```bash
-python3 tools/audit/qsmc_reference_harness.py   # exit 0 — OLD 18/19, NEW 37/0, ENGINE 178/0
-python3 tools/audit/mql5_static_check.py        # 70 files, 228 defs, 1063 calls, 0 fails
+These are implementation capabilities, **not proof of the entire product vision**.
+Cross-kind zone clustering, full geometric mitigation, provisional intrabar
+observations and calibrated scenario/zone quality are not claimed implemented.
+
+## Start here
+
+- [Final engineering/release report](docs/QSMC_FINAL_RELEASE_REPORT.md)
+- [Installation, configuration and native validation](docs/QSMC_INSTALL_AND_VALIDATE.md)
+- [Current module/API contracts and analytical limitations](docs/QSMC_MODULE_CONTRACTS.md)
+- [Engineering decisions](docs/QSMC_ENGINEERING_DECISIONS.md)
+- [Research protocol](docs/QSMC_RESEARCH_PROTOCOL.md)
+- [Performance evidence and limits](docs/QSMC_PERFORMANCE_REPORT.md)
+- [Source reconstruction](docs/QSMC_SOURCE_RECONSTRUCTION.md)
+- [Historical audit and phase reports](docs/), [changelog](CHANGELOG.md)
+
+## Host checks (not MetaTrader verification)
+
+Requires Python 3.10+, g++ and git; no extra Python packages.
+
+```sh
+python3 -m unittest discover -s tools/audit -p 'test_*.py' -v
+python3 tools/audit/qsmc_reference_harness.py
+python3 tools/audit/mql5_static_check.py
+python3 -m compileall -q tools/audit
+git diff --check
 ```
 
-The Python harness is a faithful port of the MQL5 logic and is the oracle
-for expected values; the static checker signature-checks every call site.
-
-## MQL5 tests — BLOCKED (standing)
-
-No MetaEditor/`metaeditor64` exists in this environment (checked three
-times across phases; **not re-searched**). All 32 scripts are
-static-checked and mirror-verified against executed Python scenarios —
-**none is claimed as passed**. When a toolchain is available, run them in
-the order given by `docs/QSMC_v1.70_Definition_of_Done.md` §3 (Groups A→E).
-
-## Status & reports
-
-- `docs/QSMC_v1.70_Definition_of_Done.md` — live status, runbook, sign-offs
-- `docs/QSMC_v1.70_Audit_Closure.md` — every Phase 0 / E-series finding with status + evidence
-- `docs/QSMC_v1.70_Phase0..Phase10_Report.md` — per-phase history
-- `docs/QSMC_v1.70_Completion_Report.md` — the "collect it" pass (E1–E6, all fixed)
-
-User verdicts recorded 2026-12-19: Phase 2 derivation table **approved**;
-L-2/L-4 **implemented** (Phase 9); MetaEditor session **waits** for a
-toolchain.
-
-## Open advisories (deliberately not touched)
-
-- **L-3** — `ApproachDistancePoints=20` default may be miscalibrated for
-  XAUUSD at 2/3-digit pricing (Phase 0). **Decision (2026-12-19): keep the
-  default as-is** — recorded as a standing advisory; no behavior change.
-- **H-3 measurement** — the per-tick copy is gated (skip when no new closed
-  bar), but before/after timing must be measured inside MetaTrader
-  (toolchain-blocked).
-- **L-2 residual** — a fully grid-aligned forward history replacement is
-  observationally equivalent to legitimate advancement (Phase 9, documented
-  in `QSMC_Buffer.mqh`).
+`Include/QSMC` contains 43 headers, `Indicators` the main indicator,
+`Scripts/QSMC` 45 test/benchmark scripts plus one observation-export utility.
+`tools/audit/evidence/final_engineering` holds exact current verification logs
+and input hashes; older evidence is preserved with its original scope/verdict.
+A green Python/C++/static run does not certify native MQL5 or profitable use.

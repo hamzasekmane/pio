@@ -160,11 +160,10 @@ def scalar_adapter(tree_text, decision_text):
     if not compiler:
         raise RuntimeError('g++ unavailable: scalar evidence must be UNVERIFIED')
     strip_inc = lambda text: re.sub(r'^#include[^\n]*', '', text, flags=re.M)
-    prelude = '''#include <iostream>
-#include <string>
-using string=std::string;
-enum QSMC_Bias {QSMC_BIAS_BEAR=-1,QSMC_BIAS_NEUTRAL=0,QSMC_BIAS_BULL=1};
-'''
+    # Carry real Types helpers too; replacing just its enum silently dropped
+    # the production bias validator once scalar APIs began rejecting casts.
+    from mql_subset_adapter import PRELUDE, headers, translate
+    prelude = PRELUDE + translate(headers('Include/QSMC/QSMC_Types.mqh'))
     main = '''
 int main(){
 for(int s=-1;s<=1;s++)for(int z=-1;z<=1;z++)for(int l=-1;l<=1;l++)for(int r=0;r<2;r++){
@@ -190,7 +189,7 @@ std::cout<<"D "<<s<<" "<<l<<" "<<z<<" "<<h<<" "<<out<<" "<<score<<"\\n";
         kind, *values = line.split(); nums = tuple(map(int, values))
         tables[kind][nums[:4]] = nums[4:]
     return tables, {'stdout': run.stdout, 'compile_stderr': cp.stderr,
-                    'method': 'Actual scalar header bodies compiled in temporary C++ adapter; only Types include replaced. NOT native MQL5.'}
+                    'method': 'Actual scalar header bodies compiled in temporary C++ adapter; actual Types included through the limited source adapter. NOT native MQL5.'}
 
 
 def traced_path(key, result):

@@ -1,0 +1,91 @@
+[
+  {
+    "command": [
+      "git",
+      "branch",
+      "--show-current"
+    ],
+    "exit_code": 0,
+    "stdout": "arena/be515489-pio\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit_code": 0,
+    "stdout": "24f947cb8fd15015758adadda2ee9c1e59ee6346\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "status",
+      "--short",
+      "--untracked-files=all"
+    ],
+    "exit_code": 0,
+    "stdout": " M Include/QSMC/QSMC_Buffer.mqh\n M Include/QSMC/QSMC_Math.mqh\n M Include/QSMC/QSMC_SignalRegistry.mqh\n M Include/QSMC/QSMC_SvpAOI.mqh\n M Include/QSMC/QSMC_SvpAuction.mqh\n M Include/QSMC/QSMC_SvpChart.mqh\n M Include/QSMC/QSMC_SvpConfluence.mqh\n M Include/QSMC/QSMC_SvpCore.mqh\n M Include/QSMC/QSMC_SvpCtx.mqh\n M Include/QSMC/QSMC_SvpDashboard.mqh\n M Include/QSMC/QSMC_SvpDecision.mqh\n M Include/QSMC/QSMC_SvpDelta.mqh\n M Include/QSMC/QSMC_SvpEngine.mqh\n M Include/QSMC/QSMC_SvpFast.mqh\n M Include/QSMC/QSMC_SvpFund.mqh\n M Include/QSMC/QSMC_SvpLiquidity.mqh\n M Include/QSMC/QSMC_SvpMO.mqh\n M Include/QSMC/QSMC_SvpMTF.mqh\n M Include/QSMC/QSMC_SvpMetrics.mqh\n M Include/QSMC/QSMC_SvpNarrative.mqh\n M Include/QSMC/QSMC_SvpNodes.mqh\n M Include/QSMC/QSMC_SvpRegime.mqh\n M Include/QSMC/QSMC_SvpReplay.mqh\n M Include/QSMC/QSMC_SvpSMT.mqh\n M Include/QSMC/QSMC_SvpScenario.mqh\n M Include/QSMC/QSMC_SvpSession.mqh\n M Include/QSMC/QSMC_SvpSmcX.mqh\n M Include/QSMC/QSMC_SvpStrong.mqh\n M Include/QSMC/QSMC_SvpTemporalOB.mqh\n M Include/QSMC/QSMC_SvpTimeCycles.mqh\n M Include/QSMC/QSMC_SvpTree.mqh\n M Include/QSMC/QSMC_SvpV170.mqh\n M Include/QSMC/QSMC_SvpVolumeProfile.mqh\n M Include/QSMC/QSMC_SvpWyckoff.mqh\n M Include/QSMC/QSMC_SvpZones.mqh\n M Include/QSMC/QSMC_Types.mqh\n M Indicators/QSMC_SmcVpEngine.mq5\n M README.md\n M Scripts/QSMC/Benchmark_TreeReview.mq5\n M Scripts/QSMC/Test_AdvancedSelfTest.mq5\n M Scripts/QSMC/Test_Dashboard.mq5\n M Scripts/QSMC/Test_MTFContext.mq5\n M Scripts/QSMC/Test_V170Subsystems.mq5\n M tools/audit/mql5_static_check.py\n M tools/audit/tree_review.py\n?? CHANGELOG.md\n?? Include/QSMC/QSMC_Analysis.mqh\n?? Include/QSMC/QSMC_AnalysisSnapshot.mqh\n?? Include/QSMC/QSMC_ContextData.mqh\n?? Include/QSMC/QSMC_ContextOutcome.mqh\n?? Include/QSMC/QSMC_RatesValidation.mqh\n?? Include/QSMC/QSMC_TransactionGuard.mqh\n?? Scripts/QSMC/Test_AnalysisSnapshot.mq5\n?? Scripts/QSMC/Test_ArithmeticApiTransactions.mq5\n?? Scripts/QSMC/Test_DecisionPolicy.mq5\n?? Scripts/QSMC/Test_DistanceReferences.mq5\n?? Scripts/QSMC/Test_LiquidityRetention.mq5\n?? Scripts/QSMC/Test_ParameterValidation.mq5\n?? Scripts/QSMC/Test_PercentileRawSafety.mq5\n?? Scripts/QSMC/Test_RawDataSafety.mq5\n?? Scripts/QSMC/Test_RegistryRawSafety.mq5\n?? docs/QSMC_v1.80_API_Blocker_Closure.md\n?? docs/QSMC_v1.80_API_Blocker_Independent_Verification.md\n?? docs/QSMC_v1.80_API_Safety_Inventory.md\n?? docs/QSMC_v1.80_Architecture.md\n?? docs/QSMC_v1.80_Correctness_Checkpoint.md\n?? docs/QSMC_v1.80_Definition_of_Done.md\n?? docs/QSMC_v1.80_Direct_API_Safety.md\n?? docs/QSMC_v1.80_Outcome_Aware_Publication_Repair.md\n?? docs/QSMC_v1.80_Phase2_Log.md\n?? docs/QSMC_v1.80_Review.md\n?? docs/QSMC_v1.80_Safety_Continuation.md\n?? docs/QSMC_v1.80_Transactional_Audit.md\n?? tools/audit/decision_policy.json\n?? tools/audit/decision_policy_baseline.json\n?? tools/audit/evidence/adversarial_transaction_boundaries.json\n?? tools/audit/evidence/cursor_replay_boundaries.json\n?? tools/audit/evidence/direct_context_publication.json\n?? tools/audit/evidence/direct_mtf_acquisition_staging.json\n?? tools/audit/evidence/explicit_context_outcomes.json\n?? tools/audit/evidence/health_metrics_boundaries.json\n?? tools/audit/evidence/independent_api_verification/adversarial_checks.json\n?? tools/audit/evidence/independent_api_verification/adversarial_checks_seven.json\n?? tools/audit/evidence/independent_api_verification/adversarial_observations.json\n?? tools/audit/evidence/independent_api_verification/available_base_checks.json\n?? tools/audit/evidence/independent_api_verification/baseline_checks.json\n?? tools/audit/evidence/independent_api_verification/final_checks.json\n?? tools/audit/evidence/independent_api_verification/final_checks_159_intermediate.json\n?? tools/audit/evidence/independent_api_verification/final_checks_160_fixture_error.json\n?? tools/audit/evidence/independent_api_verification/final_repository.json\n?? tools/audit/evidence/independent_api_verification/final_sha256.json\n?? tools/audit/evidence/independent_api_verification/initial_repository.json\n?? tools/audit/evidence/independent_api_verification/initial_sha256.json\n?? tools/audit/evidence/independent_api_verification/initial_worktree.patch\n?? tools/audit/evidence/independent_api_verification/preservation_and_environment.json\n?? tools/audit/evidence/independent_api_verification/recorded_evidence_comparison.json\n?? tools/audit/evidence/outcome_publication_repair/before.json\n?? tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_Analysis.mqh.txt\n?? tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_AnalysisSnapshot.mqh.txt\n?? tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_SvpDashboard.mqh.txt\n?? tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_SvpMTF.mqh.txt\n?? tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_SvpV170.mqh.txt\n?? tools/audit/evidence/outcome_publication_repair/before/Indicators/QSMC_SmcVpEngine.mq5.txt\n?? tools/audit/evidence/outcome_publication_repair/call_sites.json\n?? tools/audit/evidence/outcome_publication_repair/final_artifact_sha256.json\n?? tools/audit/evidence/outcome_publication_repair/final_checks.json\n?? tools/audit/evidence/outcome_publication_repair/first_full.json\n?? tools/audit/evidence/outcome_publication_repair/full_before_context_shape_checks.json\n?? tools/audit/evidence/outcome_publication_repair/full_before_peer_readiness_review.json\n?? tools/audit/evidence/outcome_publication_repair/initial_repository.json\n?? tools/audit/evidence/outcome_publication_repair/initial_sha256.json\n?? tools/audit/evidence/outcome_publication_repair/new_adversarial_final.json\n?? tools/audit/evidence/outcome_publication_repair/new_adversarial_first.json\n?? tools/audit/evidence/outcome_publication_repair/new_adversarial_second.json\n?? tools/audit/evidence/outcome_publication_repair/original_regressions_after.json\n?? tools/audit/evidence/outcome_publication_repair/precommit_note.json\n?? tools/audit/evidence/outcome_publication_repair/precommit_repository.json\n?? tools/audit/evidence/outcome_publication_repair/preservation.json\n?? tools/audit/evidence/outcome_publication_repair/repair.patch.json\n?? tools/audit/evidence/outcome_publication_repair/repair_commit_record.json\n?? tools/audit/evidence/outcome_publication_repair/tested_sha256.json\n?? tools/audit/evidence/outcome_publication_repair/tested_tree_stability.json\n?? tools/audit/evidence/ring_double_safety.json\n?? tools/audit/evidence/scenario_bounds_publication.json\n?? tools/audit/evidence/v170_small_allocations.json\n?? tools/audit/mql_shell_stubs.hpp\n?? tools/audit/mql_subset_adapter.py\n?? tools/audit/phase2_results.json\n?? tools/audit/record_correctness.py\n?? tools/audit/review.json\n?? tools/audit/review_v180.py\n?? tools/audit/test_aoi_confluence_arithmetic.py\n?? tools/audit/test_calculation_freshness.py\n?? tools/audit/test_context_evaluation_transactions.py\n?? tools/audit/test_context_outcomes.py\n?? tools/audit/test_context_sync.py\n?? tools/audit/test_cursor_replay_safety.py\n?? tools/audit/test_decision_policy.py\n?? tools/audit/test_detector_arithmetic.py\n?? tools/audit/test_detector_books_api.py\n?? tools/audit/test_diagnostic_detector_api.py\n?? tools/audit/test_distance_references.py\n?? tools/audit/test_engine_transactions.py\n?? tools/audit/test_health_metrics_safety.py\n?? tools/audit/test_independent_api_verification.py\n?? tools/audit/test_mtf_acquisition_transactions.py\n?? tools/audit/test_outcome_publication_contract.py\n?? tools/audit/test_parameter_validation.py\n?? tools/audit/test_percentile_raw_api.py\n?? tools/audit/test_phase2_source.py\n?? tools/audit/test_precision_boundaries.py\n?? tools/audit/test_profile_arithmetic.py\n?? tools/audit/test_publication_transactions.py\n?? tools/audit/test_raw_data.py\n?? tools/audit/test_registry_raw_api.py\n?? tools/audit/test_review_v180.py\n?? tools/audit/test_ring_double_safety.py\n?? tools/audit/test_scalar_auxiliary_safety.py\n?? tools/audit/test_scenario_api_safety.py\n?? tools/audit/test_static_snapshot_type.py\n?? tools/audit/test_structure_detector_api.py\n?? tools/audit/test_transaction_fault_matrix.py\n?? tools/audit/test_v170_small_allocations.py\n?? tools/audit/test_view_reuse_safety.py\n?? tools/audit/transaction_state_adapter.py\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "log",
+      "--all",
+      "--format=%H %P %s"
+    ],
+    "exit_code": 0,
+    "stdout": "24f947cb8fd15015758adadda2ee9c1e59ee6346  Merge pull request #3 from hamzasekmane/arena/dea643d7-pio\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "reflog",
+      "--all",
+      "--oneline"
+    ],
+    "exit_code": 0,
+    "stdout": "24f947c refs/heads/arena/be515489-pio@{0}: branch: Created from 24f947cb8fd15015758adadda2ee9c1e59ee6346\n24f947c refs/heads/master@{0}: clone: from https://github.com/hamzasekmane/pio.git\n24f947c refs/remotes/origin/HEAD@{0}: clone: from https://github.com/hamzasekmane/pio.git\n24f947c HEAD@{0}: checkout: moving from master to arena/be515489-pio\n24f947c HEAD@{1}: clone: from https://github.com/hamzasekmane/pio.git\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "show",
+      "--format=fuller",
+      "--binary",
+      "a8e63fb"
+    ],
+    "exit_code": 128,
+    "stdout": "",
+    "stderr": "fatal: ambiguous argument 'a8e63fb': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'\n"
+  },
+  {
+    "command": [
+      "git",
+      "show",
+      "--format=fuller",
+      "--binary",
+      "c3deeba"
+    ],
+    "exit_code": 128,
+    "stdout": "",
+    "stderr": "fatal: ambiguous argument 'c3deeba': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'\n"
+  },
+  {
+    "command": [
+      "git",
+      "show",
+      "--format=fuller",
+      "--binary",
+      "15178e3"
+    ],
+    "exit_code": 128,
+    "stdout": "",
+    "stderr": "fatal: ambiguous argument '15178e3': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'\n"
+  }
+]

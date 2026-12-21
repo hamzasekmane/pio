@@ -1,0 +1,18 @@
+{
+  "docs/QSMC_v1.80_API_Blocker_Independent_Verification.md": "5a463be4145d23d96e6918098ad5b68c3db4a70100e1081326c447b4b4548b0b",
+  "tools/audit/test_independent_api_verification.py": "81e60e79e102a71562767f3123feb88df8f8f7fa42f2641eda8c2e708f784ca5",
+  "tools/audit/evidence/independent_api_verification/adversarial_checks.json": "a073ab572a24e22f857422b2838ba68e2c7ae555a03de58a64be3658cc773730",
+  "tools/audit/evidence/independent_api_verification/adversarial_checks_seven.json": "1f1e31a4d73a815b51133d9b09c03893fe4b7505d0b88b47ea68705c1eae223b",
+  "tools/audit/evidence/independent_api_verification/adversarial_observations.json": "7636e5e19b368226588ff4a757db7ae7bbbf40e7dceed1cf880a89aedaa3726d",
+  "tools/audit/evidence/independent_api_verification/available_base_checks.json": "3331fd81973899b39db8b60f4ad3b6fe12e3aaa438d01f6095a2e32d5add1d3c",
+  "tools/audit/evidence/independent_api_verification/baseline_checks.json": "322f35743160fa3c40c50a680751d585a2bed45bab187a8c315d0212b671f349",
+  "tools/audit/evidence/independent_api_verification/final_checks.json": "b378a440286c7c7445f9f3c669b6c81c790d08057e23e376185d4dc6fa8a8277",
+  "tools/audit/evidence/independent_api_verification/final_checks_159_intermediate.json": "e98535ec56d4f75e36c3ca7da567ec45782baf5f96fb137fc27e2802faaafe3f",
+  "tools/audit/evidence/independent_api_verification/final_checks_160_fixture_error.json": "b550e5d431e7e05973bc64f67d185210a1194e8d5e268ec14aa25a1d4fc396a0",
+  "tools/audit/evidence/independent_api_verification/final_repository.json": "21dbbb31d22fddb46ef2622497578542eb793277d9f4a5a03dbaa865ade58654",
+  "tools/audit/evidence/independent_api_verification/initial_repository.json": "f294d70d73ab19af4cdab02690d7aff067562ee1314fa672b990d19b3aefeaa9",
+  "tools/audit/evidence/independent_api_verification/initial_sha256.json": "7e0489fe0bf1de96a7a501dff85b9b8debe64d168558748c14e2938c1e400eb2",
+  "tools/audit/evidence/independent_api_verification/initial_worktree.patch": "261a57a2fda96d647defce5705fd6934c785897d5c54208c082d95d83f5d0346",
+  "tools/audit/evidence/independent_api_verification/preservation_and_environment.json": "824803a777c9ea0a6fec32b2c9e9ad2a1bdf65099308bb93f8d23147ca953225",
+  "tools/audit/evidence/independent_api_verification/recorded_evidence_comparison.json": "9af84599a096edb3ddbb215af27ca493720208374be605468bf2995cc0b0d213"
+}

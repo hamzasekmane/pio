@@ -10,7 +10,7 @@ void FillCloses(MqlRates &a,const double &cl[],datetime t0){
 int n=ArraySize(cl);ArrayResize(a,n);
 for(int i=0;i<n;i++){double o=(i>0?cl[i-1]:cl[i]);a[i].time=(datetime)(t0+i*300);
 a[i].open=o;a[i].close=cl[i];a[i].high=MathMax(o,cl[i])+0.1;a[i].low=MathMin(o,cl[i])-0.1;
-a[i].tick_volume=1;a[i].volume=0;a[i].spread=0;}}
+a[i].tick_volume=1;a[i].real_volume=0;a[i].spread=0;}}
 void OnStart(){
 datetime t0=1740960000;
 double prim_fall[]={100,102,104,106,108,110,108,106,104,102,100};

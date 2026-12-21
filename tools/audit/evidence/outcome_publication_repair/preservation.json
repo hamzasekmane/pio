@@ -1,0 +1,191 @@
+{
+  "original_independent_regressions_unchanged": true,
+  "frozen_policy_unchanged": {
+    "tools/audit/decision_policy.json": true,
+    "tools/audit/decision_policy_baseline.json": true
+  },
+  "assertion_migration": {
+    "tools/audit/test_aoi_confluence_arithmetic.py": {
+      "before": 6,
+      "after": 6,
+      "unchanged": true
+    },
+    "tools/audit/test_calculation_freshness.py": {
+      "before": 3,
+      "after": 3,
+      "unchanged": true
+    },
+    "tools/audit/test_context_evaluation_transactions.py": {
+      "before": 2,
+      "after": 2,
+      "unchanged": true
+    },
+    "tools/audit/test_context_outcomes.py": {
+      "before": 8,
+      "after": 8,
+      "unchanged": true
+    },
+    "tools/audit/test_context_sync.py": {
+      "before": 3,
+      "after": 3,
+      "unchanged": true
+    },
+    "tools/audit/test_cursor_replay_safety.py": {
+      "before": 5,
+      "after": 5,
+      "unchanged": true
+    },
+    "tools/audit/test_decision_policy.py": {
+      "before": 14,
+      "after": 14,
+      "unchanged": true
+    },
+    "tools/audit/test_detector_arithmetic.py": {
+      "before": 6,
+      "after": 6,
+      "unchanged": true
+    },
+    "tools/audit/test_detector_books_api.py": {
+      "before": 6,
+      "after": 6,
+      "unchanged": true
+    },
+    "tools/audit/test_diagnostic_detector_api.py": {
+      "before": 4,
+      "after": 4,
+      "unchanged": true
+    },
+    "tools/audit/test_distance_references.py": {
+      "before": 3,
+      "after": 3,
+      "unchanged": true
+    },
+    "tools/audit/test_engine_transactions.py": {
+      "before": 4,
+      "after": 4,
+      "unchanged": true
+    },
+    "tools/audit/test_health_metrics_safety.py": {
+      "before": 3,
+      "after": 3,
+      "unchanged": true
+    },
+    "tools/audit/test_independent_api_verification.py": {
+      "before": 10,
+      "after": 10,
+      "unchanged": true
+    },
+    "tools/audit/test_mtf_acquisition_transactions.py": {
+      "before": 6,
+      "after": 6,
+      "unchanged": true
+    },
+    "tools/audit/test_parameter_validation.py": {
+      "before": 3,
+      "after": 3,
+      "unchanged": true
+    },
+    "tools/audit/test_percentile_raw_api.py": {
+      "before": 6,
+      "after": 6,
+      "unchanged": true
+    },
+    "tools/audit/test_phase2_source.py": {
+      "before": 19,
+      "after": 19,
+      "unchanged": true
+    },
+    "tools/audit/test_precision_boundaries.py": {
+      "before": 7,
+      "after": 7,
+      "unchanged": true
+    },
+    "tools/audit/test_profile_arithmetic.py": {
+      "before": 6,
+      "after": 6,
+      "unchanged": true
+    },
+    "tools/audit/test_publication_transactions.py": {
+      "before": 4,
+      "after": 4,
+      "unchanged": true
+    },
+    "tools/audit/test_raw_data.py": {
+      "before": 7,
+      "after": 7,
+      "unchanged": true
+    },
+    "tools/audit/test_registry_raw_api.py": {
+      "before": 6,
+      "after": 6,
+      "unchanged": true
+    },
+    "tools/audit/test_review_v180.py": {
+      "before": 53,
+      "after": 53,
+      "unchanged": true
+    },
+    "tools/audit/test_ring_double_safety.py": {
+      "before": 7,
+      "after": 7,
+      "unchanged": true
+    },
+    "tools/audit/test_scalar_auxiliary_safety.py": {
+      "before": 5,
+      "after": 5,
+      "unchanged": true
+    },
+    "tools/audit/test_scenario_api_safety.py": {
+      "before": 6,
+      "after": 6,
+      "unchanged": true
+    },
+    "tools/audit/test_static_snapshot_type.py": {
+      "before": 3,
+      "after": 3,
+      "unchanged": true
+    },
+    "tools/audit/test_structure_detector_api.py": {
+      "before": 5,
+      "after": 5,
+      "unchanged": true
+    },
+    "tools/audit/test_transaction_fault_matrix.py": {
+      "before": 14,
+      "after": 14,
+      "unchanged": true
+    },
+    "tools/audit/test_v170_small_allocations.py": {
+      "before": 2,
+      "after": 2,
+      "unchanged": true
+    },
+    "tools/audit/test_view_reuse_safety.py": {
+      "before": 5,
+      "after": 5,
+      "unchanged": true
+    }
+  },
+  "inputs_identical": true,
+  "inputs": [
+    "input int SwingLeft=3;",
+    "input int SwingRight=3;",
+    "input int ATRPeriod=14;",
+    "input double EqualLevelTolerancePoints=10;",
+    "input double ApproachDistancePoints=20;",
+    "input int SignalExpiryBars=24;",
+    "input int MTFContextBars=120;",
+    "input bool AlertOnDecisionChange=false;",
+    "input string PeerSymbol=\"\";",
+    "input bool ShowChartObjects=true;",
+    "input bool ShowHistoricalZones=true;",
+    "input int MaxHistoricalZones=30;",
+    "input int ZoneExtendBars=12;",
+    "input double TemporalHalfLifeDays=7.0;"
+  ],
+  "engine_and_decision_sources_unchanged": {
+    "Include/QSMC/QSMC_SvpEngine.mqh": true,
+    "Include/QSMC/QSMC_SvpDecision.mqh": true,
+    "Include/QSMC/QSMC_SignalRegistry.mqh": true
+  }
+}

@@ -35,12 +35,13 @@ CQSMCEngine replay;begin=GetMicrosecondCount();for(int end=1;end<=n;end++)replay
 MqlRates d1[],h4[],h1[],m15[],m5[];begin=GetMicrosecondCount();
 bool ready=LoadTF(symbol,PERIOD_D1,d1);ready=LoadTF(symbol,PERIOD_H4,h4)&&ready;ready=LoadTF(symbol,PERIOD_H1,h1)&&ready;ready=LoadTF(symbol,PERIOD_M15,m15)&&ready;ready=LoadTF(symbol,PERIOD_M5,m5)&&ready;
 Duration(symbol,"acquire_MTF",begin,600);if(!ready)return;
-QSMC_MTFSnapshot mtf;begin=GetMicrosecondCount();QSMC_MTF::Evaluate5(d1,120,h4,120,h1,120,m15,120,m5,120,3,3,mtf);Duration(symbol,"MTF_evaluate",begin,600);
+QSMC_MTFSnapshot mtf;begin=GetMicrosecondCount();QSMC_ContextOutcome mtf_outcome=QSMC_MTF::Evaluate5Outcome(d1,120,h4,120,h1,120,m15,120,m5,120,3,3,mtf);Duration(symbol,"MTF_evaluate",begin,600);
 // Match the indicator M5 tail: max(128,2*288+288/8) = 612 closed bars.
 MqlRates tail[],peer[];ArrayResize(tail,612);ArrayCopy(tail,r,0,n-612,612);
-QSMC_V170Snapshot v;begin=GetMicrosecondCount();bool valid=QSMC_V170::Evaluate(tail,peer,612,0,14,engine.StructureBias(),engine.ZoneBias(),engine.LiquidityBias(),v);Duration(symbol,"V170_aggregate",begin,612);
-if(!valid){Print("FAIL V170 benchmark fixture: ",symbol);return;}
-QSMC_DashboardSnapshot dashboard;begin=GetMicrosecondCount();QSMC_Dashboard::Build(engine,mtf,v,tail,612,14,dashboard);Duration(symbol,"dashboard_build",begin,612);
+QSMC_V170Snapshot v;begin=GetMicrosecondCount();QSMC_ContextOutcome context_outcome=QSMC_V170::EvaluateOutcome(tail,peer,612,0,14,engine.StructureBias(),engine.ZoneBias(),engine.LiquidityBias(),v);Duration(symbol,"V170_aggregate",begin,612);
+if(context_outcome!=QSMC_CONTEXT_READY){Print("FAIL V170 benchmark fixture: ",symbol);return;}
+QSMC_DashboardSnapshot dashboard;begin=GetMicrosecondCount();bool built=QSMC_Dashboard::Build(engine,mtf,v,tail,612,14,dashboard,mtf_outcome,context_outcome);Duration(symbol,"dashboard_build",begin,612);
+if(!built){Print("FAIL dashboard benchmark publication: ",symbol);return;}
 begin=GetMicrosecondCount();string text=QSMC_Dashboard::Render(dashboard);Duration(symbol,"dashboard_render_string_only",begin,612);
 PrintFormat("BENCH_OUTPUT|symbol=%s|tree=%d|decision=%d|score=%d|price=%.10f|poc=%.10f|vah=%.10f|val=%.10f|characters=%d",symbol,(int)v.tree_bias,dashboard.decision_output,dashboard.decision_score,dashboard.price,dashboard.poc,dashboard.vah,dashboard.val,StringLen(text));
 // Profile constituent context stages independently; diagnostic calls do not

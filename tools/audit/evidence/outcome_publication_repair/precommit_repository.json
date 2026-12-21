@@ -1,0 +1,43 @@
+[
+  {
+    "command": [
+      "git",
+      "branch",
+      "--show-current"
+    ],
+    "exit_code": 0,
+    "stdout": "arena/be515489-pio\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit_code": 0,
+    "stdout": "a8e63fbc8bb7ef90b0b563972ccdc1bb9e9e0d30\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "status",
+      "--short",
+      "--untracked-files=all"
+    ],
+    "exit_code": 0,
+    "stdout": " M Include/QSMC/QSMC_Analysis.mqh\n M Include/QSMC/QSMC_AnalysisSnapshot.mqh\n M Include/QSMC/QSMC_ContextOutcome.mqh\n M Include/QSMC/QSMC_SvpDashboard.mqh\n M Include/QSMC/QSMC_SvpMTF.mqh\n M Indicators/QSMC_SmcVpEngine.mq5\n M Scripts/QSMC/Benchmark_TreeReview.mq5\n M Scripts/QSMC/Test_AnalysisSnapshot.mq5\n M Scripts/QSMC/Test_ArithmeticApiTransactions.mq5\n M Scripts/QSMC/Test_Dashboard.mq5\n M docs/QSMC_v1.80_API_Blocker_Independent_Verification.md\n D tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_Analysis.mqh\n D tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_AnalysisSnapshot.mqh\n D tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_SvpDashboard.mqh\n D tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_SvpMTF.mqh\n D tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_SvpV170.mqh\n D tools/audit/evidence/outcome_publication_repair/before/Indicators/QSMC_SmcVpEngine.mq5\n M tools/audit/test_distance_references.py\n M tools/audit/test_phase2_source.py\n M tools/audit/test_publication_transactions.py\n M tools/audit/test_raw_data.py\n M tools/audit/test_transaction_fault_matrix.py\n M tools/audit/test_view_reuse_safety.py\n?? docs/QSMC_v1.80_Outcome_Aware_Publication_Repair.md\n?? tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_Analysis.mqh.txt\n?? tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_AnalysisSnapshot.mqh.txt\n?? tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_SvpDashboard.mqh.txt\n?? tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_SvpMTF.mqh.txt\n?? tools/audit/evidence/outcome_publication_repair/before/Include/QSMC/QSMC_SvpV170.mqh.txt\n?? tools/audit/evidence/outcome_publication_repair/before/Indicators/QSMC_SmcVpEngine.mq5.txt\n?? tools/audit/evidence/outcome_publication_repair/call_sites.json\n?? tools/audit/evidence/outcome_publication_repair/final_checks.json\n?? tools/audit/evidence/outcome_publication_repair/first_full.json\n?? tools/audit/evidence/outcome_publication_repair/full_before_context_shape_checks.json\n?? tools/audit/evidence/outcome_publication_repair/full_before_peer_readiness_review.json\n?? tools/audit/evidence/outcome_publication_repair/new_adversarial_final.json\n?? tools/audit/evidence/outcome_publication_repair/new_adversarial_first.json\n?? tools/audit/evidence/outcome_publication_repair/new_adversarial_second.json\n?? tools/audit/evidence/outcome_publication_repair/original_regressions_after.json\n?? tools/audit/evidence/outcome_publication_repair/preservation.json\n?? tools/audit/evidence/outcome_publication_repair/tested_sha256.json\n?? tools/audit/evidence/outcome_publication_repair/tested_tree_stability.json\n?? tools/audit/test_outcome_publication_contract.py\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

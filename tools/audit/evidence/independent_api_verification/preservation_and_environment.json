@@ -1,0 +1,34 @@
+{
+  "branch": "arena/be515489-pio",
+  "head": "24f947cb8fd15015758adadda2ee9c1e59ee6346",
+  "initial_hashed_files": 130,
+  "changed_initial_files": {},
+  "inputs_unchanged_from_base": true,
+  "inputs": [
+    "input int SwingLeft=3;",
+    "input int SwingRight=3;",
+    "input int ATRPeriod=14;",
+    "input double EqualLevelTolerancePoints=10;",
+    "input double ApproachDistancePoints=20;",
+    "input int SignalExpiryBars=24;",
+    "input int MTFContextBars=120;",
+    "input bool AlertOnDecisionChange=false;",
+    "input string PeerSymbol=\"\";",
+    "input bool ShowChartObjects=true;",
+    "input bool ShowHistoricalZones=true;",
+    "input int MaxHistoricalZones=30;",
+    "input int ZoneExtendBars=12;",
+    "input double TemporalHalfLifeDays=7.0;"
+  ],
+  "frozen_engine_vector_count": 405,
+  "frozen_disagreements_count": 24,
+  "native_script_count": 44,
+  "native_executables_on_path": {
+    "metaeditor": null,
+    "metaeditor64": null,
+    "terminal64": null,
+    "wine": null
+  },
+  "python": "3.11.2",
+  "g++": "g++ (Debian 12.2.0-14+deb12u1) 12.2.0"
+}

@@ -1,0 +1,120 @@
+{
+  "comparison_checkpoint": "a315e0a6787c07b373c4291abd7110de1e1fa1f8",
+  "existing_test_modules_unchanged": {
+    "tools/audit/test_aoi_confluence_arithmetic.py": "fae10cd3a7a83187b165e522933b787ba82fe1dc6d2640f61ad84e41109b3dd0",
+    "tools/audit/test_calculation_freshness.py": "8b8a1bb4dd01295ccee5cdd99719a3f2ffa387b0843d821c791d3b6116a3c3cb",
+    "tools/audit/test_context_evaluation_transactions.py": "b064d25c3c957282349e3b22ce0d2686073d298a3927ee4c1463d6c20ca47d76",
+    "tools/audit/test_context_outcomes.py": "7ad922c73037d4fe993bff5649c1597bbe999147cfc6e34ba4848bc53c0f52e0",
+    "tools/audit/test_context_sync.py": "d3aa25a23a9d3cf8c296eccf07bc17ff1cba0c641c25c8bb9e35a92672036df2",
+    "tools/audit/test_cursor_replay_safety.py": "7870ff9cc11d97ddf8f49a3d342a7a984e8b5920b656a0dcff33f175c988df72",
+    "tools/audit/test_decision_policy.py": "8c3101ad053462f6d18d9fd292e9597e46a7ded3244b91409440a0eed706ad56",
+    "tools/audit/test_detector_arithmetic.py": "5aafa257d7706cc24cea19a0ff0d80bf5b07fa96fb9d614f37eb22f336469003",
+    "tools/audit/test_detector_books_api.py": "19346642db48c5663cec455bede2acd8b4f8fe305855ebf33d093d81ef62b1ff",
+    "tools/audit/test_diagnostic_detector_api.py": "bc8b29487ca6244cbbea0271bfcb3127e1706e2cd23c2766086efe5072739423",
+    "tools/audit/test_distance_references.py": "6835d41976cd6dcd7838179803bc545e6f3ef07bdf97e8562e828485fd442eac",
+    "tools/audit/test_engine_transactions.py": "4e3659ecff4bfc7f7d6b8ec947f96df3aa4e332fba0021bbeaed1496261d09a3",
+    "tools/audit/test_final_publication_acceptance.py": "b62c7dd025be3bbeaa0a66fda1e62bf00202aea12589eaf685369040f663279e",
+    "tools/audit/test_health_metrics_safety.py": "91cb79eb2bc32046faa3fa9a86db55eaecba48f26e58c047cd187fa02cbfd1cc",
+    "tools/audit/test_independent_api_verification.py": "81e60e79e102a71562767f3123feb88df8f8f7fa42f2641eda8c2e708f784ca5",
+    "tools/audit/test_mtf_acquisition_transactions.py": "718de772e90ee51a850090a00d2735b0ba5b52d8a9162345c3d0eca2dcfe7edd",
+    "tools/audit/test_outcome_publication_contract.py": "dc9c0dd69f7df5a2414fd1a5e0bbd5d4f74510665fae976fb5cfc1410bedd078",
+    "tools/audit/test_parameter_validation.py": "9b05b6b7d41cd4e88037bb9ee99face0d136fee693727c2969859bf4a635be55",
+    "tools/audit/test_percentile_raw_api.py": "d8bfcce7f31be48a8e5f7a0cc859ea1673aa21317ee76a3865ff38ed4855b739",
+    "tools/audit/test_phase2_source.py": "032465d05ec29647a7530988d207d094df5122a4565e6639baa6f550b2723ca4",
+    "tools/audit/test_precision_boundaries.py": "77a3547be6d8826d4a93585315bd1529093615769def812e76a7aec34d4436d3",
+    "tools/audit/test_profile_arithmetic.py": "d28f308456c4fa635d05ffff89016881eb399b9f9460078ccfc432395ab23bff",
+    "tools/audit/test_publication_transactions.py": "954a2df5849be9f34b2c0a04942823f36a25460d9cc2e49280010ffbe502f080",
+    "tools/audit/test_raw_data.py": "eba60aac64c6e818d5f95e045acbed108fcf47d8ebd00ed345e385a838804dc6",
+    "tools/audit/test_registry_raw_api.py": "349e6aeef3b693e6e5c0c6bc93cd3f62a2cd1316fb913c14a8df221777fb01c7",
+    "tools/audit/test_review_v180.py": "f3b54916dfda5a9d4c1465a76e1e121aed7b1666c2703e6a35ebff23e8c5d71e",
+    "tools/audit/test_ring_double_safety.py": "25e2cb28776f69061b742e384a94d70a77bc749488a92db2d81406a5e4840851",
+    "tools/audit/test_scalar_auxiliary_safety.py": "8c149714a050fe823d4a4140a9cbc2f8ac92703b512f35d2cb688725384f74e1",
+    "tools/audit/test_scenario_api_safety.py": "7f52e996cc75bec36a372a1147db16c42787204a9b6c5b16633be362079595a2",
+    "tools/audit/test_static_snapshot_type.py": "e082250d55394920331e4efc7a73687d329538b425455cb52ca26206a97b613b",
+    "tools/audit/test_structure_detector_api.py": "bedce59554b57f6c1306b830306aa20676356778131783882bc28583c84d26d9",
+    "tools/audit/test_transaction_fault_matrix.py": "3fae6c06fbfb3ed130ba7dd9571d1bca5d5a119839063417bb0796ace4cf0ea8",
+    "tools/audit/test_v170_small_allocations.py": "da2521eb66cf489f41c6dc3d4e1733dbb8e439e53b87c0a5f3f5d73430f48e39",
+    "tools/audit/test_view_reuse_safety.py": "aba2b1d231c990d89dde264a70bfe6488de26ce1d279f3f5a50707766160ce9b"
+  },
+  "policy_and_authority_sources_unchanged": [
+    "tools/audit/decision_policy.json",
+    "tools/audit/decision_policy_baseline.json",
+    "Include/QSMC/QSMC_SvpDecision.mqh",
+    "Include/QSMC/QSMC_SvpEngine.mqh",
+    "Include/QSMC/QSMC_SvpTree.mqh"
+  ],
+  "inputs": [
+    [
+      "int",
+      "SwingLeft",
+      "3"
+    ],
+    [
+      "int",
+      "SwingRight",
+      "3"
+    ],
+    [
+      "int",
+      "ATRPeriod",
+      "14"
+    ],
+    [
+      "double",
+      "EqualLevelTolerancePoints",
+      "10"
+    ],
+    [
+      "double",
+      "ApproachDistancePoints",
+      "20"
+    ],
+    [
+      "int",
+      "SignalExpiryBars",
+      "24"
+    ],
+    [
+      "int",
+      "MTFContextBars",
+      "120"
+    ],
+    [
+      "bool",
+      "AlertOnDecisionChange",
+      "false"
+    ],
+    [
+      "string",
+      "PeerSymbol",
+      "\"\""
+    ],
+    [
+      "bool",
+      "ShowChartObjects",
+      "true"
+    ],
+    [
+      "bool",
+      "ShowHistoricalZones",
+      "true"
+    ],
+    [
+      "int",
+      "MaxHistoricalZones",
+      "30"
+    ],
+    [
+      "int",
+      "ZoneExtendBars",
+      "12"
+    ],
+    [
+      "double",
+      "TemporalHalfLifeDays",
+      "7.0"
+    ]
+  ],
+  "all14_inputs_preserved": true,
+  "all142_pinned_files_still_match": true
+}
