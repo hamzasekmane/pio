@@ -1,3 +1,18 @@
+## System runtime review — flat-candle publication blocker
+
+- Reproduce a concrete `BLOCKED [V170_EVALUATE]` path: valid flat decimal OHLC
+  can round outside its singleton price interval in TypicalPrice and poison
+  Nodes/Profile, preventing snapshot/dashboard/chart publication.
+- Return the exact validated price for zero-range OHLC; retain all nonflat
+  arithmetic and invalid-data rejection. No Engine, decision, scoring, Inputs,
+  indicator, or dashboard policy changes.
+- Add six host tests: exact flat-price arithmetic, profile/context/whole-shell
+  recovery, seeded market shapes, independent causal timeframe feeds, optional
+  peer recovery and a synthetic MQL5 script counterpart (host-executed only).
+- Native compilation/attach remains unverified; the user's actual BLOCKED stage
+  has not been supplied. See `docs/QSMC_SYSTEM_RUNTIME_REVIEW.md` for scope,
+  red/green evidence, cumulative verification and remaining gates.
+
 ## Chart display correction — native attach verification pending
 
 - Fix silent blank-chart handling: checked initialization, immediate operational

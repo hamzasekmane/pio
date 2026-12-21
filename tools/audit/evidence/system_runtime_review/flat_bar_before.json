@@ -1,0 +1,16 @@
+{
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/audit",
+    "-p",
+    "test_flat_bar_runtime.py",
+    "-v"
+  ],
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "test_attach_new_bar_same_count_replay_and_rejected_data_recovery (test_flat_bar_runtime.FlatBarRuntime.test_attach_new_bar_same_count_replay_and_rejected_data_recovery) ... FAIL\ntest_flat_bar_does_not_poison_nodes_profile_or_v170 (test_flat_bar_runtime.FlatBarRuntime.test_flat_bar_does_not_poison_nodes_profile_or_v170) ... FAIL\ntest_seeded_trending_ranging_gaps_zero_volume_and_flat_candles_publish (test_flat_bar_runtime.FlatBarRuntime.test_seeded_trending_ranging_gaps_zero_volume_and_flat_candles_publish) ... FAIL\ntest_typical_price_is_exact_for_valid_flat_prices_of_both_signs (test_flat_bar_runtime.FlatBarRuntime.test_typical_price_is_exact_for_valid_flat_prices_of_both_signs) ... FAIL\n\n======================================================================\nFAIL: test_attach_new_bar_same_count_replay_and_rejected_data_recovery (test_flat_bar_runtime.FlatBarRuntime.test_attach_new_bar_same_count_replay_and_rejected_data_recovery)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/user/pio/tools/audit/test_flat_bar_runtime.py\", line 71, in test_attach_new_bar_same_count_replay_and_rejected_data_recovery\n    self.assertEqual(r['stdout'].strip(),'1')\nAssertionError: '0' != '1'\n- 0\n+ 1\n\n\n======================================================================\nFAIL: test_flat_bar_does_not_poison_nodes_profile_or_v170 (test_flat_bar_runtime.FlatBarRuntime.test_flat_bar_does_not_poison_nodes_profile_or_v170)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/user/pio/tools/audit/test_flat_bar_runtime.py\", line 55, in test_flat_bar_does_not_poison_nodes_profile_or_v170\n    self.assertEqual(r['stdout'].strip(),'1')\nAssertionError: '0' != '1'\n- 0\n+ 1\n\n\n======================================================================\nFAIL: test_seeded_trending_ranging_gaps_zero_volume_and_flat_candles_publish (test_flat_bar_runtime.FlatBarRuntime.test_seeded_trending_ranging_gaps_zero_volume_and_flat_candles_publish)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/user/pio/tools/audit/test_flat_bar_runtime.py\", line 84, in test_seeded_trending_ranging_gaps_zero_volume_and_flat_candles_publish\n    self.assertEqual(r['stdout'].strip(),'1')\nAssertionError: '0' != '1'\n- 0\n+ 1\n\n\n======================================================================\nFAIL: test_typical_price_is_exact_for_valid_flat_prices_of_both_signs (test_flat_bar_runtime.FlatBarRuntime.test_typical_price_is_exact_for_valid_flat_prices_of_both_signs)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/user/pio/tools/audit/test_flat_bar_runtime.py\", line 44, in test_typical_price_is_exact_for_valid_flat_prices_of_both_signs\n    self.assertEqual(r['stdout'].strip(),'1')\nAssertionError: '0' != '1'\n- 0\n+ 1\n\n\n----------------------------------------------------------------------\nRan 4 tests in 9.950s\n\nFAILED (failures=4)\n"
+}

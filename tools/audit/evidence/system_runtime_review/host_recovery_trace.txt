@@ -1,0 +1,17 @@
+SOURCE-BRIDGE HOST LEDGER ONLY; NOT MT5, NOT BROKER DATA
+
+Flat OHLC at 2800.04 corrected path:
+QSMC INITIALIZED
+OnCalculate: PUBLISHED
+rates_total=161 prev_calculated=0
+Context: MTF=READY V170=READY
+Snapshot: PUBLISHED
+Engine decision: Bullish Scenario score=3
+Dashboard: Comment SENT | chart: COMMANDS_OK
+Last accepted asof=10048000
+mode=0 accepted=8/8 with_retained_zones=8 with_live_zones=7
+mode=1 accepted=8/8 with_retained_zones=8 with_live_zones=1
+mode=2 accepted=8/8 with_retained_zones=8 with_live_zones=1
+mode=3 accepted=8/8 with_retained_zones=8 with_live_zones=8
+Total accepted=32/32; synthetic labels NOT entry-quality evidence
+Remaining chart objects after removal=0

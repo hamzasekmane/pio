@@ -1,0 +1,1 @@
+40 synthetic integer-tick path probes complete; NOT MT5/broker data

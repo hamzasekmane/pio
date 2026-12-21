@@ -1,0 +1,7 @@
+HOST IEEE-754 reproduction, NOT native MT5
+low=high=close=2800.04
+old sum/3=2800.0399999999995
+old sum/3 below low=1
+old sum/3 above high=0
+old sum/3 outside range=1
+corrected accepted=1 exact_price=1 value=2800.04
